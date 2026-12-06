@@ -1,0 +1,125 @@
+// node test.js          — offline seams: card rules, render, URL state, page wiring, pre-render freshness.
+// node test.js --live   — also: every source link answers, and the live page serves this repo's files.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const L = require('./law.js');
+const data = require('./cards.js');
+const { staticCards } = require('./prerender.js');
+
+let failed = 0, passed = 0;
+function ok(cond, name) { if (cond) passed++; else { failed++; console.error('FAIL ' + name); } }
+const clone = o => JSON.parse(JSON.stringify(o));
+const NOW = new Date('2026-12-06T12:00:00Z');
+const good = data.cards[0];
+
+// --- the shipped seed pack ----------------------------------------------------
+ok(data.cards.length >= 6, 'seed pack has at least 6 cards');
+data.cards.forEach(c => {
+  const p = L.cardProblems(c, data.situations, NOW);
+  ok(p.length === 0, 'card ' + c.id + ' valid: ' + p.join('; '));
+});
+ok(L.prepare(data, NOW).cards.length === data.cards.length, 'every shipped card survives the filter (none silently dropped)');
+ok(new Set(data.cards.map(c => c.id)).size === data.cards.length, 'card ids are unique');
+data.situations.forEach(s => {
+  ['hk', 'ab'].forEach(pl => ok(data.cards.some(c => c.situation === s.id && c.place === pl),
+    'situation ' + s.id + ' has a ' + pl + ' card (Hong Kong + Alberta first)'));
+});
+ok(L.validDate(data.updated), 'cards.js has an updated date');
+
+// --- rules: a broken card is refused, never shown ------------------------------
+function refused(mut, name) {
+  const c = clone(good); mut(c);
+  ok(L.cardProblems(c, data.situations, NOW).length > 0, 'refuses: ' + name);
+  ok(L.prepare({ situations: data.situations, cards: [c] }, NOW).cards.length === 0, 'drops: ' + name);
+}
+refused(c => { delete c.place; }, 'card without a place');
+refused(c => { c.place = 'uk'; }, 'card with an unknown place');
+refused(c => { c.id = 'ab-deposit'; }, 'id that names a different place');
+refused(c => { c.sources = []; }, 'card without sources');
+refused(c => { c.sources[0].url = 'https://some-blog.example/law'; }, 'unofficial source');
+refused(c => { c.sources[0].url = 'http://www.clic.org.hk/x'; }, 'non-https source');
+refused(c => { c.sources[0].url = 'https://gov.hk.evil.example/x'; }, 'look-alike host');
+refused(c => { c.zh.oneLine = ''; }, 'missing 繁中 one-line');
+refused(c => { c.en.law = []; }, 'empty law list');
+refused(c => { delete c.zh; }, 'missing 繁中 entirely');
+refused(c => { c.checked = '2025-01-01'; }, 'review overdue (> 365 days)');
+refused(c => { c.checked = '2027-06-01'; }, 'checked date in the future');
+refused(c => { c.checked = 'Dec 6'; }, 'bad checked date');
+refused(c => { c.situation = 'nope'; }, 'unknown situation');
+ok(L.isOfficialSource('https://www.labour.gov.hk/eng/faq/x.htm'), 'gov.hk subdomain is official');
+ok(L.isOfficialSource('https://kings-printer.alberta.ca/documents/Acts/E09.pdf'), 'alberta.ca subdomain is official');
+ok(!L.isOfficialSource('https://notalberta.ca/x'), 'suffix without dot is not official');
+ok(L.prepare({ situations: data.situations, cards: [good, clone(good)] }, NOW).cards.length === 1, 'duplicate id shown once');
+
+// --- render -------------------------------------------------------------------
+['en', 'zh'].forEach(lang => {
+  data.cards.forEach(c => {
+    const h = L.renderCard(c, lang, false);
+    ok(h.includes('data-place-label="' + c.place + '"') && h.includes(L.PLACES[c.place][lang]), lang + ' ' + c.id + ' shows its place label');
+    ok(h.includes(L.UI[lang].notAdvice.slice(0, 20)), lang + ' ' + c.id + ' says not legal advice');
+    ok(c.sources.every(s => h.includes('href="' + s.url + '"')), lang + ' ' + c.id + ' links every source');
+    ok(h.includes('id="' + c.id + '"') && h.includes('href="#' + c.id + '"'), lang + ' ' + c.id + ' links to itself');
+    ok(h.includes('datetime="' + c.checked + '"'), lang + ' ' + c.id + ' shows its checked date');
+  });
+});
+const x = clone(good); x.en.oneLine = '<img src=x onerror=alert(1)>';
+ok(!L.renderCard(x, 'en', false).includes('<img'), 'card text is escaped');
+const P = L.prepare(data, NOW);
+const hkOnly = L.renderSituations(P, { place: 'hk', card: null }, 'en');
+ok(hkOnly.includes('data-place="hk"') && !hkOnly.includes('data-place="ab"'), 'place=hk shows only Hong Kong cards');
+const abOnly = L.renderSituations(P, { place: 'ab', card: null }, 'zh');
+ok(abOnly.includes('data-place="ab"') && !abOnly.includes('data-place="hk"'), 'place=ab shows only Alberta cards');
+ok(L.renderSituations(P, { place: 'all', card: 'hk-will' }, 'en').includes('id="hk-will"'), 'deep-linked card rendered');
+ok(/id="hk-will"[\s\S]*?<details open>/.test(L.renderSituations(P, { place: 'all', card: 'hk-will' }, 'en')), 'deep-linked card opens its provisions');
+ok(L.renderSituations({ situations: data.situations, cards: [] }, { place: 'all' }, 'en').includes(L.UI.en.none), 'no cards → says so, not blank');
+
+// --- URL = state ----------------------------------------------------------------
+let s = L.readState('?place=ab&lang=zh', '#ab-will');
+ok(s.place === 'ab' && s.lang === 'zh' && s.card === 'ab-will', 'readState reads place, lang, card');
+s = L.readState('?place=mars', '#<script>');
+ok(s.place === 'all' && s.lang === null && s.card === null, 'readState ignores junk');
+ok(L.writeSearch({ place: 'hk', lang: 'zh' }) === '?place=hk&lang=zh', 'writeSearch writes place + lang');
+ok(L.writeSearch({ place: 'all', lang: 'en' }) === '', 'default state = clean URL');
+const rt = L.readState(L.writeSearch({ place: 'ab', lang: 'zh' }), '');
+ok(rt.place === 'ab' && rt.lang === 'zh', 'URL state round-trips');
+
+// --- page wiring ----------------------------------------------------------------
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+ok(html.includes('<script src="/cards.js"></script>') && html.includes('<script src="/law.js"></script>'), 'page loads cards.js and law.js');
+ok(html.indexOf('/cards.js') < html.indexOf('const I='), 'card scripts load before the page script');
+ok(html.includes('<!--cards:start-->' + staticCards() + '<!--cards:end-->'), 'static pre-render is fresh (run: node prerender.js)');
+ok((html.match(/class="law-card"/g) || []).length === data.cards.length, 'static page holds every card (works before/without script)');
+ok(html.includes('id="situations"') && html.includes('id="filter"'), 'situations section and place filter present');
+const I = JSON.parse(html.match(/const I=(\{[\s\S]*?\});\n/)[1]);
+['en', 'zh'].forEach(l => ['sitH', 'sitIntro', 'status', 'statusBody'].forEach(k => ok(typeof I[l][k] === 'string' && I[l][k].length, l + '.' + k + ' present')));
+const n = data.cards.length;
+ok(I.en.status.includes(n + ' cards') && I.zh.status.includes(n + ' 張卡'), 'STATUS pill states the real card count (' + n + ')');
+ok(I.en.statusBody.includes(n + ' situation cards') && I.zh.statusBody.includes(n + ' 張處境卡'), 'STATUS body states the real card count');
+ok(!/No content cards are published yet/.test(html) && !/暫時未有內容卡出版/.test(html), 'STATUS no longer claims no cards');
+ok(/og:image" content="https:\/\/openlaw\.dawnstudio\.app\/og\.png"/.test(html) && fs.existsSync(path.join(__dirname, 'og.png')), 'media card (og.png) linked and present');
+
+async function live() {
+  const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh) OpenLaw-source-check' };
+  const urls = [...new Set(data.cards.flatMap(c => c.sources.map(s => s.url)))];
+  // elegislation.gov.hk blocks scripted clients; it is checked by hand.
+  for (const u of urls) {
+    if (/elegislation\.gov\.hk/.test(u)) continue;
+    let st = 0;
+    try { st = (await fetch(u, { headers: UA, redirect: 'follow' })).status; } catch (e) { st = 'ERR ' + e.message; }
+    ok(st === 200, 'live source answers 200: ' + u + ' (' + st + ')');
+  }
+  for (const f of ['index.html', 'cards.js', 'law.js']) {
+    const local = crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, f))).digest('hex');
+    let remote = '';
+    try { remote = crypto.createHash('md5').update(Buffer.from(await (await fetch('https://openlaw.dawnstudio.app/' + (f === 'index.html' ? '' : f), { cache: 'no-store' })).arrayBuffer())).digest('hex'); } catch (e) {}
+    ok(!process.argv.includes('--deployed') || remote === local, 'live ' + f + ' md5 matches repo (' + remote + ' vs ' + local + ')');
+  }
+}
+
+(async () => {
+  if (process.argv.includes('--live')) await live();
+  console.log(passed + ' passed, ' + failed + ' failed');
+  process.exit(failed ? 1 : 0);
+})();
