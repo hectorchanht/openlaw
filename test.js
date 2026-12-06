@@ -107,7 +107,10 @@ async function live() {
   for (const u of urls) {
     if (/elegislation\.gov\.hk/.test(u)) continue;
     let st = 0;
-    try { st = (await fetch(u, { headers: UA, redirect: 'follow' })).status; } catch (e) { st = 'ERR ' + e.message; }
+    for (let attempt = 0; attempt < 3 && st !== 200; attempt++) { // one network blip is not a dead link; three is
+      if (attempt) await new Promise(r => setTimeout(r, 2000));
+      try { st = (await fetch(u, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20000) })).status; } catch (e) { st = 'ERR ' + e.message; }
+    }
     ok(st === 200, 'live source answers 200: ' + u + ' (' + st + ')');
   }
   for (const f of ['index.html', 'cards.js', 'law.js']) {
