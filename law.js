@@ -35,14 +35,14 @@
       link: 'Link to this card', filter: 'Show cards for', none: 'No cards for this place yet.',
       howChecked: 'How this was checked', reviewN: function (n) { return n === 1 ? '1 review' : n + ' reviews'; },
       by: 'Checked by', against: 'Against', what: 'What was checked', fixed: 'Corrected in this check', gaps: 'Not verified',
-      logNone: 'No reviews yet.' },
+      logNone: 'No reviews yet.', colon: ': ' },
     zh: { all: '所有地方', law: '法律點講', options: '你可以點做', mistake: '人哋通常錯喺邊',
       advanced: '真正條文', sources: '自己核實', checked: '已對照官方來源核實',
       notAdvice: '係教育，唔係法律意見。你自己嘅個案 — 尤其涉及限期、金錢或者住屋 — 請搵律師或者上面列出嘅機構。',
       link: '連結到呢張卡', filter: '顯示邊度嘅卡', none: '呢個地方暫時未有卡。',
       howChecked: '點樣核實', reviewN: function (n) { return n + ' 次覆核'; },
       by: '核實者', against: '對照', what: '核實咗咩', fixed: '今次更正咗', gaps: '未核實',
-      logNone: '暫時未有覆核紀錄。' }
+      logNone: '暫時未有覆核紀錄。', colon: '：' }
   };
 
   function host(u) {
@@ -199,7 +199,7 @@
     return '<details class="review-log"><summary>' + esc(u.howChecked) + ' · ' + esc(u.reviewN(rs.length)) + '</summary><ol class="reviews">' +
       rs.map(function (r) {
         return '<li class="review" data-review-date="' + esc(r.date) + '"><p class="review-head"><time datetime="' + esc(r.date) + '">' + esc(r.date) + '</time> · ' +
-          esc(u.by) + ': ' + esc(r.by[lang]) + '</p>' +
+          esc(u.by) + esc(u.colon) + esc(r.by[lang]) + '</p>' +
           '<dl><dt>' + esc(u.what) + '</dt><dd>' + esc(r.what[lang]) + '</dd>' +
           (r.fixed ? '<dt>' + esc(u.fixed) + '</dt><dd>' + esc(r.fixed[lang]) + '</dd>' : '') +
           '<dt>' + esc(u.gaps) + '</dt><dd class="gaps">' + esc(r.gaps[lang]) + '</dd>' +
@@ -222,7 +222,8 @@
       return '<li data-log-card="' + esc(x.c.id) + '"><time datetime="' + esc(x.r.date) + '">' + esc(x.r.date) + '</time> ' +
         '<span class="place ' + PLACES[x.c.place].cls + '">' + esc(PLACES[x.c.place][lang]) + '</span> ' +
         '<a href="#' + esc(x.c.id) + '">' + esc(x.sit ? x.sit[lang] : x.c.id) + '</a>' +
-        '<span class="log-by">' + esc(u.by) + ': ' + esc(x.r.by[lang]) + ' · ' + esc(u.gaps) + ': ' + esc(x.r.gaps[lang]) + '</span></li>';
+        '<span class="log-by">' + esc(u.by) + esc(u.colon) + esc(x.r.by[lang]) + '</span>' +
+        '<span class="log-by log-gaps">' + esc(u.gaps) + esc(u.colon) + esc(x.r.gaps[lang]) + '</span></li>';
     }).join('') + '</ol>';
   }
 
