@@ -2,7 +2,9 @@
  * Rules (test.js fails if any breaks):
  *  - Jurisdiction is a truth label: every card names its place (hk / ab), shown on the card.
  *  - Every source is https on an official or public-legal-information host (OFFICIAL_HOSTS).
- *  - Every card has EN + 繁中 for every field, and a `checked` date inside the review window.
+ *  - Every card has EN + 繁中 for every field, and a `checked` date inside its situation's review window
+ *    (`reviewDays`, default and max 365; tenancy + employment 180).
+ *  - Section numbers in the provisions layer only where the newest review read them; EN and 繁中 cite the same ones.
  *  - A card that breaks a rule is not shown (and the tests go red), never shown half-checked.
  *  - Every card says "education, not legal advice".
  *  - Every card carries its public review log (`reviews`): when, by whom, against which of its own
@@ -23,7 +25,47 @@
   var OFFICIAL_HOSTS = ['gov.hk', 'judiciary.hk', 'clic.org.hk', 'hklii.hk',
     'alberta.ca', 'albertacourts.ca', 'canlii.org', 'cplea.ca'];
 
-  var REVIEW_DAYS = 365; // a card older than this is overdue for re-checking
+  var REVIEW_DAYS = 365; // default and longest review window; a card older than its window is overdue
+  var MIN_REVIEW_DAYS = 30;
+
+  // Review window for a situation: fast-moving areas (tenancy, employment) set a shorter `reviewDays`
+  // in cards.js (decision 2026-12-07, DECISIONS.md D3). Never longer than REVIEW_DAYS.
+  function reviewDays(situation) {
+    return situation && situation.reviewDays !== undefined ? situation.reviewDays : REVIEW_DAYS;
+  }
+  function situationProblems(s) {
+    var p = [];
+    if (!s || !/^[a-z]+$/.test(s.id || '')) p.push('situation id must be lowercase letters');
+    if (s && s.reviewDays !== undefined && !(s.reviewDays === Math.floor(s.reviewDays) && s.reviewDays >= MIN_REVIEW_DAYS && s.reviewDays <= REVIEW_DAYS))
+      p.push('situation ' + (s && s.id) + ': reviewDays must be a whole number from ' + MIN_REVIEW_DAYS + ' to ' + REVIEW_DAYS);
+    return p;
+  }
+
+  // Section numbers cited in the "actual provisions" layer (EN "s. 46(2)", 繁中 "第 46(2) 條" / "第 55(2)、56 條").
+  function sectionsEn(text) {
+    var out = [], re = /\bs\.\s*(\d+[A-Z]?(?:\(\d+\))?)/g, m;
+    while ((m = re.exec(text))) out.push(m[1]);
+    return out;
+  }
+  function sectionsZh(text) {
+    var out = [], re = /第\s*([0-9A-Z()、\s]+?)\s*條/g, m;
+    while ((m = re.exec(text))) m[1].split('、').forEach(function (x) { x = x.trim(); if (x) out.push(x); });
+    return out;
+  }
+  function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }).sort(); }
+
+  // Decision 2026-12-07 (DECISIONS.md D2): a section number is shown only where the newest review read it
+  // in the official text (named in that review's `what` or `fixed`); otherwise cite the Part / ordinance.
+  function sectionProblems(card) {
+    var p = [];
+    if (!card.en || !card.zh || !Array.isArray(card.en.advanced) || !Array.isArray(card.zh.advanced) || !Array.isArray(card.reviews)) return p;
+    var en = uniq(sectionsEn(card.en.advanced.join(' '))), zh = uniq(sectionsZh(card.zh.advanced.join(' ')));
+    if (en.join('|') !== zh.join('|')) p.push('advanced: EN and 繁中 cite different sections (' + en.join(', ') + ' vs ' + zh.join(', ') + ')');
+    var newest = card.reviews.slice().sort(function (a, b) { return a && b && a.date < b.date ? 1 : -1; })[0];
+    var read = newest ? sectionsEn([(newest.what || {}).en, (newest.fixed || {}).en].join(' ')) : [];
+    en.forEach(function (x) { if (read.indexOf(x) < 0) p.push('advanced cites s. ' + x + ' but the newest review did not read it — cite the Part or ordinance instead'); });
+    return p;
+  }
 
   var TEXT_FIELDS = ['oneLine', 'mistake'];
   var LIST_FIELDS = ['law', 'options', 'advanced'];
@@ -74,12 +116,15 @@
     if (!/^[a-z]+-[a-z0-9-]+$/.test(card.id || '')) p.push('id must look like place-topic');
     if (!PLACES.hasOwnProperty(card.place)) p.push('place must be hk or ab');
     else if (card.id && card.id.indexOf(card.place + '-') !== 0) p.push('id must start with its place');
-    if (situations && !situations.some(function (s) { return s.id === card.situation; })) p.push('unknown situation');
+    var sit = situations && situations.filter(function (s) { return s && s.id === card.situation; })[0];
+    if (situations && !sit) p.push('unknown situation');
+    else if (sit) situationProblems(sit).forEach(function (x) { p.push(x); });
+    var days = reviewDays(sit);
     if (!validDate(card.checked)) p.push('checked must be YYYY-MM-DD');
     else {
       var age = ((now || new Date()) - Date.parse(card.checked + 'T00:00:00Z')) / 86400000;
       if (age < -1) p.push('checked date is in the future');
-      if (age > REVIEW_DAYS) p.push('review overdue: checked ' + card.checked);
+      if (age > days) p.push('review overdue: checked ' + card.checked + ' (window ' + days + ' days)');
     }
     ['en', 'zh'].forEach(function (l) {
       var t = card[l];
@@ -95,6 +140,7 @@
       if (!s || !nonEmpty(s.en) || !nonEmpty(s.zh)) p.push('source ' + i + ' needs en + zh label');
     });
     reviewProblems(card).forEach(function (x) { p.push(x); });
+    sectionProblems(card).forEach(function (x) { p.push(x); });
     return p;
   }
 
@@ -249,7 +295,8 @@
   }
 
   var API = {
-    PLACES: PLACES, OFFICIAL_HOSTS: OFFICIAL_HOSTS, REVIEW_DAYS: REVIEW_DAYS, UI: UI,
+    PLACES: PLACES, OFFICIAL_HOSTS: OFFICIAL_HOSTS, REVIEW_DAYS: REVIEW_DAYS, UI: UI, reviewDays: reviewDays,
+    situationProblems: situationProblems, sectionProblems: sectionProblems, sectionsEn: sectionsEn, sectionsZh: sectionsZh,
     isOfficialSource: isOfficialSource, validDate: validDate, cardProblems: cardProblems, reviewProblems: reviewProblems, prepare: prepare,
     readState: readState, writeSearch: writeSearch, renderCard: renderCard, renderFilter: renderFilter,
     renderSituations: renderSituations, renderReviews: renderReviews, renderReviewLog: renderReviewLog, esc: esc

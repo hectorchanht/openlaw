@@ -4,7 +4,7 @@
  *  - every card has a place (hk / ab) — a card without a place is a defect;
  *  - every card has at least one source, all on an official or public-legal-information host;
  *  - every card has EN and 繁中 for every field;
- *  - every card has a `checked` date, and it must be within the review window;
+ *  - every card has a `checked` date, within its situation's `reviewDays` (default and max 365);
  *  - every card has a public review log (`reviews`) and its newest review date equals `checked`.
  * Plain data, no build. Exposes window.OPENLAW_CARDS and module.exports.
  */
@@ -14,9 +14,10 @@
   var DATA = {
     updated: '2026-12-06',
     situations: [
-      { id: 'deposit', en: 'My landlord kept my deposit', zh: '業主唔還按金' },
-      { id: 'fired', en: 'I was let go from my job', zh: '我俾公司炒咗' },
-      { id: 'will', en: 'I want to make a will', zh: '我想立遺囑' }
+      // reviewDays: tenancy + employment limits move often → 180; wills → 365 (DECISIONS.md D3)
+      { id: 'deposit', en: 'My landlord kept my deposit', zh: '業主唔還按金', reviewDays: 180 },
+      { id: 'fired', en: 'I was let go from my job', zh: '我俾公司炒咗', reviewDays: 180 },
+      { id: 'will', en: 'I want to make a will', zh: '我想立遺囑', reviewDays: 365 }
     ],
     cards: [
       // ---------------------------------------------------------------- deposit

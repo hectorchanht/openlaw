@@ -60,6 +60,28 @@ refused(c => { c.reviews[0].what.zh = ''; }, 'review without 繁中 of what was 
 refused(c => { delete c.reviews[0].gaps; }, 'review silent on what was NOT verified');
 refused(c => { c.reviews[0].fixed = { en: 'x' }; }, 'review correction without 繁中');
 refused(c => { c.reviews[0].date = '6/12/2026'; }, 'review with a bad date');
+
+// --- grilling decisions (step 3, DECISIONS.md) ------------------------------------
+// D3 review cadence: tenancy + employment 180 days, wills 365; the data says so and the build enforces it.
+const days = Object.fromEntries(data.situations.map(s => [s.id, L.reviewDays(s)]));
+ok(days.deposit === 180 && days.fired === 180 && days.will === 365, 'review windows: deposit 180, fired 180, will 365');
+data.situations.forEach(s => ok(L.situationProblems(s).length === 0, 'situation ' + s.id + ' valid'));
+const aged = (id, date) => { const c = clone(data.cards.find(k => k.id === id)); c.checked = date; c.reviews.forEach(r => { r.date = date; }); return L.cardProblems(c, data.situations, NOW); };
+ok(aged('hk-deposit', '2026-05-20').some(p => /overdue/.test(p)), 'refuses: tenancy card 200 days old (window 180)');
+ok(aged('ab-fired', '2026-05-20').some(p => /overdue/.test(p)), 'refuses: employment card 200 days old (window 180)');
+ok(aged('hk-will', '2026-05-20').length === 0, 'will card 200 days old is still inside its 365-day window');
+ok(aged('hk-deposit', '2026-06-20').length === 0, 'tenancy card 169 days old is inside its window');
+ok(L.situationProblems({ id: 'x', reviewDays: 400 }).length && L.situationProblems({ id: 'x', reviewDays: 7 }).length && L.situationProblems({ id: 'x', reviewDays: 90.5 }).length, 'refuses a review window over 365, under 30, or fractional');
+ok(L.cardProblems(clone(good), data.situations.map(s => s.id === 'deposit' ? Object.assign({}, s, { reviewDays: 999 }) : s), NOW).length > 0, 'a card under a situation with a bad window is refused');
+// D2 provisions layer: a section number only where the newest review read it; EN and 繁中 cite the same ones.
+ok(L.sectionsZh('第 55(2)、56 條；第 57(1) 條；第 7 章；第 IVA 部').join() === '55(2),56,57(1)', 'reads 繁中 section lists (條), ignores 章 and 部');
+const abDep = data.cards.find(k => k.id === 'ab-deposit');
+(() => { const c = clone(abDep); c.en.advanced.push('Residential Tenancies Act, s. 99 — made up.'); c.zh.advanced.push('Residential Tenancies Act 第 99 條 — 虛構。');
+  ok(L.cardProblems(c, data.situations, NOW).some(p => /s\. 99/.test(p)), 'refuses: section number the review did not read'); })();
+(() => { const c = clone(abDep); c.zh.advanced[0] = c.zh.advanced[0].replace('第 43(1) 條', '第 43 條');
+  ok(L.cardProblems(c, data.situations, NOW).some(p => /different sections/.test(p)), 'refuses: EN and 繁中 cite different sections'); })();
+(() => { const c = clone(data.cards.find(k => k.id === 'hk-fired')); c.en.advanced.push('Employment Ordinance (Cap. 57), s. 31B — severance.'); c.zh.advanced.push('《僱傭條例》第 31B 條 — 遣散費。');
+  ok(L.cardProblems(c, data.situations, NOW).length > 0, 'refuses: Cap. 57 section number while the review says sections were not read'); })();
 (() => { // an older review alongside the newest is fine; checked tracks the newest
   const c = clone(good); const old = clone(c.reviews[0]); old.date = '2026-06-01'; c.reviews.push(old);
   ok(L.cardProblems(c, data.situations, NOW).length === 0, 'older review kept in the log is allowed');
@@ -121,6 +143,13 @@ const n = data.cards.length;
 ok(I.en.status.includes(n + ' cards') && I.zh.status.includes(n + ' 張卡'), 'STATUS pill states the real card count (' + n + ')');
 ok(I.en.statusBody.includes(n + ' situation cards') && I.zh.statusBody.includes(n + ' 張處境卡'), 'STATUS body states the real card count');
 ok(I.en.status.includes('review log') && I.zh.status.includes('覆核紀錄'), 'STATUS pill names the review log');
+ok(I.en.status.includes('Grilling done') && I.zh.status.includes('grilling 已完成'), 'STATUS pill says grilling is done');
+ok(/Grilling was done on 2026-12-07/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-07 完成'), 'STATUS body records the grilling decisions');
+ok(I.en.statusBody.includes('every 180 days') && I.zh.statusBody.includes('每 180 日'), 'STATUS body states the review cadence the data enforces');
+ok(/^Grilling — done 2026-12-07/.test(I.en.road[2]) && /^Grilling — 2026-12-07 完成/.test(I.zh.road[2]), 'ROADMAP item 3 (grilling) marked done');
+ok(I.en.road.length === 5 && I.zh.road.length === 5 && /lawyer/.test(I.en.road[4]) && /律師/.test(I.zh.road[4]), 'ROADMAP names the next pack and the open lawyer-review question');
+const dec = fs.readFileSync(path.join(__dirname, 'DECISIONS.md'), 'utf8');
+['D1', 'D2', 'D3', 'D4'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
 ok(/Space[\s\S]*started on 2026-12-06/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-06 起步'), 'STATUS body says the Space has started');
 ok(/^Space\b.*started 2026-12-06/.test(I.en.road[1]) && /^Space\b.*起步/.test(I.zh.road[1]), 'ROADMAP item 2 (Space) marked started');
 ok(!/Next: the Space/.test(I.en.statusBody), 'STATUS no longer lists the Space as only "next"');
