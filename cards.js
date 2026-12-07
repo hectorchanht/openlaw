@@ -4,7 +4,8 @@
  *  - every card has a place (hk / ab) — a card without a place is a defect;
  *  - every card has at least one source, all on an official or public-legal-information host;
  *  - every card has EN and 繁中 for every field;
- *  - every card has a `checked` date, and it must be within the review window.
+ *  - every card has a `checked` date, and it must be within the review window;
+ *  - every card has a public review log (`reviews`) and its newest review date equals `checked`.
  * Plain data, no build. Exposes window.OPENLAW_CARDS and module.exports.
  */
 (function (root) {
@@ -21,6 +22,33 @@
       // ---------------------------------------------------------------- deposit
       {
         id: 'hk-deposit', situation: 'deposit', place: 'hk', checked: '2026-12-06',
+        reviews: [
+          {
+            "date": "2026-12-06",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.clic.org.hk/en/topics/landlord_tenant/handoverMatters",
+              "https://clic.org.hk/en/topics/landlord_tenant/subdividedFlats/regulated_tenancies_of_subdivided_units/rental_deposit",
+              "https://www.rvd.gov.hk/en/our_services/tenancy_matters.html",
+              "https://www.judiciary.hk/en/court_services_facilities/sc.html"
+            ],
+            "what": {
+              "en": "No statutory deadline for returning a deposit on an ordinary private flat; the 7-day rule for regulated subdivided units; Small Claims Tribunal limit of HK$75,000 with no legal representation; free tenancy advice and mediation from the Rating and Valuation Department.",
+              "zh": "一般私人樓宇還按金冇法定限期；受規管劏房 7 日還按金規定；小額錢債審裁處上限 HK$75,000、不准律師代表；差餉物業估價署免費租務諮詢同調解。"
+            },
+            "fixed": {
+              "en": "Added the 7-day deposit rule for regulated subdivided units.",
+              "zh": "補上受規管劏房 7 日還按金規定。"
+            },
+            "gaps": {
+              "en": "Cap. 7 and Cap. 338 are cited at Part / ordinance level from the CLIC and Judiciary pages; their section numbers were not read in the ordinance text.",
+              "zh": "第 7 章同第 338 章只按社區法網及司法機構頁面引用到「部」／條例層面；未喺條例原文逐條核對條號。"
+            }
+          }
+        ],
         en: {
           oneLine: 'Your tenancy agreement decides when the deposit comes back; if your landlord will not pay, you can claim it at the Small Claims Tribunal yourself.',
           law: [
@@ -64,6 +92,29 @@
       },
       {
         id: 'ab-deposit', situation: 'deposit', place: 'ab', checked: '2026-12-06',
+        reviews: [
+          {
+            "date": "2026-12-06",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.alberta.ca/ending-a-tenancy",
+              "https://www.alberta.ca/starting-a-tenancy",
+              "https://www.alberta.ca/rtdrs-overview",
+              "https://kings-printer.alberta.ca/documents/Acts/R17P1.pdf"
+            ],
+            "what": {
+              "en": "Residential Tenancies Act s. 43(1) one-month cap, s. 46(2) 10-day return or statement of account, s. 46(6) with the s. 19 inspection reports, s. 48 court route; RTDRS as the alternative to court.",
+              "zh": "Residential Tenancies Act s. 43(1) 一個月租上限、s. 46(2) 10 日還按金或結算表、s. 46(6) 連 s. 19 驗樓報告、s. 48 上法院途徑；RTDRS 作為法院以外嘅選擇。"
+            },
+            "gaps": {
+              "en": "Nothing open: every section cited on this card was read in the Act text linked above.",
+              "zh": "冇未核實項目：卡上每條引用條文都已喺上面連結嘅法例全文讀過。"
+            }
+          }
+        ],
         en: {
           oneLine: 'Within 10 days of you moving out, your landlord must return the deposit with interest, or give you a written list of deductions and the balance.',
           law: [
@@ -110,6 +161,32 @@
       // ---------------------------------------------------------------- fired
       {
         id: 'hk-fired', situation: 'fired', place: 'hk', checked: '2026-12-06',
+        reviews: [
+          {
+            "date": "2026-12-06",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.labour.gov.hk/eng/faq/cap57d_whole.htm",
+              "https://www.labour.gov.hk/eng/faq/cap57l_whole.htm",
+              "https://www.labour.gov.hk/eng/news/MECAB_20210917.htm"
+            ],
+            "what": {
+              "en": "Notice rules (as in the contract, at least 7 days; one month if none agreed), probation, severance after 24 months, long service payment after 5 years, and the MECAB claim limit.",
+              "zh": "通知期規則（按合約、最少 7 日；冇約定就一個月）、試用期、做滿 24 個月嘅遣散費、做滿 5 年嘅長期服務金，同小額薪酬索償仲裁處上限。"
+            },
+            "fixed": {
+              "en": "MECAB limit corrected to HK$15,000 per claimant (claims from 17 September 2021), not HK$8,000.",
+              "zh": "小額薪酬索償仲裁處上限更正為每人 HK$15,000（2021 年 9 月 17 日起嘅申索），唔係 HK$8,000。"
+            },
+            "gaps": {
+              "en": "Employment Ordinance (Cap. 57) section numbers were not read in the ordinance text, so the card cites Parts only. Whether the Labour Relations Division service is free was not confirmed, so the card does not say \"free\".",
+              "zh": "《僱傭條例》（第 57 章）條號未喺條例原文核對，所以卡上只引用到「部」。勞資關係科服務係咪免費未確認，所以卡上冇講「免費」。"
+            }
+          }
+        ],
         en: {
           oneLine: 'Your employer must give the notice in your contract (at least 7 days, or one month if none was agreed) or pay you wages instead — and after 2 or 5 years you may be owed more.',
           law: [
@@ -156,6 +233,28 @@
       },
       {
         id: 'ab-fired', situation: 'fired', place: 'ab', checked: '2026-12-06',
+        reviews: [
+          {
+            "date": "2026-12-06",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.alberta.ca/employment-standards-termination-and-lay-off",
+              "https://www.alberta.ca/file-employment-standards-complaint",
+              "https://kings-printer.alberta.ca/documents/Acts/E09.pdf"
+            ],
+            "what": {
+              "en": "Employment Standards Code s. 55(2) and s. 56 notice table, s. 57(1) termination pay; the 6-month complaint window; severance left to common law.",
+              "zh": "Employment Standards Code s. 55(2) 同 s. 56 通知期表、s. 57(1) 代通知金；6 個月投訴期限；遣散費交由普通法決定。"
+            },
+            "gaps": {
+              "en": "Nothing open: every section cited on this card was read in the Act text linked above.",
+              "zh": "冇未核實項目：卡上每條引用條文都已喺上面連結嘅法例全文讀過。"
+            }
+          }
+        ],
         en: {
           oneLine: 'After 90 days on the job, your employer owes you written notice or termination pay — 1 to 8 weeks depending on how long you worked — and a court may award more.',
           law: [
@@ -201,6 +300,33 @@
       // ---------------------------------------------------------------- will
       {
         id: 'hk-will', situation: 'will', place: 'hk', checked: '2026-12-06',
+        reviews: [
+          {
+            "date": "2026-12-06",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.clic.org.hk/en/topics/probate/making_a_will/requirements_for_valid_will",
+              "https://www.clic.org.hk/en/topics/probate/revocation_of_wills",
+              "https://www.clic.org.hk/en/topics/probate/administering_the_estate/faq/deceased_made_no_will",
+              "https://www.elegislation.gov.hk/hk/cap30"
+            ],
+            "what": {
+              "en": "Wills Ordinance (Cap. 30) s. 4 age, s. 5(1) execution, s. 10 gifts to witnesses void, revocation by marriage; Intestates’ Estates Ordinance (Cap. 73) s. 4 when there is no will.",
+              "zh": "《遺囑條例》（第 30 章）s. 4 年齡、s. 5(1) 簽立、s. 10 見證人受益無效、結婚撤銷遺囑；《無遺囑者遺產條例》（第 73 章）s. 4 冇遺囑點分。"
+            },
+            "fixed": {
+              "en": "Revocation by marriage corrected to s. 14 (not s. 13).",
+              "zh": "結婚撤銷遺囑更正為 s. 14（唔係 s. 13）。"
+            },
+            "gaps": {
+              "en": "The subsections of Cap. 30 s. 14 were not read. elegislation.gov.hk refuses scripted clients, so its link is checked by hand, not by the daily automated link check.",
+              "zh": "第 30 章 s. 14 嘅分條未讀。elegislation.gov.hk 拒絕程式存取，所以佢嘅連結靠人手檢查，唔喺每日自動連結檢查之內。"
+            }
+          }
+        ],
         en: {
           oneLine: 'Write it, sign it in front of two witnesses who are there at the same time, and never let a beneficiary witness it — and know that getting married cancels it.',
           law: [
@@ -248,6 +374,31 @@
       },
       {
         id: 'ab-will', situation: 'will', place: 'ab', checked: '2026-12-06',
+        reviews: [
+          {
+            "date": "2026-12-06",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.alberta.ca/wills-in-alberta",
+              "https://kings-printer.alberta.ca/documents/Acts/W12P2.pdf"
+            ],
+            "what": {
+              "en": "Wills and Succession Act s. 13 age, s. 15 formal will, s. 16 holograph will, s. 21 gifts to witnesses, s. 23(2) marriage does not revoke, s. 25 divorce, Part 3 (s. 59) intestacy.",
+              "zh": "Wills and Succession Act s. 13 年齡、s. 15 正式遺囑、s. 16 親筆遺囑、s. 21 見證人受益、s. 23(2) 結婚唔撤銷、s. 25 離婚、第 3 部（s. 59）無遺囑繼承。"
+            },
+            "fixed": {
+              "en": "Added the s. 21(2) exceptions for gifts to witnesses, and that divorce cancels gifts to the ex \"unless the court finds contrary intention\".",
+              "zh": "補上 s. 21(2) 見證人受益嘅例外，同埋離婚取消俾前度嘅饋贈「除非法院認為另有意圖」。"
+            },
+            "gaps": {
+              "en": "Nothing open: every section cited on this card was read in the Act text linked above.",
+              "zh": "冇未核實項目：卡上每條引用條文都已喺上面連結嘅法例全文讀過。"
+            }
+          }
+        ],
         en: {
           oneLine: 'Sign it in front of two witnesses — or write the whole thing by hand and sign it, with no witnesses needed. Marriage does not cancel it; divorce cancels gifts to your ex.',
           law: [

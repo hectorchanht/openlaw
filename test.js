@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const L = require('./law.js');
 const data = require('./cards.js');
-const { staticCards } = require('./prerender.js');
+const { staticCards, staticLog } = require('./prerender.js');
 
 let failed = 0, passed = 0;
 function ok(cond, name) { if (cond) passed++; else { failed++; console.error('FAIL ' + name); } }
@@ -48,6 +48,24 @@ refused(c => { c.checked = '2025-01-01'; }, 'review overdue (> 365 days)');
 refused(c => { c.checked = '2027-06-01'; }, 'checked date in the future');
 refused(c => { c.checked = 'Dec 6'; }, 'bad checked date');
 refused(c => { c.situation = 'nope'; }, 'unknown situation');
+
+// --- the review log (Space, step 2): `checked` must have a review behind it -----------
+refused(c => { delete c.reviews; }, 'card without a review log');
+refused(c => { c.reviews = []; }, 'empty review log');
+refused(c => { c.checked = '2026-12-01'; }, 'checked date with no review on that date');
+refused(c => { c.reviews[0].against = ['https://www.clic.org.hk/not-on-this-card']; }, 'review against a source not on the card');
+refused(c => { c.reviews[0].against = []; }, 'review against nothing');
+refused(c => { delete c.reviews[0].by; }, 'review without who checked');
+refused(c => { c.reviews[0].what.zh = ''; }, 'review without 繁中 of what was checked');
+refused(c => { delete c.reviews[0].gaps; }, 'review silent on what was NOT verified');
+refused(c => { c.reviews[0].fixed = { en: 'x' }; }, 'review correction without 繁中');
+refused(c => { c.reviews[0].date = '6/12/2026'; }, 'review with a bad date');
+(() => { // an older review alongside the newest is fine; checked tracks the newest
+  const c = clone(good); const old = clone(c.reviews[0]); old.date = '2026-06-01'; c.reviews.push(old);
+  ok(L.cardProblems(c, data.situations, NOW).length === 0, 'older review kept in the log is allowed');
+  ok(L.renderReviews(c, 'en').indexOf('2026-12-06') < L.renderReviews(c, 'en').indexOf('2026-06-01'), 'card review log lists newest first');
+})();
+data.cards.forEach(c => ok(c.reviews.every(r => r.by.en.includes('not yet reviewed by a lawyer')), c.id + ' review says plainly it is not lawyer-reviewed'));
 ok(L.isOfficialSource('https://www.labour.gov.hk/eng/faq/x.htm'), 'gov.hk subdomain is official');
 ok(L.isOfficialSource('https://kings-printer.alberta.ca/documents/Acts/E09.pdf'), 'alberta.ca subdomain is official');
 ok(!L.isOfficialSource('https://notalberta.ca/x'), 'suffix without dot is not official');
@@ -62,6 +80,7 @@ ok(L.prepare({ situations: data.situations, cards: [good, clone(good)] }, NOW).c
     ok(c.sources.every(s => h.includes('href="' + s.url + '"')), lang + ' ' + c.id + ' links every source');
     ok(h.includes('id="' + c.id + '"') && h.includes('href="#' + c.id + '"'), lang + ' ' + c.id + ' links to itself');
     ok(h.includes('datetime="' + c.checked + '"'), lang + ' ' + c.id + ' shows its checked date');
+    ok(h.includes('class="review-log"') && c.reviews.every(r => h.includes('data-review-date="' + r.date + '"') && h.includes(L.esc(r.by[lang])) && h.includes(L.esc(r.gaps[lang]))), lang + ' ' + c.id + ' shows its review log (who, when, what was not verified)');
   });
 });
 const x = clone(good); x.en.oneLine = '<img src=x onerror=alert(1)>';
@@ -92,11 +111,19 @@ ok(html.indexOf('/cards.js') < html.indexOf('const I='), 'card scripts load befo
 ok(html.includes('<!--cards:start-->' + staticCards() + '<!--cards:end-->'), 'static pre-render is fresh (run: node prerender.js)');
 ok((html.match(/class="law-card"/g) || []).length === data.cards.length, 'static page holds every card (works before/without script)');
 ok(html.includes('id="situations"') && html.includes('id="filter"'), 'situations section and place filter present');
+ok(html.includes('<!--reviews:start-->' + staticLog() + '<!--reviews:end-->'), 'static review log is fresh (run: node prerender.js)');
+const nReviews = data.cards.reduce((a, c) => a + c.reviews.length, 0);
+ok((html.match(/data-log-card="/g) || []).length === nReviews, 'page review log lists every review (' + nReviews + ')');
+ok(html.includes('id="reviews"') && html.includes('id="review-log"') && html.includes('renderReviewLog(LAW, l)'), 'review-log section present and re-rendered on language switch');
 const I = JSON.parse(html.match(/const I=(\{[\s\S]*?\});\n/)[1]);
-['en', 'zh'].forEach(l => ['sitH', 'sitIntro', 'status', 'statusBody'].forEach(k => ok(typeof I[l][k] === 'string' && I[l][k].length, l + '.' + k + ' present')));
+['en', 'zh'].forEach(l => ['sitH', 'sitIntro', 'status', 'statusBody', 'logH', 'logIntro'].forEach(k => ok(typeof I[l][k] === 'string' && I[l][k].length, l + '.' + k + ' present')));
 const n = data.cards.length;
 ok(I.en.status.includes(n + ' cards') && I.zh.status.includes(n + ' 張卡'), 'STATUS pill states the real card count (' + n + ')');
 ok(I.en.statusBody.includes(n + ' situation cards') && I.zh.statusBody.includes(n + ' 張處境卡'), 'STATUS body states the real card count');
+ok(I.en.status.includes('review log') && I.zh.status.includes('覆核紀錄'), 'STATUS pill names the review log');
+ok(/Space[\s\S]*started on 2026-12-06/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-06 起步'), 'STATUS body says the Space has started');
+ok(/^Space\b.*started 2026-12-06/.test(I.en.road[1]) && /^Space\b.*起步/.test(I.zh.road[1]), 'ROADMAP item 2 (Space) marked started');
+ok(!/Next: the Space/.test(I.en.statusBody), 'STATUS no longer lists the Space as only "next"');
 ok(!/No content cards are published yet/.test(html) && !/暫時未有內容卡出版/.test(html), 'STATUS no longer claims no cards');
 ok(/og:image" content="https:\/\/openlaw\.dawnstudio\.app\/og\.png"/.test(html) && fs.existsSync(path.join(__dirname, 'og.png')), 'media card (og.png) linked and present');
 

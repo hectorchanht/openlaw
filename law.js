@@ -5,6 +5,9 @@
  *  - Every card has EN + 繁中 for every field, and a `checked` date inside the review window.
  *  - A card that breaks a rule is not shown (and the tests go red), never shown half-checked.
  *  - Every card says "education, not legal advice".
+ *  - Every card carries its public review log (`reviews`): when, by whom, against which of its own
+ *    sources, what was checked and what was NOT verified. Its newest review date IS `checked` —
+ *    a `checked` date with no review behind it is refused.
  *  - URL is state: ?place=hk|ab filters, ?lang=zh picks the language, #<card-id> opens a card.
  * Plain script, no build, no dependencies. Exposes window.OpenLaw and module.exports.
  */
@@ -29,11 +32,17 @@
     en: { all: 'All places', law: 'What the law says', options: 'What you can do', mistake: 'What people get wrong',
       advanced: 'The actual provisions', sources: 'Check it yourself', checked: 'Checked against official sources',
       notAdvice: 'Education, not legal advice. For your own case — especially if a deadline, money or your home is at stake — speak to a lawyer or the bodies listed above.',
-      link: 'Link to this card', filter: 'Show cards for', none: 'No cards for this place yet.' },
+      link: 'Link to this card', filter: 'Show cards for', none: 'No cards for this place yet.',
+      howChecked: 'How this was checked', reviewN: function (n) { return n === 1 ? '1 review' : n + ' reviews'; },
+      by: 'Checked by', against: 'Against', what: 'What was checked', fixed: 'Corrected in this check', gaps: 'Not verified',
+      logNone: 'No reviews yet.' },
     zh: { all: '所有地方', law: '法律點講', options: '你可以點做', mistake: '人哋通常錯喺邊',
       advanced: '真正條文', sources: '自己核實', checked: '已對照官方來源核實',
       notAdvice: '係教育，唔係法律意見。你自己嘅個案 — 尤其涉及限期、金錢或者住屋 — 請搵律師或者上面列出嘅機構。',
-      link: '連結到呢張卡', filter: '顯示邊度嘅卡', none: '呢個地方暫時未有卡。' }
+      link: '連結到呢張卡', filter: '顯示邊度嘅卡', none: '呢個地方暫時未有卡。',
+      howChecked: '點樣核實', reviewN: function (n) { return n + ' 次覆核'; },
+      by: '核實者', against: '對照', what: '核實咗咩', fixed: '今次更正咗', gaps: '未核實',
+      logNone: '暫時未有覆核紀錄。' }
   };
 
   function host(u) {
@@ -85,6 +94,30 @@
       if (!s || !isOfficialSource(s.url)) p.push('source ' + i + ' is not an official https source');
       if (!s || !nonEmpty(s.en) || !nonEmpty(s.zh)) p.push('source ' + i + ' needs en + zh label');
     });
+    reviewProblems(card).forEach(function (x) { p.push(x); });
+    return p;
+  }
+
+  function bothLangs(o) { return o && typeof o === 'object' && nonEmpty(o.en) && nonEmpty(o.zh); }
+
+  // The review log: the trust record behind `checked`.
+  function reviewProblems(card) {
+    var p = [], urls = (Array.isArray(card.sources) ? card.sources : []).map(function (s) { return s && s.url; });
+    if (!Array.isArray(card.reviews) || !card.reviews.length) return ['needs a review log (reviews)'];
+    var newest = '';
+    card.reviews.forEach(function (r, i) {
+      var n = 'review ' + i + ' ';
+      if (!r || typeof r !== 'object') { p.push(n + 'not an object'); return; }
+      if (!validDate(r.date)) p.push(n + 'date must be YYYY-MM-DD');
+      else if (r.date > newest) newest = r.date;
+      if (!bothLangs(r.by)) p.push(n + 'needs who checked (by, en + zh)');
+      if (!bothLangs(r.what)) p.push(n + 'needs what was checked (en + zh)');
+      if (!bothLangs(r.gaps)) p.push(n + 'must say what was NOT verified (gaps, en + zh) — "nothing open" is an answer, silence is not');
+      if (r.fixed !== undefined && !bothLangs(r.fixed)) p.push(n + 'fixed, if present, needs en + zh');
+      if (!Array.isArray(r.against) || !r.against.length) p.push(n + 'needs the sources it was checked against');
+      else r.against.forEach(function (u) { if (urls.indexOf(u) < 0) p.push(n + 'checked against a source not on the card: ' + u); });
+    });
+    if (newest && validDate(card.checked) && newest !== card.checked) p.push('checked (' + card.checked + ') must equal the newest review date (' + newest + ')');
     return p;
   }
 
@@ -146,9 +179,51 @@
       '<h4>' + esc(u.sources) + '</h4><ul class="sources">' + card.sources.map(function (s) {
         return '<li><a href="' + esc(s.url) + '" rel="noopener" target="_blank">' + esc(s[lang]) + '</a></li>';
       }).join('') + '</ul>' +
+      renderReviews(card, lang) +
       '<p class="checked">' + esc(u.checked) + ' · <time datetime="' + esc(card.checked) + '">' + esc(card.checked) + '</time></p>' +
       '<p class="not-advice">' + esc(u.notAdvice) + '</p>' +
       '</article>';
+  }
+
+  function sortedReviews(card) {
+    return card.reviews.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  }
+
+  function sourceLabel(card, url, lang) {
+    for (var i = 0; i < card.sources.length; i++) if (card.sources[i].url === url) return card.sources[i][lang];
+    return url;
+  }
+
+  function renderReviews(card, lang) {
+    var u = UI[lang], rs = sortedReviews(card);
+    return '<details class="review-log"><summary>' + esc(u.howChecked) + ' · ' + esc(u.reviewN(rs.length)) + '</summary><ol class="reviews">' +
+      rs.map(function (r) {
+        return '<li class="review" data-review-date="' + esc(r.date) + '"><p class="review-head"><time datetime="' + esc(r.date) + '">' + esc(r.date) + '</time> · ' +
+          esc(u.by) + ': ' + esc(r.by[lang]) + '</p>' +
+          '<dl><dt>' + esc(u.what) + '</dt><dd>' + esc(r.what[lang]) + '</dd>' +
+          (r.fixed ? '<dt>' + esc(u.fixed) + '</dt><dd>' + esc(r.fixed[lang]) + '</dd>' : '') +
+          '<dt>' + esc(u.gaps) + '</dt><dd class="gaps">' + esc(r.gaps[lang]) + '</dd>' +
+          '<dt>' + esc(u.against) + '</dt><dd><ul>' + r.against.map(function (x) {
+            return '<li><a href="' + esc(x) + '" rel="noopener" target="_blank">' + esc(sourceLabel(card, x, lang)) + '</a></li>';
+          }).join('') + '</ul></dd></dl></li>';
+      }).join('') + '</ol></details>';
+  }
+
+  // The whole review log, newest first, one row per review — the Space's public trust record.
+  function renderReviewLog(prepared, lang) {
+    var u = UI[lang], rows = [];
+    prepared.cards.forEach(function (c) {
+      var sit = prepared.situations.filter(function (s) { return s.id === c.situation; })[0];
+      c.reviews.forEach(function (r) { rows.push({ c: c, r: r, sit: sit }); });
+    });
+    rows.sort(function (a, b) { return a.r.date < b.r.date ? 1 : a.r.date > b.r.date ? -1 : (a.c.id < b.c.id ? -1 : 1); });
+    if (!rows.length) return '<p class="none">' + esc(u.logNone) + '</p>';
+    return '<ol class="review-log-all">' + rows.map(function (x) {
+      return '<li data-log-card="' + esc(x.c.id) + '"><time datetime="' + esc(x.r.date) + '">' + esc(x.r.date) + '</time> ' +
+        '<span class="place ' + PLACES[x.c.place].cls + '">' + esc(PLACES[x.c.place][lang]) + '</span> ' +
+        '<a href="#' + esc(x.c.id) + '">' + esc(x.sit ? x.sit[lang] : x.c.id) + '</a>' +
+        '<span class="log-by">' + esc(u.by) + ': ' + esc(x.r.by[lang]) + ' · ' + esc(u.gaps) + ': ' + esc(x.r.gaps[lang]) + '</span></li>';
+    }).join('') + '</ol>';
   }
 
   function renderFilter(state, lang) {
@@ -174,9 +249,9 @@
 
   var API = {
     PLACES: PLACES, OFFICIAL_HOSTS: OFFICIAL_HOSTS, REVIEW_DAYS: REVIEW_DAYS, UI: UI,
-    isOfficialSource: isOfficialSource, validDate: validDate, cardProblems: cardProblems, prepare: prepare,
+    isOfficialSource: isOfficialSource, validDate: validDate, cardProblems: cardProblems, reviewProblems: reviewProblems, prepare: prepare,
     readState: readState, writeSearch: writeSearch, renderCard: renderCard, renderFilter: renderFilter,
-    renderSituations: renderSituations, esc: esc
+    renderSituations: renderSituations, renderReviews: renderReviews, renderReviewLog: renderReviewLog, esc: esc
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.OpenLaw = API;
