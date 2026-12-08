@@ -119,6 +119,23 @@ data.cards.forEach(c => (c.related || []).filter(r => r.href[0] === '#').forEach
   ok(p && /lawyer/.test(p.en.options[0]) && /律師/.test(p.zh.options[0]), pl + '-police first option is the lawyer route');
 });
 
+// --- situation pack 3 (step 5, DECISIONS.md D1/D3/D5) ---------------------------------
+ok(days.marriage === 365 && days.sale === 180, 'review windows: marriage 365, sale 180');
+// D1: the brief's seven life events, each in Hong Kong + Alberta — no new place before these.
+ok(['deposit', 'fired', 'will', 'death', 'police', 'marriage', 'sale'].every(id => data.situations.some(s => s.id === id)), 'D1: all seven life events from the brief are covered');
+ok(Object.keys(L.PLACES).join() === 'hk,ab', 'D1: still only Hong Kong + Alberta');
+[['hk', 'HK$75,000', 'HK$75,000'], ['ab', '$100,000', '$100,000']].forEach(([pl, en, zh]) => {
+  const m = data.cards.find(c => c.id === pl + '-marriage');
+  ok(m && m.related.some(r => r.href === '#' + pl + '-will'), pl + '-marriage links to the ' + pl + ' will card (D5: marriage/divorce changes a will)');
+  ok(m && /will/.test(m.en.law.join(' ') + m.en.mistake + m.en.options.join(' ')) && /遺囑/.test(m.zh.law.join(' ') + m.zh.mistake + m.zh.options.join(' ')), pl + '-marriage says what marriage or divorce does to a will (EN + 繁中)');
+  const s = data.cards.find(c => c.id === pl + '-sale');
+  ok(s && s.en.law.concat(s.en.options, [s.en.oneLine]).join(' ').includes(en) && s.zh.law.concat(s.zh.options, [s.zh.oneLine]).join(' ').includes(zh), pl + '-sale states the small-claims money limit ' + en + ' in EN and 繁中');
+});
+(() => { // the marriage window is 365; a sale card past 180 days is refused
+  ok(aged('hk-sale', '2026-05-20').some(p => /overdue/.test(p)), 'refuses: sales card 200 days old (window 180)');
+  ok(aged('ab-marriage', '2026-05-20').length === 0, 'marriage card 200 days old is still inside its 365-day window');
+})();
+
 // --- render -------------------------------------------------------------------
 ['en', 'zh'].forEach(lang => {
   data.cards.forEach(c => {
@@ -173,10 +190,12 @@ ok(I.en.status.includes('Grilling done') && I.zh.status.includes('grilling 已�
 ok(/Grilling was done on 2026-12-07/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-07 完成'), 'STATUS body records the grilling decisions');
 ok(I.en.statusBody.includes('every 180 days') && I.zh.statusBody.includes('每 180 日'), 'STATUS body states the review cadence the data enforces');
 ok(/^Grilling — done 2026-12-07/.test(I.en.road[2]) && /^Grilling — 2026-12-07 完成/.test(I.zh.road[2]), 'ROADMAP item 3 (grilling) marked done');
-ok(I.en.road.length === 6 && I.zh.road.length === 6 && /lawyer/.test(I.en.road[5]) && /律師/.test(I.zh.road[5]), 'ROADMAP keeps the open lawyer-review question last');
+ok(I.en.road.length === 7 && I.zh.road.length === 7 && /lawyer/.test(I.en.road[6]) && /律師/.test(I.zh.road[6]), 'ROADMAP keeps the open lawyer-review question last');
 ok(/^Situation pack 2 — done 2026-12-08/.test(I.en.road[3]) && /^第二批處境 — 2026-12-08 完成/.test(I.zh.road[3]), 'ROADMAP item 4 (situation pack 2) marked done');
-ok(/^Situation pack 3/.test(I.en.road[4]) && /^第三批處境/.test(I.zh.road[4]), 'ROADMAP names the next pack (3)');
-ok(I.en.status.includes('pack 2 live') && I.zh.status.includes('第二批處境上線') && /Next: marriage or divorce/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：結婚或離婚'), 'STATUS says pack 2 is live and names the next step');
+ok(/^Situation pack 3 — done 2026-12-08/.test(I.en.road[4]) && /^第三批處境 — 2026-12-08 完成/.test(I.zh.road[4]), 'ROADMAP item 5 (situation pack 3) marked done');
+ok(/^Next — grilling round 2/.test(I.en.road[5]) && /^下一步 — 第二輪 grilling/.test(I.zh.road[5]), 'ROADMAP names the next step (grilling round 2)');
+ok(I.en.status.includes('pack 3 live') && I.zh.status.includes('第三批處境上線') && /Next: a second round of grilling/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：第二輪 grilling'), 'STATUS says pack 3 is live and names the next step');
+ok(!/Next: marriage or divorce/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：結婚或離婚'), 'STATUS no longer lists pack 3 as only "next"');
 const dec = fs.readFileSync(path.join(__dirname, 'DECISIONS.md'), 'utf8');
 ['D1', 'D2', 'D3', 'D4'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
 ok(/Space[\s\S]*started on 2026-12-06/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-06 起步'), 'STATUS body says the Space has started');

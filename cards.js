@@ -20,7 +20,11 @@
       { id: 'will', en: 'I want to make a will', zh: '我想立遺囑', reviewDays: 365 },
       // pack 2 (DECISIONS.md D2/D3): death cards carry money thresholds and court procedure that move → 180; police = Charter + Criminal Code → 365
       { id: 'death', en: 'A family member has died', zh: '屋企人過咗身', reviewDays: 180 },
-      { id: 'police', en: 'The police want to question me', zh: '警察要問我嘢', reviewDays: 365 }
+      { id: 'police', en: 'The police want to question me', zh: '警察要問我嘢', reviewDays: 365 },
+      // pack 3 (DECISIONS.md D3): marriage/divorce = grounds, residence and time limits that change rarely, no fees printed → 365;
+      // a sales dispute carries money limits (HK$75,000 SCT, $100,000 Alberta Court of Justice) and a Consumer Protection Act amended in 2026 → 180
+      { id: 'marriage', en: 'I am getting married or divorced', zh: '我要結婚或者離婚', reviewDays: 365 },
+      { id: 'sale', en: 'A seller will not put things right', zh: '買咗嘢出問題，商戶唔肯負責', reviewDays: 180 }
     ],
     cards: [
       // ---------------------------------------------------------------- deposit
@@ -756,6 +760,342 @@
           { url: 'https://laws-lois.justice.gc.ca/eng/acts/c-46/section-503.html', en: 'Criminal Code, s. 503 — official text', zh: 'Criminal Code 第 503 條 — 官方文本' },
           { url: 'https://www.legalaid.ab.ca/news/ask-a-lawyer-protecting-albertans-rights-at-police-stations-24-7/', en: 'Legal Aid Alberta — your rights at the police station, 24/7', zh: 'Legal Aid Alberta — 喺警署嘅權利（24/7）' },
           { url: 'https://www.legalaid.ab.ca/news/laa-news/ask-a-lawyer-protecting-your-rights-while-in-police-custody/', en: 'Legal Aid Alberta — the Brydges line', zh: 'Legal Aid Alberta — Brydges 熱線' }
+        ]
+      },
+      // ---------------------------------------------------------------- marriage or divorce (pack 3)
+      {
+        id: 'hk-marriage', situation: 'marriage', place: 'hk', checked: '2026-12-08',
+        reviews: [
+          {
+            "date": "2026-12-08",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/marraige_and_cohabitant_issues/registration_and_celebration_of_marriage/procedures_for_marriage_registration",
+              "https://www.clic.org.hk/en/topics/probate/revocation_of_wills",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/precondition/q2",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/proceduresAndGroundsForDivorce/q1",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/proceduresAndGroundsForDivorce/q2",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/generalDescriptionOnTheEffectsOfDivorce",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/precondition/q1"
+            ],
+            "what": {
+              "en": "Marriage: notice of intended marriage shown for at least 15 clear days, ceremony within three months of the notice, two or more witnesses; a later marriage revokes an existing will unless it was made in contemplation of that marriage. Divorce: a Hong Kong court needs domicile, 3 years' habitual residence or a substantial connection; no petition within 1 year of the marriage except for exceptional hardship or depravity; the one ground is irretrievable breakdown, shown by adultery, behaviour, 1 year apart with consent, 2 years apart, or 1 year's desertion; a joint application needs 1 year apart or a joint notice given 1 year before; decree nisi, then decree absolute applied for 6 weeks later; divorce makes gifts to a former spouse in a will lapse; both parents keep parental responsibility; Free Legal Advice Scheme and Legal Aid.",
+              "zh": "結婚：擬結婚通知書最少展示 15 個整日，通知日起三個月內舉行婚禮，最少兩名證人；婚後原有遺囑自動撤銷，除非遺囑係為該段婚姻而立。離婚：香港法院要有住籍、3 年通常居住或實質聯繫；結婚 1 年內不可呈請，除非特殊困難或特殊惡劣行為；唯一理由係婚姻破裂至無可挽回，以通姦、行為、同意下分居 1 年、分居 2 年或遺棄 1 年證明；共同申請要分居 1 年或 1 年前雙方已交通知書；先頒暫准判令，6 星期後申請絕對判令；離婚後遺囑內俾前配偶嘅贈與失效；父母雙方保留父母責任；免費法律諮詢計劃同法律援助。"
+            },
+            "gaps": {
+              "en": "The Matrimonial Causes Ordinance (Cap. 179), Marriage Ordinance (Cap. 181), Matrimonial Proceedings and Property Ordinance (Cap. 192) and Wills Ordinance (Cap. 30) are cited at ordinance level from CLIC; their section numbers were not read in the ordinance text. Court fees, maintenance and how property is divided are not on this card.",
+              "zh": "《婚姻訴訟條例》（第 179 章）、《婚姻條例》（第 181 章）、《婚姻法律程序與財產條例》（第 192 章）同《遺囑條例》（第 30 章）只按社區法網引用到條例層面；未喺條例原文逐條核對條號。卡上冇列法院收費、贍養費同財產點分。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'Getting married cancels your existing will; getting divorced takes at least a year of marriage and a reason the court accepts — and you can apply together with your spouse.',
+          law: [
+            'To marry, one of you gives a notice of intended marriage to the Marriage Registry. After it has been shown for at least 15 clear days you may marry, within three months of the notice, in front of at least two witnesses.',
+            'Marriage automatically revokes a will you made before it, unless the will was made with that marriage in mind.',
+            'You cannot petition for divorce in the first year of marriage, except for exceptional hardship to you or exceptional depravity by your spouse. One of you must be domiciled in Hong Kong, have lived here for the 3 years before, or have a substantial connection with Hong Kong.',
+            'The only ground is that the marriage has broken down irretrievably — shown by adultery, behaviour you cannot be expected to live with, 1 year apart if your spouse consents, 2 years apart without consent, or 1 year of desertion. A joint application needs 1 year apart, or a notice of intention you both signed a year earlier.',
+            'The court first grants a decree nisi; 6 weeks later you can apply for the decree absolute, which ends the marriage. If there are children, the court must first be satisfied with the arrangements for them.'
+          ],
+          options: [
+            'You both agree: make a joint application to the Family Court Registry (Wan Chai Law Courts) — no papers need to be served on each other.',
+            'You cannot pay a lawyer: the Duty Lawyer Service runs a Free Legal Advice Scheme, and the Legal Aid Department may represent you. Registry staff explain procedure but cannot give advice.',
+            'You disagree about children or money: get legal advice before you file — the court deals with custody, maintenance and property alongside the divorce.',
+            'After marrying or divorcing, make a new will — see the will card.'
+          ],
+          mistake: 'Thinking divorce cancels your will the way marriage does. It does not: the will stands, and only gifts to your former spouse fail — everything else in it still takes effect, so review it after a divorce.',
+          advanced: [
+            'Marriage Ordinance (Cap. 181) — notice, the 15-day display, celebration before witnesses.',
+            'Matrimonial Causes Ordinance (Cap. 179) — jurisdiction, the one-year bar, irretrievable breakdown and its five facts, joint applications, decree nisi and absolute.',
+            'Matrimonial Proceedings and Property Ordinance (Cap. 192) — “child of the family”, financial provision.',
+            'Wills Ordinance (Cap. 30) — revocation by marriage; effect of divorce on gifts to a former spouse.'
+          ]
+        },
+        zh: {
+          oneLine: '結婚會令你原有嘅遺囑作廢；離婚要結婚滿一年、有法院接受嘅理由 — 而且可以同配偶一齊申請。',
+          law: [
+            '結婚：其中一方向婚姻登記處遞交擬結婚通知書。通知書展示最少 15 個整日之後先可以結婚，要喺通知日起三個月內，喺最少兩名證人面前舉行。',
+            '結婚會自動撤銷婚前立嘅遺囑，除非嗰份遺囑係為呢段婚姻而立。',
+            '結婚首一年內唔可以呈請離婚，除非你受特殊困難或者配偶有特殊惡劣行為。其中一方要以香港為住籍、之前 3 年通常居於香港，或者同香港有實質聯繫。',
+            '唯一理由係婚姻已破裂至無可挽回 — 以通姦、令你無法合理地同佢一齊生活嘅行為、配偶同意下分居 1 年、不需同意分居 2 年，或者被遺棄 1 年證明。共同申請要分居 1 年，或者一年前雙方已簽署意向通知書。',
+            '法院先頒暫准判令；6 星期後可以申請絕對判令，婚姻至此終止。有子女嘅話，法院要先滿意佢哋嘅安排。'
+          ],
+          options: [
+            '雙方同意：向家事法庭登記處（灣仔法院）提交共同申請 — 唔使互相送達文件。',
+            '請唔起律師：當值律師服務有免費法律諮詢計劃，法律援助署或者可以代表你。登記處職員會解釋程序，但唔可以俾法律意見。',
+            '子女或錢銀談唔攏：入紙之前先搵法律意見 — 法院會同離婚一併處理管養、贍養費同財產。',
+            '結婚或者離婚之後，重新立遺囑 — 睇「立遺囑」嗰張卡。'
+          ],
+          mistake: '以為離婚好似結婚咁會令遺囑作廢。唔會：遺囑仍然有效，只係俾前配偶嘅贈與失效 — 其他部分照樣生效，所以離婚後要重新睇過份遺囑。',
+          advanced: [
+            '《婚姻條例》（第 181 章）— 通知書、15 日展示、喺證人面前舉行婚禮。',
+            '《婚姻訴訟條例》（第 179 章）— 司法管轄權、一年限制、無可挽回破裂及其五項事實、共同申請、暫准判令及絕對判令。',
+            '《婚姻法律程序與財產條例》（第 192 章）—「家庭子女」、經濟給養。',
+            '《遺囑條例》（第 30 章）— 結婚撤銷遺囑；離婚對前配偶贈與嘅影響。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/marraige_and_cohabitant_issues/registration_and_celebration_of_marriage/procedures_for_marriage_registration', en: 'CLIC (HKU) — marriage registration', zh: '社區法網（港大）— 婚姻登記程序' },
+          { url: 'https://www.clic.org.hk/en/topics/probate/revocation_of_wills', en: 'CLIC — how marriage and divorce affect a will', zh: '社區法網 — 結婚及離婚對遺囑嘅影響' },
+          { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/precondition/q2', en: 'CLIC — who can divorce in Hong Kong; the one-year rule', zh: '社區法網 — 邊個可以喺香港離婚；一年規定' },
+          { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/proceduresAndGroundsForDivorce/q1', en: 'CLIC — grounds for divorce', zh: '社區法網 — 離婚理由' },
+          { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/proceduresAndGroundsForDivorce/q2', en: 'CLIC — how to apply, step by step', zh: '社區法網 — 申請離婚嘅步驟' },
+          { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/generalDescriptionOnTheEffectsOfDivorce', en: 'CLIC — what divorce changes', zh: '社區法網 — 離婚嘅法律後果' },
+          { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/precondition/q1', en: 'CLIC — free legal advice and legal aid in divorce', zh: '社區法網 — 離婚嘅免費法律諮詢及法律援助' }
+        ],
+        related: [
+          { href: '#hk-will', en: 'Make a will (Hong Kong) — marriage cancels the one you have', zh: '立遺囑（香港）— 結婚會令原有遺囑作廢' }
+        ]
+      },
+      {
+        id: 'ab-marriage', situation: 'marriage', place: 'ab', checked: '2026-12-08',
+        reviews: [
+          {
+            "date": "2026-12-08",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.alberta.ca/getting-married",
+              "https://family.cplea.ca/article/get-a-divorce/",
+              "https://laws-lois.justice.gc.ca/eng/acts/d-3.4/section-3.html",
+              "https://laws-lois.justice.gc.ca/eng/acts/d-3.4/section-8.html",
+              "https://kings-printer.alberta.ca/documents/Acts/F04P7.pdf",
+              "https://www.alberta.ca/divorce-separation-annulment"
+            ],
+            "what": {
+              "en": "Marriage: a valid Alberta marriage licence, two adult witnesses present with the officiant, registration sent to Vital Statistics within 48 hours. Divorce Act (official text, read): s. 3(1) one spouse habitually resident in the province for at least one year before starting; s. 8 the only ground is breakdown of the marriage — one year separate and apart before the court decides, adultery, or cruelty; up to 90 days of living together to try to reconcile does not interrupt the year. Family Property Act (official text, current as of 2022-11-16, read): s. 6 a claim to divide property may be started up to 2 years after the divorce judgment; s. 7(4) property acquired during the marriage is divided equally unless that would not be just and equitable. CPLEA: you may file at any time after separating; the court will not grant the divorce until support and parenting are dealt with; joint, uncontested and contested routes.",
+              "zh": "結婚：有效嘅 Alberta 結婚許可證、兩名成年證人同主婚人在場、48 小時內將登記送交 Vital Statistics。Divorce Act（已讀官方原文）：s. 3(1) 其中一方開始程序前已慣常居於該省最少一年；s. 8 唯一理由係婚姻破裂 — 法院裁決前已分開生活一年、通姦或虐待；為和好而同住合共不超過 90 日唔會中斷嗰一年。Family Property Act（已讀官方原文，2022-11-16 版本）：s. 6 分財產申索最遲可喺離婚判決後 2 年內提出；s. 7(4) 婚姻期間取得嘅財產平分，除非咁做唔公正合理。CPLEA：分開後隨時可以入紙；撫養費同子女安排未處理好，法院唔會批准離婚；共同、無爭議、有爭議三種途徑。"
+            },
+            "gaps": {
+              "en": "Court fees and the federal child support amounts are not on this card. The Wills and Succession Act points (marriage does not revoke a will; divorce cancels gifts to the ex) were read for the will card, not re-read here. Adult interdependent partners (common-law) are only mentioned, not covered.",
+              "zh": "卡上冇列法院收費同聯邦子女撫養費金額。Wills and Succession Act 嘅要點（結婚唔撤銷遺囑；離婚取消俾前配偶嘅贈與）係為立遺囑卡讀過，今次冇重讀。成年相互依存伴侶（同居）只提及，未有詳述。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'You can file for divorce as soon as you separate, but the court grants it only after a year apart — and you have just 2 years after the divorce to claim your share of the property.',
+          law: [
+            'To marry you need a valid Alberta marriage licence, and two adult witnesses must be there with the officiant. The officiant sends the registration to Vital Statistics within 48 hours.',
+            'Divorce is federal law (the Divorce Act). An Alberta court can hear it if you or your spouse has lived in Alberta for at least a year before you start.',
+            'The only ground is breakdown of the marriage: living separate and apart for at least a year by the time the court decides, or adultery, or cruelty. Moving back in for up to 90 days to try to reconcile does not restart the year.',
+            'Property either of you gained during the marriage is divided equally, unless a court finds that would not be just and equitable.',
+            'The court will not grant the divorce until child support, spousal support and parenting are dealt with.'
+          ],
+          options: [
+            'You agree on everything: file a joint divorce — usually no court appearance; a justice reviews the forms in their office.',
+            'One of you files and the other agrees or does not respond: an uncontested divorce. If you disagree on support or parenting: a contested divorce — get legal advice.',
+            'Try mediation or a separation agreement first: the divorce itself is often the easy part; support, parenting and property are the hard part.',
+            'After a divorce, update your will — divorce cancels gifts to your ex, but not the rest of it (see the will card).'
+          ],
+          mistake: 'Waiting a year after separating before filing anything. You can file any time after you separate — and the clock to claim property runs out 2 years after the divorce judgment, so leaving it too long can cost you your share.',
+          advanced: [
+            'Divorce Act (Canada), s. 3(1) — one year’s habitual residence in the province; s. 8 — breakdown of marriage: one year apart, adultery or cruelty; 90 days’ reconciliation allowed.',
+            'Family Property Act (Alberta), s. 6 — time limits: within 2 years after the divorce judgment; s. 7(4) — property acquired during the marriage divided equally unless unjust.',
+            'Wills and Succession Act — marriage does not revoke a will; divorce cancels gifts to a former spouse (see the will card).'
+          ]
+        },
+        zh: {
+          oneLine: '分開之後即刻可以入紙離婚，但要分開滿一年法院先會批 — 而離婚判決後只有 2 年時間去申索你嗰份財產。',
+          law: [
+            '結婚要有有效嘅 Alberta 結婚許可證，兩名成年證人要同主婚人一齊在場。主婚人會喺 48 小時內將登記送交 Vital Statistics。',
+            '離婚屬聯邦法律（Divorce Act）。你或者配偶開始程序之前已喺 Alberta 住滿最少一年，Alberta 法院先可以審理。',
+            '唯一理由係婚姻破裂：到法院裁決時已分開生活最少一年，或者通姦，或者虐待。為咗嘗試和好而搬返埋一齊住，合共不超過 90 日，唔會令嗰一年重新計。',
+            '婚姻期間任何一方取得嘅財產會平分，除非法院認為咁做唔公正合理。',
+            '子女撫養費、配偶贍養費同子女安排未處理好，法院唔會批准離婚。'
+          ],
+          options: [
+            '樣樣都談妥：提交共同離婚申請 — 通常唔使上庭，法官會喺辦公室審閱文件。',
+            '一方入紙，另一方同意或者冇回應：屬無爭議離婚。撫養費或子女安排有分歧：屬有爭議離婚 — 先搵法律意見。',
+            '可以先試調解或者訂立分居協議：離婚本身往往係最易嘅一步；撫養費、子女同財產先係難嘅部分。',
+            '離婚後更新遺囑 — 離婚會取消俾前配偶嘅贈與，但其餘部分照樣有效（睇「立遺囑」嗰張卡）。'
+          ],
+          mistake: '以為要分開滿一年先可以入紙。分開之後隨時可以入紙 — 而申索財產嘅限期係離婚判決後 2 年，拖得太耐可能會失去你應得嗰份。',
+          advanced: [
+            'Divorce Act（加拿大）第 3(1) 條 — 喺該省慣常居住一年；第 8 條 — 婚姻破裂：分開一年、通姦或虐待；容許 90 日嘗試和好。',
+            'Family Property Act（Alberta）第 6 條 — 時限：離婚判決後 2 年內；第 7(4) 條 — 婚姻期間取得嘅財產平分，除非唔公正。',
+            'Wills and Succession Act — 結婚唔撤銷遺囑；離婚取消俾前配偶嘅贈與（睇「立遺囑」嗰張卡）。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.alberta.ca/getting-married', en: 'Alberta.ca — getting married', zh: 'Alberta 政府 — 結婚' },
+          { url: 'https://family.cplea.ca/article/get-a-divorce/', en: 'CPLEA — get a divorce in Alberta', zh: 'CPLEA — 喺 Alberta 離婚' },
+          { url: 'https://laws-lois.justice.gc.ca/eng/acts/d-3.4/section-3.html', en: 'Divorce Act, s. 3 (official text)', zh: 'Divorce Act 第 3 條（官方原文）' },
+          { url: 'https://laws-lois.justice.gc.ca/eng/acts/d-3.4/section-8.html', en: 'Divorce Act, s. 8 (official text)', zh: 'Divorce Act 第 8 條（官方原文）' },
+          { url: 'https://kings-printer.alberta.ca/documents/Acts/F04P7.pdf', en: 'Family Property Act (full text)', zh: 'Family Property Act（全文）' },
+          { url: 'https://www.alberta.ca/divorce-separation-annulment', en: 'Alberta.ca — divorce, separation and annulment', zh: 'Alberta 政府 — 離婚、分居及婚姻無效' }
+        ],
+        related: [
+          { href: '#ab-will', en: 'Make a will (Alberta) — divorce cancels gifts to your ex', zh: '立遺囑（Alberta）— 離婚會取消俾前配偶嘅贈與' }
+        ]
+      },
+      // ---------------------------------------------------------------- a sales dispute (pack 3)
+      {
+        id: 'hk-sale', situation: 'sale', place: 'hk', checked: '2026-12-08',
+        reviews: [
+          {
+            "date": "2026-12-08",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.clic.org.hk/en/topics/consumer_complaints/consumer_protection/q1",
+              "https://www.clic.org.hk/en/topics/consumer_complaints/consumer_protection/q6",
+              "https://www.clic.org.hk/en/topics/consumer_complaints/case_illustration/Q2",
+              "https://www.clic.org.hk/en/topics/consumer_complaints/consumer_protection/q3",
+              "https://www.clic.org.hk/en/topics/consumer_complaints/channels_for_consumer_complaints/q1",
+              "https://www.clic.org.hk/en/topics/consumer_complaints/channels_for_consumer_complaints/q2",
+              "https://www.judiciary.hk/en/court_services_facilities/sc.html"
+            ],
+            "what": {
+              "en": "Goods must be of satisfactory quality, fit for their purpose and as described; faulty goods may be rejected for a refund, but keeping them for a reasonable time without saying so counts as accepting them; no refund for a change of mind, an obvious or disclosed fault, or damage you caused; false trade descriptions and unfair trade practices are offences (Customs and Excise); the Consumer Council mediates but cannot sue; Small Claims Tribunal up to HK$75,000, no lawyers, a claim cannot be split to fit under the limit.",
+              "zh": "貨品要有可商售（令人滿意）嘅品質、適合用途、與描述相符；有問題嘅貨品可以拒收退款，但保留一段合理時間而冇講就當接受咗；改變主意、已披露或明顯嘅毛病、自己整壞，冇權退款；虛假商品說明同不良營商手法屬刑事罪行（海關）；消委會可調解但唔可以代你起訴；小額錢債審裁處上限 HK$75,000、不准律師代表、唔可以拆細申索嚟就上限。"
+            },
+            "gaps": {
+              "en": "The Sale of Goods Ordinance (Cap. 26), Trade Descriptions Ordinance (Cap. 362), Small Claims Tribunal Ordinance (Cap. 338) and Consumer Council Ordinance (Cap. 216) are cited at ordinance level from CLIC and the Judiciary; their section numbers were not read in the ordinance text. Tribunal fees and the time limit to sue are not on this card. Services (repairs, cleaning) are only mentioned.",
+              "zh": "《貨品售賣條例》（第 26 章）、《商品說明條例》（第 362 章）、《小額錢債審裁處條例》（第 338 章）同《消費者委員會條例》（第 216 章）只按社區法網及司法機構頁面引用到條例層面；未喺條例原文逐條核對條號。卡上冇列審裁處收費同起訴時限。服務（維修、洗衣）只係提及。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'Faulty, unfit or not as described? Reject it quickly and ask for your money back — and if the shop refuses, you can claim up to HK$75,000 at the Small Claims Tribunal yourself.',
+          law: [
+            'Goods you buy must be of satisfactory quality, fit for their purpose (including a purpose you told the seller about) and match their description or sample.',
+            'If they are not, you can reject them and get your money back — but say so clearly and promptly. Keeping goods for a reasonable time without complaining counts as accepting them; after that you may get compensation but not a full refund.',
+            'There is no legal right to a refund if you simply changed your mind, if the fault was pointed out or obvious before you bought, or if you damaged or altered the goods.',
+            'A false trade description or an unfair trade practice (such as a misleading omission or aggressive selling) is a criminal offence, enforced by the Customs and Excise Department.',
+            'Claims up to HK$75,000 go to the Small Claims Tribunal. Lawyers may not represent either side, and you cannot split a bigger claim to fit under the limit.'
+          ],
+          options: [
+            'Tell the seller in writing what is wrong and what you want (refund, repair or replacement); keep the receipt and photos.',
+            'Ask the Consumer Council (hotline 2929 2222) to mediate. It cannot sue for you, but it can name traders publicly.',
+            'Misleading description, pressure selling or unsafe goods: complain to the Customs and Excise Department.',
+            'Still unpaid: claim at the Small Claims Tribunal — a Tribunal Officer and the Adjudicator first try to settle it.'
+          ],
+          mistake: 'Believing a “no refunds” sign or a line of small print ends your rights. If the goods are faulty, not as described or unfit, the law gives you remedies anyway — the sign only covers changing your mind.',
+          advanced: [
+            'Sale of Goods Ordinance (Cap. 26) — satisfactory quality, fitness, description and sample; acceptance and rejection of goods.',
+            'Trade Descriptions Ordinance (Cap. 362) — false trade descriptions; unfair trade practices (Part IIB).',
+            'Small Claims Tribunal Ordinance (Cap. 338) — claims up to HK$75,000; no legal representation.',
+            'Consumer Council Ordinance (Cap. 216) — the Council’s mediation role.'
+          ]
+        },
+        zh: {
+          oneLine: '貨品有毛病、唔啱用或者同描述唔符？盡快拒收要求退款 — 商戶唔肯，你可以自己去小額錢債審裁處追討最多 HK$75,000。',
+          law: [
+            '你買嘅貨品要有令人滿意嘅品質、適合用途（包括你話俾賣方知嘅用途），而且要同描述或樣本相符。',
+            '唔符合嘅話，你可以拒收並取回貨款 — 但要清楚、盡快講。保留貨品一段合理時間而冇投訴，就當你接受咗；之後你或者可以攞賠償，但未必可以全數退款。',
+            '純粹改變主意、買之前已經講明或者明顯睇到嘅毛病、或者你自己整壞或改動過，法律上冇權退款。',
+            '虛假商品說明或者不良營商手法（例如誤導性遺漏、威嚇性營業行為）屬刑事罪行，由海關執法。',
+            'HK$75,000 或以下嘅申索去小額錢債審裁處。雙方都唔可以由律師代表，亦唔可以將較大嘅申索拆細嚟就上限。'
+          ],
+          options: [
+            '以書面話俾賣方知有咩問題、你想點（退款、維修定換貨）；保留收據同相片。',
+            '搵消費者委員會（熱線 2929 2222）調解。消委會唔可以代你起訴，但可以公開點名商戶。',
+            '誤導性描述、迫銷或者貨品唔安全：向海關投訴。',
+            '仍然唔肯賠：去小額錢債審裁處申索 — 審裁處主任同審裁官會先嘗試調停。'
+          ],
+          mistake: '以為「貨物出門，恕不退換」或者細字條款就令你冇晒權利。貨品有毛病、同描述唔符或者唔啱用，法律照樣保障你 — 嗰張告示只係講你改變主意嘅情況。',
+          advanced: [
+            '《貨品售賣條例》（第 26 章）— 品質、適用性、描述及樣本；接受及拒收貨品。',
+            '《商品說明條例》（第 362 章）— 虛假商品說明；不良營商手法（第 IIB 部）。',
+            '《小額錢債審裁處條例》（第 338 章）— HK$75,000 或以下嘅申索；不准律師代表。',
+            '《消費者委員會條例》（第 216 章）— 消委會嘅調解角色。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.clic.org.hk/en/topics/consumer_complaints/consumer_protection/q1', en: 'CLIC (HKU) — quality of goods', zh: '社區法網（港大）— 貨品品質' },
+          { url: 'https://www.clic.org.hk/en/topics/consumer_complaints/consumer_protection/q6', en: 'CLIC — rejecting faulty goods', zh: '社區法網 — 拒收有問題嘅貨品' },
+          { url: 'https://www.clic.org.hk/en/topics/consumer_complaints/case_illustration/Q2', en: 'CLIC — when a shop can refuse a refund', zh: '社區法網 — 商店幾時可以拒絕退款' },
+          { url: 'https://www.clic.org.hk/en/topics/consumer_complaints/consumer_protection/q3', en: 'CLIC — false descriptions and unfair trade practices', zh: '社區法網 — 虛假描述及不良營商手法' },
+          { url: 'https://www.clic.org.hk/en/topics/consumer_complaints/channels_for_consumer_complaints/q1', en: 'CLIC — Consumer Council and Customs', zh: '社區法網 — 消委會及海關' },
+          { url: 'https://www.clic.org.hk/en/topics/consumer_complaints/channels_for_consumer_complaints/q2', en: 'CLIC — going to the Small Claims Tribunal', zh: '社區法網 — 去小額錢債審裁處' },
+          { url: 'https://www.judiciary.hk/en/court_services_facilities/sc.html', en: 'Judiciary — Small Claims Tribunal', zh: '司法機構 — 小額錢債審裁處' }
+        ],
+        related: [
+          { href: '#hk-deposit', en: 'Same tribunal: when your landlord keeps the deposit (Hong Kong)', zh: '同一個審裁處：業主唔還按金（香港）' }
+        ]
+      },
+      {
+        id: 'ab-sale', situation: 'sale', place: 'ab', checked: '2026-12-08',
+        reviews: [
+          {
+            "date": "2026-12-08",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://kings-printer.alberta.ca/documents/Acts/S02.pdf",
+              "https://kings-printer.alberta.ca/documents/Acts/C26P3.pdf",
+              "https://www.alberta.ca/unfair-business-practices",
+              "https://www.alberta.ca/file-consumer-complaint",
+              "https://www.albertacourts.ca/cj/areas-of-law/civil"
+            ],
+            "what": {
+              "en": "Sale of Goods Act (official text, current as of 2022-12-15, read): s. 16 implied conditions — fit for a purpose made known to the seller, merchantable quality when bought by description from a dealer, no condition for defects an examination should have revealed. Consumer Protection Act (official text, current as of 2026-09-01, read): s. 2(1) a waiver of your rights is void; s. 6 unfair practices, including misleading claims and a final price more than 10% (max $100) over an estimate; s. 7(1) cancel at no cost and claim damages; s. 7(3) recover the overpayment or damages if the goods cannot be returned; notice must state that you cancel and why, with a one-year limit; s. 13 action in the Court of King’s Bench. Service Alberta Consumer Investigations Unit; Alberta Court of Justice civil claims up to $100,000.",
+              "zh": "Sale of Goods Act（已讀官方原文，2022-12-15 版本）：s. 16 隱含條件 — 適合你話俾賣方知嘅用途、向商戶按描述購買要有可商售品質、檢查時應發現嘅毛病不在此限。Consumer Protection Act（已讀官方原文，2026-09-01 版本）：s. 2(1) 放棄權利無效；s. 6 不公平手法，包括誤導性聲稱、最終價格超出報價 10%（上限 $100）；s. 7(1) 免費取消並索償；s. 7(3) 貨品無法退還時追討多付金額或賠償；通知要講明取消及原因，有一年時限；s. 13 向 Court of King’s Bench 起訴。Service Alberta 消費者調查組；Alberta Court of Justice 民事申索上限 $100,000。"
+            },
+            "gaps": {
+              "en": "Court filing fees, the general time limit to sue (Limitations Act) and special contracts (door-to-door, online, vehicles, time shares) are not on this card. Exactly when the one-year notice period starts was not settled from the text — the card says to give notice promptly. No case law read.",
+              "zh": "卡上冇列法院入紙費、一般起訴時限（Limitations Act）同特別合約（上門推銷、網購、汽車、分時度假）。一年通知期幾時開始計，未能單憑條文確定 — 卡上只叫你盡快通知。未讀案例。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'If a business misled or pressured you, Alberta law lets you cancel the deal at no cost — and no contract term can take that right away. Claims up to $100,000 go to the Alberta Court of Justice.',
+          law: [
+            'Goods bought from a business that sells them must be of merchantable quality, and fit for any purpose you told the seller about — unless you examined them and the defect was one you should have seen.',
+            'Unfair practices are banned before, during or after a sale — for example false or misleading claims about quality or price, pressure selling, or charging more than 10% (up to $100) over an estimate without your agreement.',
+            'If a business used an unfair practice, you can cancel the deal at no cost or penalty and also claim damages. If the goods can no longer be returned, you can recover what you overpaid or your losses.',
+            'You cannot sign away these rights: any waiver is void, and a vague contract is read in your favour.'
+          ],
+          options: [
+            'Raise it with the business first, in writing, and keep copies of the contract, receipts and messages.',
+            'Cancelling for an unfair practice: give the business notice saying you cancel (or want your money back) and why — do it promptly; the Act sets a one-year limit.',
+            'File a complaint with Service Alberta’s Consumer Investigations Unit. It can investigate and penalise a business, but it is not a way to get your own money back.',
+            'Sue: claims up to $100,000 go to the Alberta Court of Justice (Civil), where many people act without a lawyer; larger claims go to the Court of King’s Bench.'
+          ],
+          mistake: 'Thinking a “final sale” sign or a clause you signed means you have no rights. Rights under the Consumer Protection Act cannot be waived, so a misleading sale can still be cancelled whatever the paperwork says.',
+          advanced: [
+            'Sale of Goods Act, s. 16 — implied conditions of fitness and merchantable quality.',
+            'Consumer Protection Act, s. 2(1) — waiver void; s. 6 — unfair practices; s. 7(1) — cancel at no cost, plus damages; s. 7(3) — recovery if the goods cannot be returned; s. 13 — action in the Court of King’s Bench.'
+          ]
+        },
+        zh: {
+          oneLine: '商戶誤導或者迫你買，Alberta 法律容許你免費取消交易 — 任何合約條款都唔可以奪走呢個權利。$100,000 或以下嘅申索去 Alberta Court of Justice。',
+          law: [
+            '向有賣呢類貨品嘅商戶買嘢，貨品要有可商售嘅品質，並適合你話俾賣方知嘅用途 — 除非你檢查過，而嗰個毛病係你應該睇到嘅。',
+            '交易之前、期間或之後都唔准用不公平手法 — 例如對品質或價錢作虛假或誤導性聲稱、迫銷，或者未經你同意收超過報價 10%（上限 $100）。',
+            '商戶用咗不公平手法，你可以免費、無罰款咁取消交易，仲可以索償。貨品已經退唔到，你可以追討多付咗嘅錢或者損失。',
+            '呢啲權利唔可以簽走：任何放棄權利嘅條款都無效，合約含糊嘅地方會以對你有利嘅方式解讀。'
+          ],
+          options: [
+            '先以書面同商戶反映，保留合約、收據同訊息副本。',
+            '因不公平手法取消：通知商戶你取消（或者要求退錢）同埋原因 — 要盡快；條例訂有一年時限。',
+            '向 Service Alberta 消費者調查組投訴。佢哋可以調查同懲處商戶，但唔係幫你攞返錢嘅途徑。',
+            '起訴：$100,000 或以下嘅申索去 Alberta Court of Justice（民事），好多人唔請律師自己處理；更大嘅申索去 Court of King’s Bench。'
+          ],
+          mistake: '以為「最終銷售，不設退換」或者自己簽過嘅條款就代表冇晒權利。Consumer Protection Act 嘅權利唔可以放棄，所以誤導性嘅交易無論文件點寫都可以取消。',
+          advanced: [
+            'Sale of Goods Act 第 16 條 — 適用性同可商售品質嘅隱含條件。',
+            'Consumer Protection Act 第 2(1) 條 — 放棄權利無效；第 6 條 — 不公平手法；第 7(1) 條 — 免費取消並索償；第 7(3) 條 — 貨品退唔到時追討；第 13 條 — 向 Court of King’s Bench 起訴。'
+          ]
+        },
+        sources: [
+          { url: 'https://kings-printer.alberta.ca/documents/Acts/S02.pdf', en: 'Sale of Goods Act (full text)', zh: 'Sale of Goods Act（全文）' },
+          { url: 'https://kings-printer.alberta.ca/documents/Acts/C26P3.pdf', en: 'Consumer Protection Act (full text)', zh: 'Consumer Protection Act（全文）' },
+          { url: 'https://www.alberta.ca/unfair-business-practices', en: 'Alberta.ca — unfair business practices', zh: 'Alberta 政府 — 不公平營商手法' },
+          { url: 'https://www.alberta.ca/file-consumer-complaint', en: 'Alberta.ca — file a consumer complaint', zh: 'Alberta 政府 — 提出消費者投訴' },
+          { url: 'https://www.albertacourts.ca/cj/areas-of-law/civil', en: 'Alberta Court of Justice — civil claims up to $100,000', zh: 'Alberta Court of Justice — $100,000 或以下嘅民事申索' }
+        ],
+        related: [
+          { href: '#ab-deposit', en: 'Also about money owed: when your landlord keeps the deposit (Alberta)', zh: '同樣係追錢：業主唔還按金（Alberta）' }
         ]
       }
     ]
