@@ -136,6 +136,44 @@ ok(Object.keys(L.PLACES).join() === 'hk,ab', 'D1: still only Hong Kong + Alberta
   ok(aged('ab-marriage', '2026-05-20').length === 0, 'marriage card 200 days old is still inside its 365-day window');
 })();
 
+const P0 = L.prepare(data, NOW);
+// --- grilling round 2 (step 6, DECISIONS.md D7–D9) ------------------------------------
+// D7: no third place until every shipped card has been through one re-check (two reviews in its log).
+ok(Object.keys(L.PLACES).length <= 2 || data.cards.every(c => c.reviews.length >= 2),
+  'D7: a third place waits until every Hong Kong + Alberta card has had its first re-check (2 reviews)');
+// D8: due date = checked + window; derived, never stored; shown on the card; published as review-due.json.
+ok(L.reviewDue(data.cards.find(c => c.id === 'hk-deposit'), data.situations) === '2027-06-04', 'D8: hk-deposit due 2027-06-04 (2026-12-06 + 180)');
+ok(L.reviewDue(data.cards.find(c => c.id === 'hk-will'), data.situations) === '2027-12-06', 'D8: hk-will due 2027-12-06 (2026-12-06 + 365)');
+ok(L.reviewDue(data.cards.find(c => c.id === 'ab-sale'), data.situations) === '2027-06-06', 'D8: ab-sale due 2027-06-06 (2026-12-08 + 180)');
+ok(L.reviewDue({ checked: 'bad' }, data.situations) === null && L.reviewDue(null) === null, 'D8: reviewDue of a card without a valid date is null, not a crash');
+ok(L.dueSoon(data, NOW).length === 0, 'D8: nothing due within 30 days today');
+(() => {
+  const soon = L.dueSoon(data, new Date('2027-05-06T00:00:00Z')).map(x => x.id);
+  ok(soon.join() === 'ab-deposit,ab-fired,hk-deposit,hk-fired', 'D8: 29 days before 2027-06-04 the deposit + fired cards are due soon, soonest first (' + soon.join() + ')');
+  ok(L.dueSoon(data, new Date('2027-05-04T00:00:00Z')).length === 0, 'D8: 31 days before, nothing is flagged yet');
+  ok(L.dueSoon(data, new Date('2027-05-08T00:00:00Z')).map(x => x.id).includes('hk-sale'), 'D8: sale + death cards (due 2027-06-06) join two days later');
+  ok(L.dueSoon(data, new Date('2027-07-01T00:00:00Z')).some(x => x.id === 'hk-deposit'), 'D8: an overdue card stays on the due list');
+})();
+['en', 'zh'].forEach(lang => data.cards.forEach(c => {
+  const h = L.renderSituations(P0, { place: 'all', card: null }, lang);
+  ok(h.includes('data-next-check="' + L.reviewDue(c, data.situations) + '"'), lang + ' ' + c.id + ' shows its next-check date');
+}));
+ok(L.renderSituations(P0, { place: 'all', card: null }, 'zh').includes('下次核實限期') && L.renderSituations(P0, { place: 'all', card: null }, 'en').includes('Next check due by'), 'D8: next-check label in EN + 繁中');
+ok(!L.renderCard(good, 'en', false).includes('next-check'), 'renderCard without situations renders no next-check (no guessed window)');
+(() => {
+  const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'review-due.json'), 'utf8'));
+  ok(fs.readFileSync(path.join(__dirname, 'review-due.json'), 'utf8') === require('./prerender.js').reviewDueJson(), 'review-due.json is fresh (run: node prerender.js)');
+  ok(j.cards.length === data.cards.length && j.cards.every(r => r.due === L.reviewDue(data.cards.find(c => c.id === r.id), data.situations)), 'review-due.json lists every card with its derived due date');
+  ok(j.cards.every((r, i) => !i || j.cards[i - 1].due <= r.due), 'review-due.json is soonest first');
+})();
+// D9: a card citing no section number must say so in its newest review gaps (EN + 繁中).
+data.cards.filter(c => c.place === 'hk' && c.id !== 'hk-will').forEach(c => ok(L.sectionsEn(c.en.advanced.join(' ')).length === 0, 'D9: ' + c.id + ' cites ordinance level (no section read yet)'));
+(() => { const c = clone(data.cards.find(k => k.id === 'hk-police')); c.reviews[c.reviews.length - 1].gaps = { en: 'Nothing open.', zh: '冇未核實項目。' };
+  ok(L.cardProblems(c, data.situations, NOW).some(p => /cites no section number/.test(p)), 'D9 refuses: ordinance-level card whose gaps do not admit sections were not read'); })();
+(() => { const c = clone(data.cards.find(k => k.id === 'hk-police')); const g = c.reviews[c.reviews.length - 1].gaps; g.zh = 'x';
+  ok(L.cardProblems(c, data.situations, NOW).length > 0, 'D9 refuses: the admission in EN only, not 繁中'); })();
+ok(L.isOfficialSource('https://www.hklii.hk/en/legis/ord/232'), 'D9: HKLII (the script-readable ordinance text) is an allowed host');
+
 // --- render -------------------------------------------------------------------
 ['en', 'zh'].forEach(lang => {
   data.cards.forEach(c => {
@@ -186,18 +224,22 @@ const n = data.cards.length;
 ok(I.en.status.includes(n + ' cards') && I.zh.status.includes(n + ' 張卡'), 'STATUS pill states the real card count (' + n + ')');
 ok(I.en.statusBody.includes(n + ' situation cards') && I.zh.statusBody.includes(n + ' 張處境卡'), 'STATUS body states the real card count');
 ok(I.en.status.includes('review log') && I.zh.status.includes('覆核紀錄'), 'STATUS pill names the review log');
-ok(I.en.status.includes('Grilling done') && I.zh.status.includes('grilling 已完成'), 'STATUS pill says grilling is done');
+ok(I.en.status.includes('Grilling round 2 done') && I.zh.status.includes('第二輪 grilling 已完成'), 'STATUS pill says grilling round 2 is done');
+ok(I.en.status.includes('next-check date') && I.zh.status.includes('下次核實限期'), 'STATUS pill names the next-check date (D8)');
 ok(/Grilling was done on 2026-12-07/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-07 完成'), 'STATUS body records the grilling decisions');
 ok(I.en.statusBody.includes('every 180 days') && I.zh.statusBody.includes('每 180 日'), 'STATUS body states the review cadence the data enforces');
 ok(/^Grilling — done 2026-12-07/.test(I.en.road[2]) && /^Grilling — 2026-12-07 完成/.test(I.zh.road[2]), 'ROADMAP item 3 (grilling) marked done');
-ok(I.en.road.length === 7 && I.zh.road.length === 7 && /lawyer/.test(I.en.road[6]) && /律師/.test(I.zh.road[6]), 'ROADMAP keeps the open lawyer-review question last');
+ok(I.en.road.length === 8 && I.zh.road.length === 8 && /lawyer/.test(I.en.road[7]) && /律師/.test(I.zh.road[7]), 'ROADMAP keeps the open lawyer-review question last');
 ok(/^Situation pack 2 — done 2026-12-08/.test(I.en.road[3]) && /^第二批處境 — 2026-12-08 完成/.test(I.zh.road[3]), 'ROADMAP item 4 (situation pack 2) marked done');
 ok(/^Situation pack 3 — done 2026-12-08/.test(I.en.road[4]) && /^第三批處境 — 2026-12-08 完成/.test(I.zh.road[4]), 'ROADMAP item 5 (situation pack 3) marked done');
-ok(/^Next — grilling round 2/.test(I.en.road[5]) && /^下一步 — 第二輪 grilling/.test(I.zh.road[5]), 'ROADMAP names the next step (grilling round 2)');
-ok(I.en.status.includes('pack 3 live') && I.zh.status.includes('第三批處境上線') && /Next: a second round of grilling/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：第二輪 grilling'), 'STATUS says pack 3 is live and names the next step');
+ok(/^Grilling round 2 — done 2026-12-08/.test(I.en.road[5]) && /^第二輪 grilling — 2026-12-08 完成/.test(I.zh.road[5]), 'ROADMAP item 6 (grilling round 2) marked done');
+ok(/^Next — a reading layer for ages 3 to 90/.test(I.en.road[6]) && /^下一步 — 3 至 90 歲閱讀層/.test(I.zh.road[6]), 'ROADMAP names the next step (reading layer, D7)');
+ok(/Next: the reading layer for ages 3 to 90/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：3 至 90 歲閱讀層'), 'STATUS names the next step (reading layer)');
+ok(!/Next: a second round of grilling/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：第二輪 grilling'), 'STATUS no longer lists grilling round 2 as next');
+ok(/review-due\.json/.test(I.en.statusBody) && I.zh.statusBody.includes('review-due.json'), 'STATUS body points at the published due dates');
 ok(!/Next: marriage or divorce/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：結婚或離婚'), 'STATUS no longer lists pack 3 as only "next"');
 const dec = fs.readFileSync(path.join(__dirname, 'DECISIONS.md'), 'utf8');
-['D1', 'D2', 'D3', 'D4'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
+['D1', 'D2', 'D3', 'D4', 'D7', 'D8', 'D9'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
 ok(/Space[\s\S]*started on 2026-12-06/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-06 起步'), 'STATUS body says the Space has started');
 ok(/^Space\b.*started 2026-12-06/.test(I.en.road[1]) && /^Space\b.*起步/.test(I.zh.road[1]), 'ROADMAP item 2 (Space) marked started');
 ok(!/Next: the Space/.test(I.en.statusBody), 'STATUS no longer lists the Space as only "next"');
@@ -323,7 +365,7 @@ async function live() {
       ok(new RegExp("id: *'" + anchor.slice(5) + "'").test(src) && /id="hall-' \+ h\.id/.test(src), 'live bridge anchor #' + anchor + ' still exists on ' + origin);
     }
   }
-  for (const f of ['index.html', 'cards.js', 'law.js']) {
+  for (const f of ['index.html', 'cards.js', 'law.js', 'review-due.json']) {
     const local = crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, f))).digest('hex');
     let remote = '';
     try { remote = crypto.createHash('md5').update(Buffer.from(await (await fetch('https://openlaw.dawnstudio.app/' + (f === 'index.html' ? '' : f), { cache: 'no-store' })).arrayBuffer())).digest('hex'); } catch (e) {}
@@ -332,6 +374,9 @@ async function live() {
 }
 
 (async () => {
+  // D8: a card whose window closes within 30 days is announced on every run; in GitHub Actions as a
+  // ::warning:: annotation (the daily scheduled run). Not a failure — the card is still valid until its window closes.
+  L.dueSoon(data, new Date()).forEach(x => console.log((process.env.GITHUB_ACTIONS ? '::warning title=OpenLaw re-check due::' : 'RE-CHECK DUE ') + x.id + ' — review window closes ' + x.due + ' (re-check against its sources, add a review, set checked)'));
   if (process.argv.includes('--live')) await live();
   console.log(passed + ' passed, ' + failed + ' failed' + (known_ ? ', ' + known_ + ' known bug(s)' : ''));
   process.exit(failed ? 1 : 0);

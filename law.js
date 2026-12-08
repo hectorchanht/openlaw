@@ -38,6 +38,20 @@
   function reviewDays(situation) {
     return situation && situation.reviewDays !== undefined ? situation.reviewDays : REVIEW_DAYS;
   }
+  // Decision 2026-12-08 (DECISIONS.md D8): the date a card's review window closes = checked + reviewDays.
+  // One owner: computed from cards.js, never stored. Shown on the card, published as review-due.json.
+  function reviewDue(card, situations) {
+    if (!card || !validDate(card.checked)) return null;
+    var sit = (situations || []).filter(function (s) { return s && s.id === card.situation; })[0];
+    return new Date(Date.parse(card.checked + 'T00:00:00Z') + reviewDays(sit) * 86400000).toISOString().slice(0, 10);
+  }
+  // Cards whose window closes within `days` (default 30) of `now`, soonest first — the re-check lead time.
+  function dueSoon(data, now, days) {
+    var lead = days === undefined ? 30 : days, t = (now || new Date()).getTime();
+    return ((data && data.cards) || []).map(function (c) { return { id: c.id, due: reviewDue(c, data.situations) }; })
+      .filter(function (x) { return x.due && (Date.parse(x.due + 'T00:00:00Z') - t) / 86400000 <= lead; })
+      .sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : (a.id < b.id ? -1 : 1); });
+  }
   function situationProblems(s) {
     var p = [];
     if (!s || !/^[a-z]+$/.test(s.id || '')) p.push('situation id must be lowercase letters');
@@ -75,6 +89,10 @@
     var newest = card.reviews.slice().sort(function (a, b) { return a && b && a.date < b.date ? 1 : -1; })[0];
     var read = newest ? sectionsEn([(newest.what || {}).en, (newest.fixed || {}).en].join(' ')) : [];
     en.forEach(function (x) { if (read.indexOf(x) < 0) p.push('advanced cites s. ' + x + ' but the newest review did not read it — cite the Part or ordinance instead'); });
+    // D9 (2026-12-08): a card that cites no section number must say so in its newest review's gaps (EN + 繁中) —
+    // ordinance-level citing is allowed, silence about it is not.
+    if (!en.length && newest && newest.gaps && !(/section/i.test(newest.gaps.en || '') && /not read/i.test(newest.gaps.en || '') && /條號/.test(newest.gaps.zh || '') && /未/.test(newest.gaps.zh || '')))
+      p.push('advanced cites no section number, so the newest review gaps must say the section numbers were not read (EN "section … not read", 繁中 "條號 … 未")');
     return p;
   }
 
@@ -88,14 +106,14 @@
       link: 'Link to this card', filter: 'Show cards for', none: 'No cards for this place yet.',
       howChecked: 'How this was checked', reviewN: function (n) { return n === 1 ? '1 review' : n + ' reviews'; },
       by: 'Checked by', against: 'Against', what: 'What was checked', fixed: 'Corrected in this check', gaps: 'Not verified',
-      logNone: 'No reviews yet.', colon: ': ', related: 'Related' },
+      logNone: 'No reviews yet.', colon: ': ', related: 'Related', next: 'Next check due by' },
     zh: { all: '所有地方', law: '法律點講', options: '你可以點做', mistake: '人哋通常錯喺邊',
       advanced: '真正條文', sources: '自己核實', checked: '已對照官方來源核實',
       notAdvice: '係教育，唔係法律意見。你自己嘅個案 — 尤其涉及限期、金錢或者住屋 — 請搵律師或者上面列出嘅機構。',
       link: '連結到呢張卡', filter: '顯示邊度嘅卡', none: '呢個地方暫時未有卡。',
       howChecked: '點樣核實', reviewN: function (n) { return n + ' 次覆核'; },
       by: '核實者', against: '對照', what: '核實咗咩', fixed: '今次更正咗', gaps: '未核實',
-      logNone: '暫時未有覆核紀錄。', colon: '：', related: '相關' }
+      logNone: '暫時未有覆核紀錄。', colon: '：', related: '相關', next: '下次核實限期' }
   };
 
   function host(u) {
@@ -244,7 +262,7 @@
     return '<ul>' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
   }
 
-  function renderCard(card, lang, open) {
+  function renderCard(card, lang, open, situations) {
     var t = card[lang], u = UI[lang], pl = PLACES[card.place];
     return '<article class="law-card" id="' + esc(card.id) + '" data-place="' + esc(card.place) + '">' +
       '<div class="law-top"><span class="place ' + pl.cls + '" data-place-label="' + esc(card.place) + '">' + esc(pl[lang]) + '</span>' +
@@ -259,7 +277,8 @@
       }).join('') + '</ul>' +
       renderRelated(card, lang) +
       renderReviews(card, lang) +
-      '<p class="checked">' + esc(u.checked) + ' · <time datetime="' + esc(card.checked) + '">' + esc(card.checked) + '</time></p>' +
+      '<p class="checked">' + esc(u.checked) + ' · <time datetime="' + esc(card.checked) + '">' + esc(card.checked) + '</time>' +
+      (situations && reviewDue(card, situations) ? '<span class="next-check"> · ' + esc(u.next) + ' <time datetime="' + esc(reviewDue(card, situations)) + '" data-next-check="' + esc(reviewDue(card, situations)) + '">' + esc(reviewDue(card, situations)) + '</time></span>' : '') + '</p>' +
       '<p class="not-advice">' + esc(u.notAdvice) + '</p>' +
       '</article>';
   }
@@ -330,13 +349,13 @@
       });
       if (!cards.length) return;
       out += '<div class="situation" data-situation="' + esc(s.id) + '"><h3>' + esc(s[lang]) + '</h3><div class="pair">' +
-        cards.map(function (c) { return renderCard(c, lang, state.card === c.id); }).join('') + '</div></div>';
+        cards.map(function (c) { return renderCard(c, lang, state.card === c.id, prepared.situations); }).join('') + '</div></div>';
     });
     return out || '<p class="none">' + esc(UI[lang].none) + '</p>';
   }
 
   var API = {
-    PLACES: PLACES, OFFICIAL_HOSTS: OFFICIAL_HOSTS, REVIEW_DAYS: REVIEW_DAYS, UI: UI, reviewDays: reviewDays,
+    PLACES: PLACES, OFFICIAL_HOSTS: OFFICIAL_HOSTS, REVIEW_DAYS: REVIEW_DAYS, UI: UI, reviewDays: reviewDays, reviewDue: reviewDue, dueSoon: dueSoon,
     situationProblems: situationProblems, sectionProblems: sectionProblems, sectionsEn: sectionsEn, sectionsZh: sectionsZh,
     isOfficialSource: isOfficialSource, isBridge: isBridge, relatedProblems: relatedProblems, BRIDGE_HOSTS: BRIDGE_HOSTS, validDate: validDate, cardProblems: cardProblems, reviewProblems: reviewProblems, prepare: prepare,
     readState: readState, writeSearch: writeSearch, renderCard: renderCard, renderFilter: renderFilter,

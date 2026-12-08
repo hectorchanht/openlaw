@@ -1,0 +1,132 @@
+{
+  "source": "https://openlaw.dawnstudio.app/cards.js",
+  "leadDays": 30,
+  "cards": [
+    {
+      "id": "ab-deposit",
+      "place": "ab",
+      "situation": "deposit",
+      "checked": "2026-12-06",
+      "reviewDays": 180,
+      "due": "2027-06-04",
+      "url": "https://openlaw.dawnstudio.app/#ab-deposit"
+    },
+    {
+      "id": "ab-fired",
+      "place": "ab",
+      "situation": "fired",
+      "checked": "2026-12-06",
+      "reviewDays": 180,
+      "due": "2027-06-04",
+      "url": "https://openlaw.dawnstudio.app/#ab-fired"
+    },
+    {
+      "id": "hk-deposit",
+      "place": "hk",
+      "situation": "deposit",
+      "checked": "2026-12-06",
+      "reviewDays": 180,
+      "due": "2027-06-04",
+      "url": "https://openlaw.dawnstudio.app/#hk-deposit"
+    },
+    {
+      "id": "hk-fired",
+      "place": "hk",
+      "situation": "fired",
+      "checked": "2026-12-06",
+      "reviewDays": 180,
+      "due": "2027-06-04",
+      "url": "https://openlaw.dawnstudio.app/#hk-fired"
+    },
+    {
+      "id": "ab-death",
+      "place": "ab",
+      "situation": "death",
+      "checked": "2026-12-08",
+      "reviewDays": 180,
+      "due": "2027-06-06",
+      "url": "https://openlaw.dawnstudio.app/#ab-death"
+    },
+    {
+      "id": "ab-sale",
+      "place": "ab",
+      "situation": "sale",
+      "checked": "2026-12-08",
+      "reviewDays": 180,
+      "due": "2027-06-06",
+      "url": "https://openlaw.dawnstudio.app/#ab-sale"
+    },
+    {
+      "id": "hk-death",
+      "place": "hk",
+      "situation": "death",
+      "checked": "2026-12-08",
+      "reviewDays": 180,
+      "due": "2027-06-06",
+      "url": "https://openlaw.dawnstudio.app/#hk-death"
+    },
+    {
+      "id": "hk-sale",
+      "place": "hk",
+      "situation": "sale",
+      "checked": "2026-12-08",
+      "reviewDays": 180,
+      "due": "2027-06-06",
+      "url": "https://openlaw.dawnstudio.app/#hk-sale"
+    },
+    {
+      "id": "ab-will",
+      "place": "ab",
+      "situation": "will",
+      "checked": "2026-12-06",
+      "reviewDays": 365,
+      "due": "2027-12-06",
+      "url": "https://openlaw.dawnstudio.app/#ab-will"
+    },
+    {
+      "id": "hk-will",
+      "place": "hk",
+      "situation": "will",
+      "checked": "2026-12-06",
+      "reviewDays": 365,
+      "due": "2027-12-06",
+      "url": "https://openlaw.dawnstudio.app/#hk-will"
+    },
+    {
+      "id": "ab-marriage",
+      "place": "ab",
+      "situation": "marriage",
+      "checked": "2026-12-08",
+      "reviewDays": 365,
+      "due": "2027-12-08",
+      "url": "https://openlaw.dawnstudio.app/#ab-marriage"
+    },
+    {
+      "id": "ab-police",
+      "place": "ab",
+      "situation": "police",
+      "checked": "2026-12-08",
+      "reviewDays": 365,
+      "due": "2027-12-08",
+      "url": "https://openlaw.dawnstudio.app/#ab-police"
+    },
+    {
+      "id": "hk-marriage",
+      "place": "hk",
+      "situation": "marriage",
+      "checked": "2026-12-08",
+      "reviewDays": 365,
+      "due": "2027-12-08",
+      "url": "https://openlaw.dawnstudio.app/#hk-marriage"
+    },
+    {
+      "id": "hk-police",
+      "place": "hk",
+      "situation": "police",
+      "checked": "2026-12-08",
+      "reviewDays": 365,
+      "due": "2027-12-08",
+      "url": "https://openlaw.dawnstudio.app/#hk-police"
+    }
+  ]
+}

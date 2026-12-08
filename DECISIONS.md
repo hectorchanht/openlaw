@@ -37,8 +37,37 @@ One record per product decision. Each says what was decided, why (from the base 
 - **Section numbers (D2):** Alberta cards cite the sections read in the official text this step (Divorce Act ss. 3(1), 8; Family Property Act ss. 6, 7(4); Sale of Goods Act s. 16; Consumer Protection Act ss. 2(1), 6, 7(1), 7(3), 13). Hong Kong cards cite ordinance level — elegislation.gov.hk is not script-readable; CLIC names sections, but CLIC is not the ordinance text.
 - **Bridges (D5):** each marriage card links its place's will card — Hong Kong: marriage revokes a will, divorce makes gifts to the ex lapse; Alberta: marriage does not revoke, divorce cancels gifts to the ex. Each sales card links the deposit card in the same place (the same small-claims route).
 - **Also fixed this step:** `sectionsEn` now reads plural cites ("ss. 99 and 100") so a plural cannot slip a section past D2; `readState` no longer throws on a malformed escape (`?utm=%`), which used to stop the page script.
-- **Next (D1 reopens):** a second round of grilling — a third place, or more depth (for example the ages-3-to-90 reading level) in Hong Kong + Alberta. Until it is answered, no new place is added.
+- **Next (D1 reopens):** a second round of grilling (a third place, or more depth). Answered 2026-12-08 by D7–D9.
 - **Enforced by:** `test.js` — all seven situations present, still only `hk` / `ab`, marriage cards link the will cards, sales cards state the small-claims limit in EN and 繁中, windows 365 / 180.
+
+## Step 6 grilling round 2 — 2026-12-08
+
+**How these were decided:** D6 completed the seven life events, so D1 had to be answered again. The three questions went out under Hector's standing order for seeds; the todo said to apply the recommended answer where the choice is reversible and Hector has not answered. All three are reversible (a test line, a derived field, a host already allowed). D4 (lawyer review) is still **not** decided. Any of these can be reopened by editing this file and the code it names.
+
+## D7 — After the seven life events: depth again, and a gate on a third place
+- **Question:** a third place (another Canadian province, UK, Taiwan), more situations in Hong Kong + Alberta, or the "ages 3 to 90" reading layer?
+- **Decision:** depth first. Order: (1) **a reading layer for ages 3 to 90**: one plain line per card that a child can follow, EN + 繁中 (step 7); (2) Hong Kong section numbers for the police and divorce cards (D9); (3) more situations in Hong Kong + Alberta. **No third place until every shipped card has been through its first re-check**, i.e. has two reviews in its log. The first re-checks fall due 2027-06-04.
+- **Why:** base facts. A new place adds 7 cards, each re-checked every 180 or 365 days (D3), plus new source hosts, and the 14-card review cycle has not run once yet. Multiplying a cost before paying it once is a guess. The reading layer adds no new law, no new sources and no new review windows: it restates facts already on the card, for 14 cards, and it is a promise the page already makes ("ages 3 to 90") but does not keep. Unkept promises break the truth-label rule as surely as a wrong place label. Each new situation adds only 2 cards, so it comes after.
+- **Rejected:** Taiwan next (繁中 is already there, but it is a third legal system and a third review schedule on an untested cycle). UK (four jurisdictions under one name: the place label would mislead).
+- **Enforced by:** `test.js` "D7: a third place waits until every Hong Kong + Alberta card has had its first re-check (2 reviews)". Adding a key to `PLACES` while any card has one review turns the build red. "D1: still only Hong Kong + Alberta" stays.
+
+## D8 — Review automation: due dates derived, shown, published, and announced 30 days ahead
+- **Question:** should a scheduled job open the re-check todo about 30 days before a window closes? (CI already turns red once a card is overdue.)
+- **Decision:** yes. OpenLaw owns the due dates and publishes them. A scheduler reads them and does not copy them. Pieces:
+  - `reviewDue(card, situations)` in `law.js` = `checked` + the situation's `reviewDays`. It is computed and never stored, so it cannot go stale.
+  - Every card shows "Next check due by <date>" (繁中「下次核實限期」) next to its checked date. The reader sees when the card is next checked, not only when it was last checked.
+  - `node prerender.js` writes `/review-due.json` (every card, soonest first, with its URL). It is live at https://openlaw.dawnstudio.app/review-due.json for any scheduler.
+  - `dueSoon(data, now, 30)`: every test run lists cards whose window closes within 30 days. The daily CI run shows them as GitHub `::warning::` annotations. That is a warning, not a failure: the card is still valid until its window closes, when the existing overdue rule turns CI red.
+- **Not done here:** the agent board opening a todo from `review-due.json`. That code lives in the agent-board repo, not here. It is filed there as its own todo. Until it ships, the CI warning and the daily overdue check still catch a missed re-check.
+- **Why:** an AI-assisted re-check takes about a step of work. Finding a card overdue the morning CI goes red means the card leaves the page (the build refuses it) until someone re-checks it. A 30-day lead means a re-check is never a fire. One owner per fact: due dates come only from `cards.js`.
+- **Enforced by:** `test.js`: due dates for deposit (2027-06-04), will (2027-12-06) and sale (2027-06-06); the 29-days-before / 31-days-before edge; an overdue card stays on the due list; every card renders `data-next-check` in EN + 繁中; `review-due.json` is fresh and soonest first; `--deployed` checks the live `review-due.json` md5.
+
+## D9 — Hong Kong section numbers: ordinance level is allowed if it is admitted; HKLII is the route to sections
+- **Question:** elegislation.gov.hk does not answer scripts, so Hong Kong cards cite ordinance level. Accept that, or read sections for the highest-stakes cards (police, divorce)?
+- **Found this step:** HKLII (`hklii.hk`, already an allowed host) serves the dated consolidated ordinance text as JSON, section by section. Example: Police Force Ordinance (Cap. 232), version of 2025-08-24, s. 50 read by script. The "not script-readable" fact is true of elegislation only, not of the ordinance text.
+- **Decision:** accept ordinance level for now, under a new honesty rule: **a card that cites no section number must say in its newest review's gaps (EN + 繁中) that the section numbers were not read.** Sections for the police and divorce cards are read from HKLII's dated text in a later step (D7 order, item 2). The review names the HKLII version date, and its gaps say the text is HKLII's consolidation, not the verified copy on e-Legislation. D2 does not change: a number shows only where the newest review read it.
+- **Why:** ordinance-level citing is not wrong, only less precise; a section nobody read is the likely silent error (D2). A wrong card is worse than no card, and a card that hides how it was checked is worse than one that says it.
+- **Enforced by:** `sectionProblems` in `law.js` (refuses a card with no section number whose gaps do not say "section … not read" and 「條號 … 未」); `test.js` "D9 refuses: …" (EN missing, 繁中 missing) and "D9: HKLII … is an allowed host".
 
 ## D4 — Path to a human legal reviewer — OPEN (Hector's call)
 - **Question:** "not yet reviewed by a lawyer" — does it need a path to review by a qualified lawyer?

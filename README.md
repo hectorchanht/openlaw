@@ -10,12 +10,13 @@ Founding brief: `~/openlaw-idea-2026-11-21.md` in the Dawn workspace (filed 2026
 
 ## Status
 Seed content pack live (2026-12-06): 6 situation cards — withheld rental deposit, being let go at work, making a will — each for Hong Kong and Alberta.
-Space started (2026-12-06): a public review log on every card and one list on the page (`#reviews`) — when each card was checked, by whom, against which of its sources, what was corrected, and what was NOT verified. All checks so far are AI-assisted, not lawyer-reviewed, and the log says so. Grilling done (2026-12-07) — decisions in `DECISIONS.md`: depth before breadth (Hong Kong + Alberta first); section numbers only where a review read them; tenancy + employment re-checked every 180 days, wills every 365; lawyer review still open. Situation pack 2 live (2026-12-08): a family member dies, being questioned by police — Hong Kong + Alberta, 10 cards in all; death cards bridge to the will cards and OpenHealth (`related`). Situation pack 3 live (2026-12-08): marriage or divorce, a sales dispute — 14 cards in all; the brief's seven life events are covered in both places (`DECISIONS.md` D6). Next: grilling round 2 — a third place, or more depth.
+Space started (2026-12-06): a public review log on every card and one list on the page (`#reviews`) — when each card was checked, by whom, against which of its sources, what was corrected, and what was NOT verified. All checks so far are AI-assisted, not lawyer-reviewed, and the log says so. Grilling done (2026-12-07) — decisions in `DECISIONS.md`: depth before breadth (Hong Kong + Alberta first); section numbers only where a review read them; tenancy + employment re-checked every 180 days, wills every 365; lawyer review still open. Situation pack 2 live (2026-12-08): a family member dies, being questioned by police — Hong Kong + Alberta, 10 cards in all; death cards bridge to the will cards and OpenHealth (`related`). Situation pack 3 live (2026-12-08): marriage or divorce, a sales dispute — 14 cards in all; the brief's seven life events are covered in both places (`DECISIONS.md` D6). Grilling round 2 done (2026-12-08, D7–D9): depth again (a reading layer for ages 3 to 90 next, then Hong Kong section numbers via HKLII); no third place until every card has had its first re-check; each card shows its next-check date, published at `/review-due.json`. Next: the reading layer.
 
 ## Files
 - `cards.js` — the content: situations and cards (EN / 繁中). Plain data, no build.
 - `law.js` — card core: validates every card, renders it, reads/writes URL state (`?place=hk|ab`, `?lang=zh`, `#<card-id>`).
 - `prerender.js` — `node prerender.js` writes the cards and the review log into `index.html` so they show before any script runs.
+- `review-due.json` — written by `prerender.js`: when each card's review window closes (D8), for schedulers to read.
 - `DECISIONS.md` — product decisions (grilling): what, why, which code enforces it.
 - `test.js` — `node test.js` (offline seams) · `node test.js --live` (also every source link answers 200). CI runs `--live` on every push and daily.
 
@@ -27,6 +28,7 @@ Space started (2026-12-06): a public review log on every card and one list on th
 - A card not re-checked within its situation's `reviewDays` fails the build — 180 for tenancy, employment, a death in the family and a sales dispute, 365 (the default and maximum) for wills, police questioning and marriage or divorce (review cadence is part of the product).
 - A section number in the provisions layer must have been read by the newest review (named in its `what` or `fixed`), and EN and 繁中 must cite the same sections; otherwise cite the Part or ordinance.
 - Every card has a review log (`reviews`); each review names its date, who checked (`by`), what was checked (`what`), what was NOT verified (`gaps` — "nothing open" is an answer, silence is not), optional corrections (`fixed`), and `against` — sources that must be on the card. The newest review date must equal `checked`: no date without a review behind it.
+- A card citing no section number says in its newest review that the section numbers were not read (D9). No third place until every card has two reviews (D7). Cards due within 30 days show as CI warnings (D8).
 - STATUS states the real card count; the static pre-render (cards and review log) matches the data.
 
 ## Adding a card
