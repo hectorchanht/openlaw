@@ -234,8 +234,10 @@ refused(c => { const r = clone(c.reviews[0]); r.date = '2026-12-07'; c.reviews.p
 ok(L.sectionsEn('s. 31B, s.46(2) and s. 7').join() === '31B,46(2),7', 'sectionsEn reads s. N, s.N(n), s. NX');
 ok(L.sectionsEn('Cap. 57; Part IVA; cases 12').length === 0, 'sectionsEn ignores Cap., Part and bare numbers');
 ok(L.sectionsZh('第 31B 條').join() === '31B', 'sectionsZh reads a lettered section');
-known(L.sectionsEn('ss. 99 and 100').length > 0,
-  'sectionsEn misses the plural "ss. 99" — a card could cite sections no review read and pass the D2 rule (law.js sectionsEn)');
+ok(L.sectionsEn('ss. 99 and 100').join() === '99,100' && L.sectionsEn('ss. 21, 22(1) & 23; s. 5').join() === '21,22(1),23,5',
+  'sectionsEn reads the plural "ss. 99 and 100" (every number in the list), so a plural cite cannot pass the D2 rule unread');
+(() => { const c = clone(abDep); c.en.advanced.push('Residential Tenancies Act, ss. 99 and 100 — made up.'); c.zh.advanced.push('Residential Tenancies Act 第 99、100 條 — 虛構。');
+  ok(L.cardProblems(c, data.situations, NOW).some(p => /s\. 99/.test(p)), 'refuses: plural section cite (ss. 99 and 100) the review did not read'); })();
 
 // Rendering: escaping in attributes, review-log order, filter links.
 (() => {
@@ -263,8 +265,9 @@ ok(L.readState('place=hk', '').place === 'hk', 'readState works without the lead
 ok(L.readState('?place=__proto__&lang=constructor', '#constructor').place === 'all', 'readState ignores prototype keys');
 ok(L.readState('?lang=en', '').lang === 'en' && L.writeSearch({ place: 'all', lang: 'en' }) === '', 'lang=en read, but not written (default)');
 ok(L.readState('', '#hk-will/../x').card === null, 'readState refuses a hash that is not a card id');
-known(!throws(() => L.readState('?utm=%', '#ab-will')) && !throws(() => L.readState('?place=%E0%A4%A', '')),
-  'readState throws URIError on malformed percent-encoding (e.g. ?utm=%) — index.html:164 calls it at top level, so the page script stops: filter, language buttons and deep links go dead (law.js readState)');
+ok(!throws(() => L.readState('?utm=%', '#ab-will')) && !throws(() => L.readState('?place=%E0%A4%A', '')),
+  'readState does not throw on malformed percent-encoding (?utm=%) — the page script calls it at top level');
+ok(L.readState('?utm=%&place=ab&lang=zh', '#ab-will').place === 'ab' && L.readState('?utm=%&place=ab&lang=zh', '#ab-will').card === 'ab-will', 'a malformed param does not lose the good ones');
 
 // prerender.inject: replaces only between markers, and is idempotent.
 (() => {

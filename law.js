@@ -47,9 +47,15 @@
   }
 
   // Section numbers cited in the "actual provisions" layer (EN "s. 46(2)", 繁中 "第 46(2) 條" / "第 55(2)、56 條").
+  // Plural "ss. 99 and 100" / "ss. 21, 22(1) & 23" counts every number in the list, so a plural cite
+  // cannot slip a section past the D2 rule.
   function sectionsEn(text) {
-    var out = [], re = /\bs\.\s*(\d+[A-Z]?(?:\(\d+\))?)/g, m;
-    while ((m = re.exec(text))) out.push(m[1]);
+    var N = '\\d+[A-Z]?(?:\\(\\d+\\))?', out = [], m;
+    var re = new RegExp('\\b(ss?)\\.\\s*(' + N + '(?:\\s*(?:,|and|&|–|-)\\s*' + N + ')*)', 'g');
+    while ((m = re.exec(text))) {
+      if (m[1] === 's') { out.push(new RegExp('^' + N).exec(m[2])[0]); re.lastIndex = m.index + 2; continue; }
+      m[2].split(/\s*(?:,|and|&|–|-)\s*/).forEach(function (x) { if (x) out.push(x); });
+    }
     return out;
   }
   function sectionsZh(text) {
@@ -205,13 +211,15 @@
   }
 
   // ---- URL state ------------------------------------------------------------
+  function decode(x) { try { return decodeURIComponent(x); } catch (e) { return x; } }
   function readState(search, hash) {
     var q = {};
     String(search || '').replace(/^\?/, '').split('&').forEach(function (kv) {
       if (!kv) return;
       var i = kv.indexOf('=');
-      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i));
-      q[k] = decodeURIComponent(i < 0 ? '' : kv.slice(i + 1));
+      // A malformed escape (?utm=%) must not throw: the page script calls this at top level.
+      var k = decode(i < 0 ? kv : kv.slice(0, i));
+      q[k] = decode(i < 0 ? '' : kv.slice(i + 1));
     });
     return {
       place: PLACES.hasOwnProperty(q.place) ? q.place : 'all',
