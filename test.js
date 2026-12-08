@@ -11,7 +11,7 @@ const { staticCards, staticLog } = require('./prerender.js');
 let failed = 0, passed = 0;
 function ok(cond, name) { if (cond) passed++; else { failed++; console.error('FAIL ' + name); } }
 const clone = o => JSON.parse(JSON.stringify(o));
-const NOW = new Date('2026-12-06T12:00:00Z');
+const NOW = new Date('2026-12-08T12:00:00Z');
 const good = data.cards[0];
 
 // --- the shipped seed pack ----------------------------------------------------
@@ -93,6 +93,32 @@ ok(L.isOfficialSource('https://kings-printer.alberta.ca/documents/Acts/E09.pdf')
 ok(!L.isOfficialSource('https://notalberta.ca/x'), 'suffix without dot is not official');
 ok(L.prepare({ situations: data.situations, cards: [good, clone(good)] }, NOW).cards.length === 1, 'duplicate id shown once');
 
+// --- bridges (`related`, step 4): another card here, or a sibling Dawn product — never a stray site -----
+refused(c => { c.related = [{ href: 'https://some-blog.example/x', en: 'x', zh: 'x' }]; }, 'related link to a non-Dawn site');
+refused(c => { c.related = [{ href: 'http://openhealth.dawnstudio.app/', en: 'x', zh: 'x' }]; }, 'related link over http');
+refused(c => { c.related = [{ href: 'https://dawnstudio.app.evil.example/', en: 'x', zh: 'x' }]; }, 'related look-alike host');
+refused(c => { c.related = [{ href: '#hk-will', en: 'x' }]; }, 'related link without 繁中');
+refused(c => { c.related = []; }, 'empty related list');
+ok(L.isBridge('#ab-will') && L.isBridge('https://openhealth.dawnstudio.app/#hall-si') && !L.isBridge('javascript:alert(1)'), 'bridge hrefs: #card or *.dawnstudio.app only');
+ok(L.isOfficialSource('https://laws-lois.justice.gc.ca/eng/const/page-12.html') && L.isOfficialSource('https://www.legalaid.ab.ca/x'), 'justice.gc.ca + legalaid.ab.ca are official (D5)');
+(() => { const c = clone(good); c.related = [{ href: '#hk-will', en: 'Make a will', zh: '立遺囑' }, { href: 'https://openhealth.dawnstudio.app/#hall-si', en: 'OpenHealth', zh: 'OpenHealth' }];
+  const h = L.renderCard(c, 'en', false);
+  ok(L.cardProblems(c, data.situations, NOW).length === 0 && h.includes('data-related="#hk-will"') && h.includes('href="https://openhealth.dawnstudio.app/#hall-si" rel="noopener"') && h.includes('>Related<'), 'related links render (in-page + sibling product)'); })();
+ok(!L.renderCard(good, 'en', false).includes('class="sources related"'), 'card without related renders no Related block');
+
+// --- situation pack 2 (step 4, DECISIONS.md D2/D3) ------------------------------------
+ok(days.death === 180 && days.police === 365, 'review windows: death 180, police 365');
+data.cards.forEach(c => (c.related || []).filter(r => r.href[0] === '#').forEach(r =>
+  ok(data.cards.some(k => '#' + k.id === r.href), c.id + ' related link ' + r.href + ' points at a shipped card')));
+['hk', 'ab'].forEach(pl => {
+  const d = data.cards.find(c => c.id === pl + '-death');
+  ok(d && d.related.some(r => r.href === '#' + pl + '-will'), pl + '-death links to the ' + pl + ' will card');
+  ok(d && d.related.some(r => /^https:\/\/openhealth\.dawnstudio\.app\//.test(r.href)), pl + '-death names the OpenHealth bridge');
+  const p = data.cards.find(c => c.id === pl + '-police');
+  ok(p && /lawyer/.test(p.en.oneLine) && /律師/.test(p.zh.oneLine), pl + '-police leads with "find a lawyer" in its one-line');
+  ok(p && /lawyer/.test(p.en.options[0]) && /律師/.test(p.zh.options[0]), pl + '-police first option is the lawyer route');
+});
+
 // --- render -------------------------------------------------------------------
 ['en', 'zh'].forEach(lang => {
   data.cards.forEach(c => {
@@ -147,7 +173,10 @@ ok(I.en.status.includes('Grilling done') && I.zh.status.includes('grilling 已�
 ok(/Grilling was done on 2026-12-07/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-07 完成'), 'STATUS body records the grilling decisions');
 ok(I.en.statusBody.includes('every 180 days') && I.zh.statusBody.includes('每 180 日'), 'STATUS body states the review cadence the data enforces');
 ok(/^Grilling — done 2026-12-07/.test(I.en.road[2]) && /^Grilling — 2026-12-07 完成/.test(I.zh.road[2]), 'ROADMAP item 3 (grilling) marked done');
-ok(I.en.road.length === 5 && I.zh.road.length === 5 && /lawyer/.test(I.en.road[4]) && /律師/.test(I.zh.road[4]), 'ROADMAP names the next pack and the open lawyer-review question');
+ok(I.en.road.length === 6 && I.zh.road.length === 6 && /lawyer/.test(I.en.road[5]) && /律師/.test(I.zh.road[5]), 'ROADMAP keeps the open lawyer-review question last');
+ok(/^Situation pack 2 — done 2026-12-08/.test(I.en.road[3]) && /^第二批處境 — 2026-12-08 完成/.test(I.zh.road[3]), 'ROADMAP item 4 (situation pack 2) marked done');
+ok(/^Situation pack 3/.test(I.en.road[4]) && /^第三批處境/.test(I.zh.road[4]), 'ROADMAP names the next pack (3)');
+ok(I.en.status.includes('pack 2 live') && I.zh.status.includes('第二批處境上線') && /Next: marriage or divorce/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：結婚或離婚'), 'STATUS says pack 2 is live and names the next step');
 const dec = fs.readFileSync(path.join(__dirname, 'DECISIONS.md'), 'utf8');
 ['D1', 'D2', 'D3', 'D4'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
 ok(/Space[\s\S]*started on 2026-12-06/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-06 起步'), 'STATUS body says the Space has started');
@@ -168,6 +197,18 @@ async function live() {
       try { st = (await fetch(u, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20000) })).status; } catch (e) { st = 'ERR ' + e.message; }
     }
     ok(st === 200, 'live source answers 200: ' + u + ' (' + st + ')');
+  }
+  // Bridges to sibling Dawn products: the page answers, and the anchor we link to still exists there.
+  const bridges = [...new Set(data.cards.flatMap(c => (c.related || []).map(r => r.href)).filter(h => h[0] !== '#'))];
+  for (const b of bridges) {
+    const origin = new URL(b).origin, anchor = new URL(b).hash.slice(1);
+    let st = 0, src = '';
+    try { st = (await fetch(b, { headers: UA, signal: AbortSignal.timeout(20000) })).status; } catch (e) { st = 'ERR ' + e.message; }
+    ok(st === 200, 'live bridge answers 200: ' + b + ' (' + st + ')');
+    if (/^hall-/.test(anchor)) { // OpenHealth renders halls from cards.js as id="hall-<id>"
+      try { src = await (await fetch(origin + '/cards.js', { headers: UA, signal: AbortSignal.timeout(20000) })).text(); } catch (e) {}
+      ok(new RegExp("id: *'" + anchor.slice(5) + "'").test(src) && /id="hall-' \+ h\.id/.test(src), 'live bridge anchor #' + anchor + ' still exists on ' + origin);
+    }
   }
   for (const f of ['index.html', 'cards.js', 'law.js']) {
     const local = crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, f))).digest('hex');

@@ -12,12 +12,15 @@
   'use strict';
 
   var DATA = {
-    updated: '2026-12-06',
+    updated: '2026-12-08',
     situations: [
       // reviewDays: tenancy + employment limits move often → 180; wills → 365 (DECISIONS.md D3)
       { id: 'deposit', en: 'My landlord kept my deposit', zh: '業主唔還按金', reviewDays: 180 },
       { id: 'fired', en: 'I was let go from my job', zh: '我俾公司炒咗', reviewDays: 180 },
-      { id: 'will', en: 'I want to make a will', zh: '我想立遺囑', reviewDays: 365 }
+      { id: 'will', en: 'I want to make a will', zh: '我想立遺囑', reviewDays: 365 },
+      // pack 2 (DECISIONS.md D2/D3): death cards carry money thresholds and court procedure that move → 180; police = Charter + Criminal Code → 365
+      { id: 'death', en: 'A family member has died', zh: '屋企人過咗身', reviewDays: 180 },
+      { id: 'police', en: 'The police want to question me', zh: '警察要問我嘢', reviewDays: 365 }
     ],
     cards: [
       // ---------------------------------------------------------------- deposit
@@ -439,6 +442,320 @@
         sources: [
           { url: 'https://www.alberta.ca/wills-in-alberta', en: 'Alberta.ca — wills in Alberta', zh: 'Alberta 政府 — Alberta 嘅遺囑' },
           { url: 'https://kings-printer.alberta.ca/documents/Acts/W12P2.pdf', en: 'Wills and Succession Act (full text)', zh: 'Wills and Succession Act（全文）' }
+        ]
+      },
+      // ---------------------------------------------------------------- death (pack 2, 2026-12-08)
+      {
+        id: 'hk-death', situation: 'death', place: 'hk', checked: '2026-12-08',
+        reviews: [
+          {
+            "date": "2026-12-08",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.clic.org.hk/en/topics/probate/grant_of_probate_vs_grant_of_letters_of_administration/death_registration",
+              "https://www.clic.org.hk/en/topics/probate/grant_of_probate_vs_grant_of_letters_of_administration/FAQ/value_not_exceeding_50000",
+              "https://www.clic.org.hk/en/topics/probate/grant_of_probate_vs_grant_of_letters_of_administration/FAQ/avoid_intermeddling_of_estate",
+              "https://www.clic.org.hk/en/topics/probate/grant_of_probate_vs_grant_of_letters_of_administration/FAQ/time_limit_to_apply_for_grant_of_probate_or_letters_of_administration",
+              "https://www.clic.org.hk/en/topics/probate/grant_of_probate_vs_grant_of_letters_of_administration/abolition_of_estate_duty",
+              "https://www.judiciary.hk/en/court_services_facilities/probate.html"
+            ],
+            "what": {
+              "en": "Death from natural causes registered within 14 days; no estate duty for deaths on or after 11 February 2006; money-only estates up to HK$50,000 via a Home Affairs confirmation notice; estates up to HK$150,000 of cash, sole-name bank money and/or MPF administered summarily by the Official Administrator; no time limit for a grant; dealing with the estate without authority (intermeddling) is an offence, with a 12-month window.",
+              "zh": "自然死亡 14 日內登記；2006 年 2 月 11 日或之後離世冇遺產稅；HK$50,000 或以下、全部係錢嘅遺產可向民政事務總署申請確認通知書；HK$150,000 或以下、只有現金、死者獨名銀行戶口及／或強積金嘅遺產，由遺產管理官簡易管理；申請承辦書冇時限；未經授權處理遺產（干預遺產）屬違法，有 12 個月期限。"
+            },
+            "fixed": {
+              "en": "Summary administration of estates up to HK$150,000 is done by the Official Administrator (Judiciary page), not the Public Application Section, which helps with simple grant applications.",
+              "zh": "HK$150,000 或以下遺產嘅簡易管理由遺產管理官負責（司法機構頁面），唔係公眾申請科；公眾申請科係協助簡單嘅承辦書申請。"
+            },
+            "gaps": {
+              "en": "Cap. 174, Cap. 10 and Cap. 73 are cited at ordinance level from the CLIC and Judiciary pages; their section numbers were not read in the ordinance text. Fees and the Official Administrator's commission are not shown on the card.",
+              "zh": "第 174 章、第 10 章同第 73 章只按社區法網及司法機構頁面引用到條例層面；未喺條例原文逐條核對條號。卡上冇列收費同遺產管理官佣金。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'Register the death within 14 days, then do not touch the money or property until you have the right papers — for a small estate, the government can help you do it without a lawyer.',
+          law: [
+            'A death from natural causes must be registered within 14 days, usually by a close relative. You need the death certificate for almost everything that follows.',
+            'There is no estate duty (inheritance tax) for deaths on or after 11 February 2006.',
+            'To deal with the estate you normally need a grant from the Probate Registry: probate if there is a will, letters of administration if there is not. There is no deadline to apply.',
+            'Dealing with the estate without that authority — “intermeddling” — is an offence if you do not apply within 12 months of the death, or keep dealing with it after 12 months without a grant.'
+          ],
+          options: [
+            'Estate up to HK$50,000 and all money: apply to the Home Affairs Department for a confirmation notice; banks may then release the money without a grant.',
+            'Estate up to HK$150,000 of cash, bank money in the deceased’s sole name and/or MPF: the Official Administrator can administer it summarily — no lawyer needed.',
+            'Bigger or more complicated estate (property, a business, a dispute): the Probate Registry’s Public Application Section helps with simple cases; otherwise speak to a solicitor.',
+            'No will? The Intestates’ Estates Ordinance decides who inherits — see the “make a will” card.'
+          ],
+          mistake: 'Paying bills or moving the deceased’s money “to keep things tidy” and never applying for authority. If no application is made within 12 months, that is the offence of intermeddling: a fine of HK$10,000 plus the value of what you handled.',
+          advanced: [
+            'Births and Deaths Registration Ordinance (Cap. 174) — duty to register a death; offence for failing to.',
+            'Probate and Administration Ordinance (Cap. 10) — grants, summary administration by the Official Administrator, and the intermeddling offence.',
+            'Intestates’ Estates Ordinance (Cap. 73) — who inherits when there is no will.'
+          ]
+        },
+        zh: {
+          oneLine: '14 日內登記死亡，未攞到正式文件之前唔好郁死者嘅錢同財產 — 細額遺產，政府可以幫你辦，唔使請律師。',
+          law: [
+            '自然死亡要喺 14 日內登記，通常由近親辦。之後差唔多每件事都要用死亡證。',
+            '2006 年 2 月 11 日或之後離世，冇遺產稅。',
+            '處理遺產通常要高等法院遺產承辦處發出承辦書：有遺囑係「遺囑認證」，冇遺囑係「遺產管理書」。申請冇限期。',
+            '未有授權就處理遺產（「干預遺產」），如果死者離世 12 個月內冇申請，或者過咗 12 個月仲未有承辦書照樣處理，就屬違法。'
+          ],
+          options: [
+            '遺產 HK$50,000 或以下而全部係錢：向民政事務總署申請確認通知書；銀行可以據此放款，唔使承辦書。',
+            '遺產 HK$150,000 或以下，只有現金、死者獨名銀行戶口及／或強積金：遺產管理官可以簡易管理 — 唔使請律師。',
+            '遺產較大或複雜（物業、生意、有爭議）：遺產承辦處公眾申請科會協助簡單個案；否則搵律師。',
+            '冇遺囑？由《無遺囑者遺產條例》決定邊個繼承 — 睇「立遺囑」嗰張卡。'
+          ],
+          mistake: '「幫手執拾」交死者嘅單、轉走佢啲錢，但一直冇申請授權。12 個月內冇申請，就係干預遺產罪：罰款 HK$10,000 加你處理過嘅財產價值。',
+          advanced: [
+            '《生死登記條例》（第 174 章）— 登記死亡嘅責任；唔登記屬違法。',
+            '《遺囑認證及遺產管理條例》（第 10 章）— 承辦書、遺產管理官簡易管理、干預遺產罪行。',
+            '《無遺囑者遺產條例》（第 73 章）— 冇遺囑時邊個繼承。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.clic.org.hk/en/topics/probate/grant_of_probate_vs_grant_of_letters_of_administration/death_registration', en: 'CLIC (HKU) — death registration', zh: '社區法網（港大）— 死亡登記' },
+          { url: 'https://www.clic.org.hk/en/topics/probate/grant_of_probate_vs_grant_of_letters_of_administration/FAQ/value_not_exceeding_50000', en: 'CLIC — estates up to HK$50,000', zh: '社區法網 — HK$50,000 或以下嘅遺產' },
+          { url: 'https://www.clic.org.hk/en/topics/probate/grant_of_probate_vs_grant_of_letters_of_administration/FAQ/avoid_intermeddling_of_estate', en: 'CLIC — intermeddling', zh: '社區法網 — 干預遺產' },
+          { url: 'https://www.clic.org.hk/en/topics/probate/grant_of_probate_vs_grant_of_letters_of_administration/FAQ/time_limit_to_apply_for_grant_of_probate_or_letters_of_administration', en: 'CLIC — time limit for a grant', zh: '社區法網 — 申請承辦書嘅時限' },
+          { url: 'https://www.clic.org.hk/en/topics/probate/grant_of_probate_vs_grant_of_letters_of_administration/abolition_of_estate_duty', en: 'CLIC — abolition of estate duty', zh: '社區法網 — 取消遺產稅' },
+          { url: 'https://www.judiciary.hk/en/court_services_facilities/probate.html', en: 'Judiciary — Probate Registry and Official Administrator', zh: '司法機構 — 遺產承辦處及遺產管理官' }
+        ],
+        related: [
+          { href: '#hk-will', en: 'Make a will (Hong Kong) — and who inherits when there is none', zh: '立遺囑（香港）— 同埋冇遺囑時邊個繼承' },
+          { href: 'https://openhealth.dawnstudio.app/#hall-si', en: 'OpenHealth — end of life: palliative care and advance directives', zh: 'OpenHealth — 死：紓緩治療同預設醫療指示' }
+        ]
+      },
+      {
+        id: 'ab-death', situation: 'death', place: 'ab', checked: '2026-12-08',
+        reviews: [
+          {
+            "date": "2026-12-08",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.alberta.ca/register-death",
+              "https://www.alberta.ca/deceased-persons-estates",
+              "https://www.alberta.ca/surrogate-applications-non-contentious-matters",
+              "https://kings-printer.alberta.ca/documents/Acts/E12P5.pdf",
+              "https://kings-printer.alberta.ca/documents/Acts/W12P2.pdf"
+            ],
+            "what": {
+              "en": "Death registration (usually done by the funeral home; free within one year); no will registry; grants of probate and administration through the Court of King's Bench (Surrogate Digital Service or GA forms); property outside the estate (joint ownership, beneficiary designations); Estate Administration Act s. 5(1) duties and s. 7(1) core tasks; Wills and Succession Act s. 60 and s. 61(1) intestacy shares for a spouse or adult interdependent partner.",
+              "zh": "死亡登記（通常由殯儀館辦；一年內免費）；Alberta 冇遺囑登記冊；經 Court of King's Bench 申請遺囑認證或遺產管理（Surrogate Digital Service 或 GA 表格）；遺產以外嘅財產（聯名、指定受益人）；Estate Administration Act s. 5(1) 責任同 s. 7(1) 核心工作；Wills and Succession Act s. 60 同 s. 61(1) 無遺囑時配偶或 adult interdependent partner 嘅份額。"
+            },
+            "gaps": {
+              "en": "Court filing fees and the prescribed amount in s. 61(1)(b) are not shown on the card (they change by regulation). Family maintenance claims (Wills and Succession Act Part 5) are not covered yet.",
+              "zh": "卡上冇列法院收費同 s. 61(1)(b) 嘅訂明金額（會隨規例改）。家屬贍養申索（Wills and Succession Act 第 5 部）暫未涵蓋。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'The funeral home usually registers the death; then whoever the will names — or a family member if there is none — may need a court grant before handling the estate, and must act honestly and distribute it as soon as practicable.',
+          law: [
+            'Every death in Alberta must be registered. The Registration of Death form is usually completed at the funeral home, which registers it. It is free within one year.',
+            'A personal representative (the executor, or an administrator if there is no will) must act honestly and in good faith, follow the will, take the care a prudent person would, and distribute the estate as soon as practicable.',
+            'Their core tasks: find the assets and debts, manage the estate, pay the debts, then distribute and account for it.',
+            'No will: if all the children are also the surviving spouse’s or adult interdependent partner’s, that partner inherits everything; if there are children from another relationship, the partner gets the greater of a set amount or half, and the children share the rest.'
+          ],
+          options: [
+            'Look for the will — Alberta has no will registry. Check a safe, a safety deposit box, or the deceased’s lawyer.',
+            'Not everything goes through the estate: jointly owned property and accounts with a named beneficiary pass directly.',
+            'Apply for a grant of probate (with a will) or administration (without) to the Court of King’s Bench — online through the Surrogate Digital Service, or on paper with the GA forms.',
+            'Real estate, investments, a company or a family dispute: speak to a lawyer. The Public Trustee does not give legal advice.'
+          ],
+          mistake: 'Handing out money or belongings before you know what the estate owns and owes. Identifying the debts and paying them comes before distribution — it is part of the personal representative’s legal job.',
+          advanced: [
+            'Estate Administration Act, s. 5(1) — duties of a personal representative; s. 7(1) — core tasks.',
+            'Wills and Succession Act, s. 60 — spouse or partner and no descendants; s. 61(1) — spouse or partner and descendants.',
+            'Surrogate Rules (Alberta Rules of Court) — grant applications to the Court of King’s Bench.'
+          ]
+        },
+        zh: {
+          oneLine: '通常由殯儀館登記死亡；之後遺囑指定嘅人 — 冇遺囑就由家人 — 處理遺產前可能要先攞法院授權，而且要誠實辦事、盡快分配。',
+          law: [
+            'Alberta 每宗死亡都要登記。死亡登記表通常喺殯儀館填，由殯儀館登記。一年內登記免費。',
+            '遺產代理人（遺囑執行人，冇遺囑就係遺產管理人）要誠實、真誠行事，跟遺囑辦，用審慎嘅人應有嘅謹慎，並喺切實可行範圍內盡快分配遺產。',
+            '核心工作：搵出資產同債務、管理遺產、還債，然後分配同交代帳目。',
+            '冇遺囑：如果所有子女都係在生配偶或 adult interdependent partner 所生，嗰位伴侶繼承全部；如果有其他關係所生嘅子女，伴侶攞訂明金額或一半（以較多者為準），其餘由子女分。'
+          ],
+          options: [
+            '搵遺囑 — Alberta 冇遺囑登記冊。睇吓夾萬、銀行保險箱，或者問死者嘅律師。',
+            '唔係所有嘢都經遺產：聯名財產同有指定受益人嘅戶口會直接轉移。',
+            '向 Court of King’s Bench 申請遺囑認證（有遺囑）或遺產管理（冇遺囑）— 網上用 Surrogate Digital Service，或者用 GA 紙本表格。',
+            '涉及物業、投資、公司或家人爭議：搵律師。Public Trustee 唔提供法律意見。'
+          ],
+          mistake: '未清楚遺產有咩、欠咩，就先分錢或者分遺物。搵出債務並清還，係分配之前嘅事 — 呢個係遺產代理人嘅法定責任。',
+          advanced: [
+            'Estate Administration Act 第 5(1) 條 — 遺產代理人嘅責任；第 7(1) 條 — 核心工作。',
+            'Wills and Succession Act 第 60 條 — 有配偶或伴侶、冇後嗣；第 61(1) 條 — 有配偶或伴侶及後嗣。',
+            'Surrogate Rules（Alberta Rules of Court）— 向 Court of King’s Bench 申請授權。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.alberta.ca/register-death', en: 'Alberta.ca — register a death', zh: 'Alberta 政府 — 登記死亡' },
+          { url: 'https://www.alberta.ca/deceased-persons-estates', en: 'Alberta.ca — deceased persons’ estates', zh: 'Alberta 政府 — 死者遺產' },
+          { url: 'https://www.alberta.ca/surrogate-applications-non-contentious-matters', en: 'Alberta.ca — surrogate (probate) applications', zh: 'Alberta 政府 — 遺產承辦申請' },
+          { url: 'https://kings-printer.alberta.ca/documents/Acts/E12P5.pdf', en: 'Estate Administration Act (full text)', zh: 'Estate Administration Act（全文）' },
+          { url: 'https://kings-printer.alberta.ca/documents/Acts/W12P2.pdf', en: 'Wills and Succession Act (full text)', zh: 'Wills and Succession Act（全文）' }
+        ],
+        related: [
+          { href: '#ab-will', en: 'Make a will (Alberta)', zh: '立遺囑（Alberta）' },
+          { href: 'https://openhealth.dawnstudio.app/#hall-si', en: 'OpenHealth — end of life: palliative care and advance directives', zh: 'OpenHealth — 死：紓緩治療同預設醫療指示' }
+        ]
+      },
+      // ---------------------------------------------------------------- police (pack 2, 2026-12-08)
+      {
+        id: 'hk-police', situation: 'police', place: 'hk', checked: '2026-12-08',
+        reviews: [
+          {
+            "date": "2026-12-08",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/powers_to_stop_search_detain/police_questioning",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/powers_of_arrest/my_rights",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/detain_inside_station",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/rights_under_detention",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/max_period_of_detention",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/lawyer"
+            ],
+            "what": {
+              "en": "Stop, identity checks and the right to silence (and the driver's duty to give name, address and licence); rights on arrest (told the reason, the caution); no duty to go to a station when only asked to assist; Notice to Persons in Custody (tell a relative, consult a lawyer, bail, lawyer present at questioning); brought before a magistrate generally within 48 hours; list of solicitors on request; free legal help only after charge (Duty Lawyer Service, Legal Aid).",
+              "zh": "截查、出示身份證明同緘默權（以及司機要報姓名、地址同車牌號碼嘅責任）；被捕時嘅權利（被告知原因、警誡）；只係被邀協助調查時冇責任去警署；《被羈留人士通知書》（通知親友、諮詢律師、保釋、問話時律師在場）；一般 48 小時內帶見裁判官；可要求律師名單；免費法律協助要被落案起訴後先有（當值律師服務、法律援助）。"
+            },
+            "gaps": {
+              "en": "Cap. 232, Cap. 383 and Cap. 221 are cited at ordinance level from the CLIC pages; their section numbers were not read in the ordinance text. Legal fees for a private criminal lawyer are not shown — no official source states them.",
+              "zh": "第 232 章、第 383 章同第 221 章只按社區法網頁面引用到條例層面；未喺條例原文逐條核對條號。私人刑事律師收費冇列 — 冇官方來源列明。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'You have the right to stay silent and to ask for a lawyer before you answer — use both. Unless you are arrested, you do not have to go to the police station.',
+          law: [
+            'Police may stop someone acting suspiciously and ask for proof of identity; residents aged 15 or over must produce it when asked. A driver must give their name, address and licence number.',
+            'Beyond that, you have the right to silence: you may refuse to answer questions. If the police only ask you to “assist” at the station, you do not have to go, and you may leave at any time.',
+            'On arrest, you must be told why. Police caution you: you are not obliged to say anything, but what you say may be given in evidence.',
+            'In custody you may ask that a relative or friend be told, consult a lawyer, have your lawyer present while you are questioned, and ask for bail. You must generally be brought before a magistrate within 48 hours.'
+          ],
+          options: [
+            'Say clearly: “I want to speak to a lawyer before I answer any questions.” Then stay polite and say nothing more.',
+            'Ask the police for the list of solicitors — they must give it to you and let you phone one, unless that would seriously prejudice the investigation.',
+            'Free help starts only after you are charged: the Duty Lawyer Service at the Magistrates’ Courts, and the Legal Aid Department for the District Court and above.',
+            'You may refuse a video-recorded interview. If you do answer, the questions and answers are written down as a record of interview, and police must give you a copy at the end.'
+          ],
+          mistake: 'Going to the station “just to help” and explaining yourself without a lawyer. Anything you say can be written down and used in evidence — even if you have done nothing wrong.',
+          advanced: [
+            'Police Force Ordinance (Cap. 232) — powers to stop, ask for identity and detain for enquiries.',
+            'Hong Kong Bill of Rights Ordinance (Cap. 383) — the right not to be compelled to testify against yourself or confess guilt.',
+            'Criminal Procedure Ordinance (Cap. 221) — reasonable force in making an arrest.'
+          ]
+        },
+        zh: {
+          oneLine: '你有權保持緘默，亦有權喺答問題之前要求見律師 — 兩樣都要用。未被拘捕，你唔使跟警察返警署。',
+          law: [
+            '警察可以截停行為可疑嘅人，要求出示身份證明；15 歲或以上嘅居民被要求時要出示。司機要報姓名、地址同駕駛執照號碼。',
+            '除此之外，你有緘默權：可以拒絕回答問題。如果警察只係請你返警署「協助調查」，你冇責任去，亦可以隨時離開。',
+            '被捕時，警察要話你知點解拘捕你，並作出警誡：你唔一定要講嘢，但你講嘅嘢可能會用作證供。',
+            '被羈留期間，你可以要求通知親友、諮詢律師、問話時要律師在場，同埋要求保釋。一般要喺 48 小時內帶你見裁判官。'
+          ],
+          options: [
+            '清楚講：「我想答任何問題之前先見律師。」之後保持禮貌，唔好再講其他嘢。',
+            '要求警察俾律師名單 — 佢哋要俾你，並讓你打電話搵律師，除非咁做會嚴重妨礙調查。',
+            '免費協助要被落案起訴之後先有：裁判法院嘅當值律師服務，以及區域法院或以上嘅法律援助署。',
+            '你可以拒絕錄影會面。如果你有答問題，問答會寫成會面紀錄，會面完結時警察要俾你一份副本。'
+          ],
+          mistake: '「只係幫手」咁跟警察返警署，冇律師就自己解釋。你講嘅任何嘢都可能被記錄並用作證供 — 就算你冇做錯事。',
+          advanced: [
+            '《警隊條例》（第 232 章）— 截停、查身份證明及為查問而扣留嘅權力。',
+            '《香港人權法案條例》（第 383 章）— 不被強迫自證其罪或認罪嘅權利。',
+            '《刑事訴訟程序條例》（第 221 章）— 拘捕時使用合理武力。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/powers_to_stop_search_detain/police_questioning', en: 'CLIC (HKU) — stopping, questioning and the right to silence', zh: '社區法網（港大）— 截查、問話及緘默權' },
+          { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/powers_of_arrest/my_rights', en: 'CLIC — your rights on arrest', zh: '社區法網 — 被捕時嘅權利' },
+          { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/detain_inside_station', en: 'CLIC — asked to assist at a police station', zh: '社區法網 — 被邀返警署協助調查' },
+          { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/rights_under_detention', en: 'CLIC — rights in custody and at interview', zh: '社區法網 — 羈留及會面時嘅權利' },
+          { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/max_period_of_detention', en: 'CLIC — how long police may hold you', zh: '社區法網 — 警方可以扣留幾耐' },
+          { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/lawyer', en: 'CLIC — finding a lawyer from the police station', zh: '社區法網 — 喺警署點搵律師' }
+        ]
+      },
+      {
+        id: 'ab-police', situation: 'police', place: 'ab', checked: '2026-12-08',
+        reviews: [
+          {
+            "date": "2026-12-08",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://laws-lois.justice.gc.ca/eng/const/page-12.html",
+              "https://laws-lois.justice.gc.ca/eng/acts/c-46/section-503.html",
+              "https://www.legalaid.ab.ca/news/ask-a-lawyer-protecting-albertans-rights-at-police-stations-24-7/",
+              "https://www.legalaid.ab.ca/news/laa-news/ask-a-lawyer-protecting-your-rights-while-in-police-custody/"
+            ],
+            "what": {
+              "en": "Canadian Charter of Rights and Freedoms s. 7 (life, liberty, security of the person) and s. 10 (a) reasons and (b) counsel on arrest or detention, read in the official text; Criminal Code s. 503(1) — before a justice within 24 hours if one is available; Legal Aid Alberta's free 24/7 Brydges line for people just arrested or detained, and its advice not to make a statement before speaking to a lawyer.",
+              "zh": "Canadian Charter of Rights and Freedoms s. 7（生命、自由、人身安全）同 s. 10 (a) 被告知原因、(b) 被捕或被拘留時聘請律師，已讀官方原文；Criminal Code s. 503(1) — 有太平紳士可見嘅話 24 小時內帶見；Legal Aid Alberta 為啱啱被捕或被拘留人士提供嘅免費 24/7 Brydges 熱線，以及「未同律師傾之前唔好落口供」嘅建議。"
+            },
+            "gaps": {
+              "en": "The right to silence is stated from Legal Aid Alberta and the s. 7 guarantee; the Supreme Court cases that define its reach were not read. Whether a lawyer may sit in on the interview is not stated on this card — not verified. The Brydges phone number is not shown: police must give it to you.",
+              "zh": "緘默權按 Legal Aid Alberta 同 s. 7 保障寫；界定其範圍嘅最高法院案例未讀。問話時律師可唔可以在場，呢張卡冇講 — 未核實。Brydges 熱線號碼冇列：警察有責任俾你。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'If you are arrested or detained, police must tell you why and that you can call a lawyer — a free one, 24/7. Call before you say anything.',
+          law: [
+            'On arrest or detention you have the right to be told promptly why, and to retain and instruct a lawyer without delay — and to be told of that right.',
+            'You have the right to silence: you do not have to answer police questions, and anything you say can be used as evidence later.',
+            'Police must bring you before a justice of the peace or judge within 24 hours if one is available, or as soon as possible if not.'
+          ],
+          options: [
+            'Say: “I want to speak to a lawyer.” Police must give you the number for Legal Aid Alberta’s free Brydges line — staff lawyers answer 24 hours a day, every day — or a way to reach a lawyer of your choice.',
+            'Talk to the lawyer in private before deciding whether to say anything. You can always make a statement later if you and your lawyer decide to.',
+            'Once charged: free duty counsel is in court for your first appearance, and you can apply to Legal Aid Alberta for a lawyer.'
+          ],
+          mistake: 'Trying to explain yourself because you have done nothing wrong. Police are trained interviewers; what you say cannot be taken back, and it can be used against you even if you are innocent.',
+          advanced: [
+            'Canadian Charter of Rights and Freedoms, s. 7 — life, liberty and security of the person; s. 10 — on arrest or detention: (a) reasons, (b) a lawyer without delay, (c) habeas corpus.',
+            'Criminal Code, s. 503(1) — taken before a justice within 24 hours when one is available.'
+          ]
+        },
+        zh: {
+          oneLine: '你被捕或被拘留，警察要話你知點解，同埋你可以打俾律師 — 有免費嘅，24 小時都有。講任何嘢之前先打。',
+          law: [
+            '被捕或被拘留時，你有權即時知道原因，有權不受延誤聘請及指示律師 — 而且警察要話你知有呢個權利。',
+            '你有緘默權：唔使答警察嘅問題，你講嘅任何嘢之後都可以用作證據。',
+            '有太平紳士或法官可見嘅話，警察要喺 24 小時內帶你見；冇嘅話就盡快。'
+          ],
+          options: [
+            '講：「我想同律師傾。」警察要俾你 Legal Aid Alberta 免費 Brydges 熱線嘅號碼 — 由職員律師每日 24 小時接聽 — 或者俾你方法聯絡你自己揀嘅律師。',
+            '先私下同律師傾，再決定講唔講嘢。如果你同律師決定要，之後先落口供都得。',
+            '被起訴之後：第一次上庭有免費當值律師，你亦可以向 Legal Aid Alberta 申請律師。'
+          ],
+          mistake: '覺得自己冇做錯就想解釋清楚。警察受過專業問話訓練；講咗出口就收唔返，就算你無辜都可能用嚟對付你。',
+          advanced: [
+            'Canadian Charter of Rights and Freedoms 第 7 條 — 生命、自由及人身安全；第 10 條 — 被捕或被拘留時：(a) 被告知原因、(b) 不受延誤聘請律師、(c) 人身保護令。',
+            'Criminal Code 第 503(1) 條 — 有太平紳士可見時 24 小時內帶見。'
+          ]
+        },
+        sources: [
+          { url: 'https://laws-lois.justice.gc.ca/eng/const/page-12.html', en: 'Canadian Charter of Rights and Freedoms — official text', zh: 'Canadian Charter of Rights and Freedoms — 官方文本' },
+          { url: 'https://laws-lois.justice.gc.ca/eng/acts/c-46/section-503.html', en: 'Criminal Code, s. 503 — official text', zh: 'Criminal Code 第 503 條 — 官方文本' },
+          { url: 'https://www.legalaid.ab.ca/news/ask-a-lawyer-protecting-albertans-rights-at-police-stations-24-7/', en: 'Legal Aid Alberta — your rights at the police station, 24/7', zh: 'Legal Aid Alberta — 喺警署嘅權利（24/7）' },
+          { url: 'https://www.legalaid.ab.ca/news/laa-news/ask-a-lawyer-protecting-your-rights-while-in-police-custody/', en: 'Legal Aid Alberta — the Brydges line', zh: 'Legal Aid Alberta — Brydges 熱線' }
         ]
       }
     ]

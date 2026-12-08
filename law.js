@@ -22,8 +22,13 @@
   };
 
   // Hosts a source may live on. Subdomains count too.
+  // justice.gc.ca = Government of Canada (Charter, Criminal Code); legalaid.ab.ca = Legal Aid Alberta (added step 4, DECISIONS.md D5).
   var OFFICIAL_HOSTS = ['gov.hk', 'judiciary.hk', 'clic.org.hk', 'hklii.hk',
-    'alberta.ca', 'albertacourts.ca', 'canlii.org', 'cplea.ca'];
+    'alberta.ca', 'albertacourts.ca', 'canlii.org', 'cplea.ca', 'justice.gc.ca', 'legalaid.ab.ca'];
+
+  // Bridges (`related`): links to another card on this page (#id) or to a sibling Dawn product.
+  // Never a source — sources stay official; a bridge says "this connects to", not "this proves".
+  var BRIDGE_HOSTS = ['dawnstudio.app'];
 
   var REVIEW_DAYS = 365; // default and longest review window; a card older than its window is overdue
   var MIN_REVIEW_DAYS = 30;
@@ -77,14 +82,14 @@
       link: 'Link to this card', filter: 'Show cards for', none: 'No cards for this place yet.',
       howChecked: 'How this was checked', reviewN: function (n) { return n === 1 ? '1 review' : n + ' reviews'; },
       by: 'Checked by', against: 'Against', what: 'What was checked', fixed: 'Corrected in this check', gaps: 'Not verified',
-      logNone: 'No reviews yet.', colon: ': ' },
+      logNone: 'No reviews yet.', colon: ': ', related: 'Related' },
     zh: { all: '所有地方', law: '法律點講', options: '你可以點做', mistake: '人哋通常錯喺邊',
       advanced: '真正條文', sources: '自己核實', checked: '已對照官方來源核實',
       notAdvice: '係教育，唔係法律意見。你自己嘅個案 — 尤其涉及限期、金錢或者住屋 — 請搵律師或者上面列出嘅機構。',
       link: '連結到呢張卡', filter: '顯示邊度嘅卡', none: '呢個地方暫時未有卡。',
       howChecked: '點樣核實', reviewN: function (n) { return n + ' 次覆核'; },
       by: '核實者', against: '對照', what: '核實咗咩', fixed: '今次更正咗', gaps: '未核實',
-      logNone: '暫時未有覆核紀錄。', colon: '：' }
+      logNone: '暫時未有覆核紀錄。', colon: '：', related: '相關' }
   };
 
   function host(u) {
@@ -140,7 +145,26 @@
       if (!s || !nonEmpty(s.en) || !nonEmpty(s.zh)) p.push('source ' + i + ' needs en + zh label');
     });
     reviewProblems(card).forEach(function (x) { p.push(x); });
+    relatedProblems(card).forEach(function (x) { p.push(x); });
     sectionProblems(card).forEach(function (x) { p.push(x); });
+    return p;
+  }
+
+  function isBridge(href) {
+    if (typeof href !== 'string') return false;
+    if (/^#[a-z]+-[a-z0-9-]+$/.test(href)) return true;
+    var h = host(href);
+    return !!h && BRIDGE_HOSTS.some(function (o) { return h === o || h.slice(-(o.length + 1)) === '.' + o; });
+  }
+  // `related` is optional; when present every entry needs an allowed href and EN + 繁中 text.
+  function relatedProblems(card) {
+    if (card.related === undefined) return [];
+    if (!Array.isArray(card.related) || !card.related.length) return ['related, if present, must be a non-empty list'];
+    var p = [];
+    card.related.forEach(function (r, i) {
+      if (!r || !isBridge(r.href)) p.push('related ' + i + ' must link to #<card-id> or https on ' + BRIDGE_HOSTS.join(', '));
+      if (!r || !nonEmpty(r.en) || !nonEmpty(r.zh)) p.push('related ' + i + ' needs en + zh text');
+    });
     return p;
   }
 
@@ -225,10 +249,19 @@
       '<h4>' + esc(u.sources) + '</h4><ul class="sources">' + card.sources.map(function (s) {
         return '<li><a href="' + esc(s.url) + '" rel="noopener" target="_blank">' + esc(s[lang]) + '</a></li>';
       }).join('') + '</ul>' +
+      renderRelated(card, lang) +
       renderReviews(card, lang) +
       '<p class="checked">' + esc(u.checked) + ' · <time datetime="' + esc(card.checked) + '">' + esc(card.checked) + '</time></p>' +
       '<p class="not-advice">' + esc(u.notAdvice) + '</p>' +
       '</article>';
+  }
+
+  function renderRelated(card, lang) {
+    if (!card.related) return '';
+    return '<h4>' + esc(UI[lang].related) + '</h4><ul class="sources related">' + card.related.map(function (r) {
+      var ext = r.href.charAt(0) !== '#';
+      return '<li><a href="' + esc(r.href) + '"' + (ext ? ' rel="noopener"' : '') + ' data-related="' + esc(r.href) + '">' + esc(r[lang]) + '</a></li>';
+    }).join('') + '</ul>';
   }
 
   function sortedReviews(card) {
@@ -297,7 +330,7 @@
   var API = {
     PLACES: PLACES, OFFICIAL_HOSTS: OFFICIAL_HOSTS, REVIEW_DAYS: REVIEW_DAYS, UI: UI, reviewDays: reviewDays,
     situationProblems: situationProblems, sectionProblems: sectionProblems, sectionsEn: sectionsEn, sectionsZh: sectionsZh,
-    isOfficialSource: isOfficialSource, validDate: validDate, cardProblems: cardProblems, reviewProblems: reviewProblems, prepare: prepare,
+    isOfficialSource: isOfficialSource, isBridge: isBridge, relatedProblems: relatedProblems, BRIDGE_HOSTS: BRIDGE_HOSTS, validDate: validDate, cardProblems: cardProblems, reviewProblems: reviewProblems, prepare: prepare,
     readState: readState, writeSearch: writeSearch, renderCard: renderCard, renderFilter: renderFilter,
     renderSituations: renderSituations, renderReviews: renderReviews, renderReviewLog: renderReviewLog, esc: esc
   };
