@@ -206,9 +206,9 @@ ok(L.OFFICIAL_HOSTS.every(h => L.isOfficialSource('https://' + h + '/')), 'every
 ok(!L.validDate('2026-13-01') && !L.validDate('2026-1-01') && !L.validDate(20261201) && !L.validDate(null), 'validDate refuses bad month, short form, number, null');
 ok(L.validDate('2024-02-29'), 'validDate accepts a leap day');
 (() => { // "future" allows one day of clock/timezone slack, not more
-  const c = clone(good); const d = '2026-12-07'; c.checked = d; c.reviews.forEach(r => { r.date = d; });
+  const c = clone(good); const d = new Date(NOW.getTime() + 1 * 86400000).toISOString().slice(0, 10); c.checked = d; c.reviews.forEach(r => { r.date = d; });
   ok(L.cardProblems(c, data.situations, NOW).length === 0, 'checked one day ahead (timezone slack) is allowed');
-  const e = clone(good); const f = '2026-12-09'; e.checked = f; e.reviews.forEach(r => { r.date = f; });
+  const e = clone(good); const f = new Date(NOW.getTime() + 3 * 86400000).toISOString().slice(0, 10); e.checked = f; e.reviews.forEach(r => { r.date = f; });
   ok(L.cardProblems(e, data.situations, NOW).some(p => /future/.test(p)), 'checked three days ahead is refused');
 })();
 (() => { // window edge: exactly reviewDays old is still in, one more day is out
