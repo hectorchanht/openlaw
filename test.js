@@ -156,6 +156,97 @@ ok(!/Next: the Space/.test(I.en.statusBody), 'STATUS no longer lists the Space a
 ok(!/No content cards are published yet/.test(html) && !/暫時未有內容卡出版/.test(html), 'STATUS no longer claims no cards');
 ok(/og:image" content="https:\/\/openlaw\.dawnstudio\.app\/og\.png"/.test(html) && fs.existsSync(path.join(__dirname, 'og.png')), 'media card (og.png) linked and present');
 
+// --- coverage burn 2026-12-08: paths that had no test ----------------------------
+// known(): a bug the tests found but product code has not fixed yet. It is reported on every run
+// without turning CI red; once fixed it says so, and the line should become ok().
+let known_ = 0;
+function known(cond, name) {
+  if (cond) console.error('KNOWN BUG NOW PASSES — promote to ok(): ' + name);
+  else { known_++; console.error('KNOWN BUG ' + name); }
+}
+const throws = f => { try { f(); return false; } catch (e) { return true; } };
+
+// Source hosts: spoofing via userinfo, port, case.
+ok(!L.isOfficialSource('https://gov.hk@evil.example/x'), 'userinfo spoof (gov.hk@evil) is not official');
+ok(!L.isOfficialSource('https://evil.example/?u=https://gov.hk/'), 'official host in query string is not official');
+ok(L.isOfficialSource('HTTPS://WWW.CLIC.ORG.HK/x'), 'host match ignores case and www.');
+ok(!L.isOfficialSource(undefined) && !L.isOfficialSource(42) && !L.isOfficialSource(''), 'non-string source url is not official');
+ok(L.OFFICIAL_HOSTS.every(h => L.isOfficialSource('https://' + h + '/')), 'every listed official host is accepted');
+
+// Dates.
+ok(!L.validDate('2026-13-01') && !L.validDate('2026-1-01') && !L.validDate(20261201) && !L.validDate(null), 'validDate refuses bad month, short form, number, null');
+ok(L.validDate('2024-02-29'), 'validDate accepts a leap day');
+(() => { // "future" allows one day of clock/timezone slack, not more
+  const c = clone(good); const d = '2026-12-07'; c.checked = d; c.reviews.forEach(r => { r.date = d; });
+  ok(L.cardProblems(c, data.situations, NOW).length === 0, 'checked one day ahead (timezone slack) is allowed');
+  const e = clone(good); const f = '2026-12-09'; e.checked = f; e.reviews.forEach(r => { r.date = f; });
+  ok(L.cardProblems(e, data.situations, NOW).some(p => /future/.test(p)), 'checked three days ahead is refused');
+})();
+(() => { // window edge: exactly reviewDays old is still in, one more day is out
+  const sit = data.situations.find(s => s.id === good.situation), w = L.reviewDays(sit);
+  const at = n => { const c = clone(good); const d = new Date(NOW - n * 86400000).toISOString().slice(0, 10); c.checked = d; c.reviews.forEach(r => { r.date = d; }); return L.cardProblems(c, data.situations, NOW); };
+  ok(!at(w - 1).some(p => /overdue/.test(p)), 'card one day inside its review window is shown');
+  ok(at(w + 1).some(p => /overdue/.test(p)), 'card one day past its review window is refused');
+})();
+ok(L.reviewDays(undefined) === L.REVIEW_DAYS && L.reviewDays({ id: 'x' }) === L.REVIEW_DAYS, 'no reviewDays → default 365');
+
+// Defensive input: never throws, refuses instead.
+ok(L.cardProblems(null).length > 0 && L.cardProblems('x').length > 0, 'non-object card refused');
+ok(!throws(() => L.prepare(null)) && L.prepare(null).cards.length === 0, 'prepare(null) → no cards, no crash');
+ok(!throws(() => L.prepare({ cards: [null, 5, good] }, NOW)) && L.prepare({ cards: [null, 5, good] }, NOW).cards.length === 0, 'prepare without situations refuses junk and unknown-situation cards');
+refused(c => { c.reviews = [null]; }, 'review log entry that is not an object');
+refused(c => { c.sources = [null]; }, 'null source');
+refused(c => { c.sources[0].zh = ' '; }, 'source with blank 繁中 label');
+refused(c => { c.en.options = ['ok', '']; }, 'list with one blank item');
+refused(c => { c.id = 'HK-Deposit'; }, 'id with capitals');
+refused(c => { const r = clone(c.reviews[0]); r.date = '2026-12-07'; c.reviews.push(r); }, 'newer review than checked');
+
+// Section parsing (D2).
+ok(L.sectionsEn('s. 31B, s.46(2) and s. 7').join() === '31B,46(2),7', 'sectionsEn reads s. N, s.N(n), s. NX');
+ok(L.sectionsEn('Cap. 57; Part IVA; cases 12').length === 0, 'sectionsEn ignores Cap., Part and bare numbers');
+ok(L.sectionsZh('第 31B 條').join() === '31B', 'sectionsZh reads a lettered section');
+known(L.sectionsEn('ss. 99 and 100').length > 0,
+  'sectionsEn misses the plural "ss. 99" — a card could cite sections no review read and pass the D2 rule (law.js sectionsEn)');
+
+// Rendering: escaping in attributes, review-log order, filter links.
+(() => {
+  const c = clone(good); c.sources[0].url = 'https://www.clic.org.hk/"onmouseover="alert(1)'; c.reviews.forEach(r => { r.against = r.against.map(u => u === good.sources[0].url ? c.sources[0].url : u); });
+  const h = L.renderCard(c, 'en', false);
+  ok(!h.includes('"onmouseover="') && h.includes('&quot;onmouseover=&quot;'), 'quote in a source url is escaped inside href');
+  const z = clone(good); z.reviews[0].gaps.zh = '<b>x</b>';
+  ok(!L.renderCard(z, 'zh', false).includes('<b>x</b>'), 'review log text is escaped');
+})();
+['en', 'zh'].forEach(lang => {
+  const log = L.renderReviewLog(P, lang);
+  const dates = [...log.matchAll(/<li data-log-card="[^"]+"><time datetime="([^"]+)"/g)].map(m => m[1]);
+  ok(dates.length && dates.every((d, i) => !i || dates[i - 1] >= d), lang + ' review log is newest first');
+  ok(P.situations.every(s => !P.cards.some(c => c.situation === s.id) || log.includes(L.esc(s[lang]))), lang + ' review log names each situation');
+  ok(L.renderReviewLog({ situations: [], cards: [] }, lang).includes(L.UI[lang].logNone), lang + ' empty review log says so, not blank');
+  const f = L.renderFilter({ place: 'hk' }, lang);
+  ok((f.match(/aria-pressed="true"/g) || []).length === 1 && /data-place-filter="hk" aria-pressed="true"/.test(f), lang + ' filter marks only the chosen place');
+  ok(['all', 'hk', 'ab'].every(p => f.includes('data-place-filter="' + p + '"')), lang + ' filter offers all, hk, ab');
+  ok(lang !== 'zh' || /href="\?place=hk&lang=zh#situations"/.test(f), 'zh filter links keep lang=zh');
+});
+ok(!L.renderSituations(P, { place: 'all', card: 'hk-will' }, 'en').replace(/id="hk-will"[\s\S]*?<\/article>/, '').includes('<details open>'), 'only the deep-linked card opens its provisions');
+
+// URL state.
+ok(L.readState('place=hk', '').place === 'hk', 'readState works without the leading ?');
+ok(L.readState('?place=__proto__&lang=constructor', '#constructor').place === 'all', 'readState ignores prototype keys');
+ok(L.readState('?lang=en', '').lang === 'en' && L.writeSearch({ place: 'all', lang: 'en' }) === '', 'lang=en read, but not written (default)');
+ok(L.readState('', '#hk-will/../x').card === null, 'readState refuses a hash that is not a card id');
+known(!throws(() => L.readState('?utm=%', '#ab-will')) && !throws(() => L.readState('?place=%E0%A4%A', '')),
+  'readState throws URIError on malformed percent-encoding (e.g. ?utm=%) — index.html:164 calls it at top level, so the page script stops: filter, language buttons and deep links go dead (law.js readState)');
+
+// prerender.inject: replaces only between markers, and is idempotent.
+(() => {
+  const { inject } = require('./prerender.js');
+  const page = 'A<!--cards:start-->STALE1<!--cards:end-->B<!--reviews:start-->STALE2<!--reviews:end-->C';
+  const once = inject(page, NOW);
+  ok(once.startsWith('A<!--cards:start-->') && once.endsWith('<!--reviews:end-->C') && !once.includes('STALE1') && !once.includes('STALE2'), 'inject replaces only between its markers');
+  ok(inject(once, NOW) === once, 'inject is idempotent');
+  ok(inject('no markers', NOW) === 'no markers', 'inject leaves a page without markers alone');
+})();
+
 async function live() {
   const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh) OpenLaw-source-check' };
   const urls = [...new Set(data.cards.flatMap(c => c.sources.map(s => s.url)))];
@@ -179,6 +270,6 @@ async function live() {
 
 (async () => {
   if (process.argv.includes('--live')) await live();
-  console.log(passed + ' passed, ' + failed + ' failed');
+  console.log(passed + ' passed, ' + failed + ' failed' + (known_ ? ', ' + known_ + ' known bug(s)' : ''));
   process.exit(failed ? 1 : 0);
 })();
