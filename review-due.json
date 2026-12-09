@@ -114,18 +114,18 @@
       "id": "hk-marriage",
       "place": "hk",
       "situation": "marriage",
-      "checked": "2026-12-08",
+      "checked": "2026-12-09",
       "reviewDays": 365,
-      "due": "2027-12-08",
+      "due": "2027-12-09",
       "url": "https://openlaw.dawnstudio.app/#hk-marriage"
     },
     {
       "id": "hk-police",
       "place": "hk",
       "situation": "police",
-      "checked": "2026-12-08",
+      "checked": "2026-12-09",
       "reviewDays": 365,
-      "due": "2027-12-08",
+      "due": "2027-12-09",
       "url": "https://openlaw.dawnstudio.app/#hk-police"
     }
   ]

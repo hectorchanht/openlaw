@@ -168,12 +168,64 @@ ok(!L.renderCard(good, 'en', false).includes('data-next-check'), 'renderCard wit
   ok(j.cards.every((r, i) => !i || j.cards[i - 1].due <= r.due), 'review-due.json is soonest first');
 })();
 // D9: a card citing no section number must say so in its newest review gaps (EN + 繁中).
-data.cards.filter(c => c.place === 'hk' && c.id !== 'hk-will').forEach(c => ok(L.sectionsEn(c.en.advanced.join(' ')).length === 0, 'D9: ' + c.id + ' cites ordinance level (no section read yet)'));
-(() => { const c = clone(data.cards.find(k => k.id === 'hk-police')); L.newestSourceReview(c).gaps = { en: 'Nothing open.', zh: '冇未核實項目。' };
+const HK_SECTIONED = ['hk-will', 'hk-police', 'hk-marriage'];
+data.cards.filter(c => c.place === 'hk' && !HK_SECTIONED.includes(c.id)).forEach(c => ok(L.sectionsEn(c.en.advanced.join(' ')).length === 0, 'D9: ' + c.id + ' cites ordinance level (no section read yet)'));
+(() => { const c = clone(data.cards.find(k => k.id === 'hk-death')); L.newestSourceReview(c).gaps = { en: 'Nothing open.', zh: '冇未核實項目。' };
   ok(L.cardProblems(c, data.situations, NOW).some(p => /cites no section number/.test(p)), 'D9 refuses: ordinance-level card whose gaps do not admit sections were not read'); })();
-(() => { const c = clone(data.cards.find(k => k.id === 'hk-police')); const g = L.newestSourceReview(c).gaps; g.zh = 'x';
+(() => { const c = clone(data.cards.find(k => k.id === 'hk-death')); const g = L.newestSourceReview(c).gaps; g.zh = 'x';
   ok(L.cardProblems(c, data.situations, NOW).length > 0, 'D9 refuses: the admission in EN only, not 繁中'); })();
 ok(L.isOfficialSource('https://www.hklii.hk/en/legis/ord/232'), 'D9: HKLII (the script-readable ordinance text) is an allowed host');
+
+// --- step 8: Hong Kong section numbers for the police and divorce cards, read from HKLII (D7 item 2, D9) ----------
+const NOW8 = new Date('2026-12-09T12:00:00Z');
+const SECTIONS8 = {
+  'hk-police': ['101A', '17B', '17C', '50', '52(1)', '54', '8'],
+  'hk-marriage': ['11', '11A', '11B', '12', '14', '15', '15(5)', '18', '21(4)', '3', '6', '7', '9(1)']
+};
+Object.keys(SECTIONS8).forEach(id => {
+  const c = data.cards.find(k => k.id === id), want = SECTIONS8[id].join('|');
+  const en = [...new Set(L.sectionsEn(c.en.advanced.join(' ')))].sort().join('|'), zh = [...new Set(L.sectionsZh(c.zh.advanced.join(' ')))].sort().join('|');
+  ok(en === want && zh === want, 'step 8: ' + id + ' cites its sections in EN + 繁中 (' + en + ')');
+  ok(L.cardProblems(c, data.situations, NOW8).length === 0 && L.prepare({ situations: data.situations, cards: [c] }, NOW8).cards.length === 1, 'step 8: ' + id + ' passes every rule and is shown');
+  const r = L.newestSourceReview(c);
+  ok(r.date === '2026-12-09' && c.checked === '2026-12-09' && !r.scope, 'step 8: ' + id + ' newest review is a source review dated 2026-12-09, and checked moved to it');
+  ok(L.sourceReviews(c).length === 2, 'step 8 / D7: ' + id + ' now has two source reviews (its first re-check)');
+  const hklii = c.sources.filter(s => /^https:\/\/www\.hklii\.hk\/en\/legis\/ord\/\d+$/.test(s.url)).map(s => s.url);
+  ok(hklii.length === 4 && hklii.every(u => r.against.includes(u)), 'step 8: ' + id + ' lists its four HKLII ordinances as sources, and the review was checked against them');
+  ok(c.sources.filter(s => /clic\.org\.hk/.test(s.url)).every(s => r.against.includes(s.url)), 'step 8: ' + id + ' review re-read every CLIC source too (a full source review, not HKLII only)');
+  ok(/HKLII versions?: .*\d{4}-\d{2}-\d{2}/.test(r.what.en) && /HKLII 版本：.*\d{4}-\d{2}-\d{2}/.test(r.what.zh), 'D9: ' + id + ' review names the HKLII version dates it read');
+  ok(/consolidation/.test(r.gaps.en) && /e-Legislation/.test(r.gaps.en) && /電子版香港法例/.test(r.gaps.zh), 'D9: ' + id + ' gaps say HKLII’s consolidation is not the verified e-Legislation copy');
+  ok(L.kidProblems(c).length === 0, 'D10: ' + id + ' child line still holds (no figure that is not on the card)');
+  // Refuse a section the new review did not read (EN + 繁中 both cite it, so only D2 can catch it).
+  const k = clone(c); k.en.advanced.push('Also s. 999.'); k.zh.advanced.push('另見第 999 條。');
+  ok(L.cardProblems(k, data.situations, NOW8).some(p => /s\. 999 but the newest review did not read it/.test(p)), 'step 8 refuses: ' + id + ' citing a section the new review did not read');
+  ok(L.prepare({ situations: data.situations, cards: [k] }, NOW8).cards.length === 0, 'step 8 drops: ' + id + ' with an unread section');
+  // Refuse a cited section the review stops naming.
+  const k2 = clone(c); const r2 = L.newestSourceReview(k2); const drop = SECTIONS8[id][0];
+  r2.what.en = r2.what.en.split('s. ' + drop).join('a section');
+  ok(L.cardProblems(k2, data.situations, NOW8).some(p => p.includes('s. ' + drop + ' but the newest review did not read it')), 'step 8 refuses: ' + id + ' when the review no longer names s. ' + drop);
+  // Refuse: EN and 繁中 cite different sections.
+  const k3 = clone(c); k3.zh.advanced[0] = k3.zh.advanced[0].replace(/第 (\d+[A-Z]?(?:\(\d+\))?) 條/, '第 998 條');
+  ok(L.cardProblems(k3, data.situations, NOW8).some(p => /EN and 繁中 cite different sections/.test(p)), 'step 8 refuses: ' + id + ' with EN and 繁中 citing different sections');
+  // D9 HKLII honesty: version date and the e-Legislation admission are required, in both languages.
+  const hk = (mut, name) => { const x = clone(c); mut(L.newestSourceReview(x)); ok(L.cardProblems(x, data.situations, NOW8).some(p => /HKLII/.test(p)), 'D9 refuses: ' + id + ' ' + name); };
+  hk(r => { r.what.en = r.what.en.replace(/HKLII versions?:[^.]*\./, 'Sections read on HKLII.'); }, 'review without the HKLII version date (EN)');
+  hk(r => { r.what.zh = r.what.zh.replace(/HKLII 版本：[^。]*。/, '喺 HKLII 讀。'); }, 'review without the HKLII version date (繁中)');
+  hk(r => { r.gaps.en = 'Nothing open.'; }, 'gaps that do not say HKLII is not the verified copy (EN)');
+  hk(r => { r.gaps.zh = r.gaps.zh.replace('電子版香港法例', '網上'); }, 'gaps that do not say HKLII is not the verified copy (繁中)');
+});
+ok(L.hkliiProblems({ against: ['https://www.clic.org.hk/x'], what: {}, gaps: {} }).length === 0, 'D9: the HKLII rule applies only to reviews that read HKLII');
+ok(/as soon as practicable/.test(data.cards.find(c => c.id === 'hk-police').en.law[3]) && data.cards.find(c => c.id === 'hk-police').zh.law[3].includes('切實可行範圍內盡快'), 'step 8 fix: hk-police custody line says "as soon as practicable" (s. 52(1)), not only 48 hours');
+ok(/executor/.test(data.cards.find(c => c.id === 'hk-marriage').en.mistake) && data.cards.find(c => c.id === 'hk-marriage').zh.mistake.includes('遺囑執行人'), 'step 8 fix: hk-marriage says divorce also ends the former spouse’s role as executor (Cap. 30 s. 15)');
+// review-due.json moves for these two cards only: a pinned snapshot of every card's due date.
+(() => {
+  const DUE = { 'ab-deposit': '2027-06-04', 'ab-fired': '2027-06-04', 'hk-deposit': '2027-06-04', 'hk-fired': '2027-06-04',
+    'ab-death': '2027-06-06', 'hk-death': '2027-06-06', 'ab-sale': '2027-06-06', 'hk-sale': '2027-06-06',
+    'ab-will': '2027-12-06', 'hk-will': '2027-12-06', 'ab-police': '2027-12-08', 'ab-marriage': '2027-12-08',
+    'hk-police': '2027-12-09', 'hk-marriage': '2027-12-09' };
+  const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'review-due.json'), 'utf8'));
+  ok(j.cards.length === Object.keys(DUE).length && j.cards.every(r => DUE[r.id] === r.due), 'step 8: review-due.json moved hk-police + hk-marriage to 2027-12-09 and no other card (' + j.cards.filter(r => DUE[r.id] !== r.due).map(r => r.id + '=' + r.due).join() + ')');
+})();
 
 // --- step 7: the reading layer for ages 3 to 90 (DECISIONS.md D10) -----------------------
 data.cards.forEach(c => ['en', 'zh'].forEach(l => {
@@ -282,19 +334,22 @@ ok(I.en.status.includes('next-check date') && I.zh.status.includes('下次核實
 ok(/Grilling was done on 2026-12-07/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-07 完成'), 'STATUS body records the grilling decisions');
 ok(I.en.statusBody.includes('every 180 days') && I.zh.statusBody.includes('每 180 日'), 'STATUS body states the review cadence the data enforces');
 ok(/^Grilling — done 2026-12-07/.test(I.en.road[2]) && /^Grilling — 2026-12-07 完成/.test(I.zh.road[2]), 'ROADMAP item 3 (grilling) marked done');
-ok(I.en.road.length === 9 && I.zh.road.length === 9 && /lawyer/.test(I.en.road[8]) && /律師/.test(I.zh.road[8]), 'ROADMAP keeps the open lawyer-review question last');
+ok(I.en.road.length === 10 && I.zh.road.length === 10 && /lawyer/.test(I.en.road[9]) && /律師/.test(I.zh.road[9]), 'ROADMAP keeps the open lawyer-review question last');
 ok(/^Situation pack 2 — done 2026-12-08/.test(I.en.road[3]) && /^第二批處境 — 2026-12-08 完成/.test(I.zh.road[3]), 'ROADMAP item 4 (situation pack 2) marked done');
 ok(/^Situation pack 3 — done 2026-12-08/.test(I.en.road[4]) && /^第三批處境 — 2026-12-08 完成/.test(I.zh.road[4]), 'ROADMAP item 5 (situation pack 3) marked done');
 ok(/^Grilling round 2 — done 2026-12-08/.test(I.en.road[5]) && /^第二輪 grilling — 2026-12-08 完成/.test(I.zh.road[5]), 'ROADMAP item 6 (grilling round 2) marked done');
 ok(/^Reading layer for ages 3 to 90 — done 2026-12-09/.test(I.en.road[6]) && /^3 至 90 歲閱讀層 — 2026-12-09 完成/.test(I.zh.road[6]), 'ROADMAP item 7 (reading layer) marked done');
-ok(/^Next — Hong Kong section numbers/.test(I.en.road[7]) && /^下一步 — 經 HKLII/.test(I.zh.road[7]), 'ROADMAP names the next step (HK section numbers via HKLII, D7 item 2)');
-ok(/Next: Hong Kong section numbers/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：經 HKLII 補香港'), 'STATUS names the next step (HK section numbers)');
+ok(/^Hong Kong section numbers — done 2026-12-09/.test(I.en.road[7]) && /^香港條文編號 — 2026-12-09 完成/.test(I.zh.road[7]), 'ROADMAP item 8 (HK section numbers via HKLII, D7 item 2) marked done');
+ok(/^Next — more situations in Hong Kong \+ Alberta/.test(I.en.road[8]) && /^下一步 — 喺香港 \+ Alberta 加多啲處境/.test(I.zh.road[8]), 'ROADMAP names the next step (more situations, D7 item 3)');
+ok(/Next: more situations in Hong Kong and Alberta/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：喺香港同 Alberta 加多啲處境'), 'STATUS names the next step (more situations)');
+ok(/section numbers went live on 2026-12-09/.test(I.en.statusBody) && I.zh.statusBody.includes('香港條文編號已於 2026-12-09 上線') && !/Next: Hong Kong section numbers/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：經 HKLII 補香港'), 'STATUS records HK section numbers as live, no longer next');
+ok(/cite sections/.test(I.en.status) && I.zh.status.includes('已引到條號'), 'STATUS pill names the HK section numbers');
 ok(!/Next: the reading layer/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：3 至 90 歲閱讀層') && /reading layer went live on 2026-12-09/.test(I.en.statusBody) && I.zh.statusBody.includes('閱讀層已於 2026-12-09 上線'), 'STATUS records the reading layer as live, no longer next');
 ok(!/Next: a second round of grilling/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：第二輪 grilling'), 'STATUS no longer lists grilling round 2 as next');
 ok(/review-due\.json/.test(I.en.statusBody) && I.zh.statusBody.includes('review-due.json'), 'STATUS body points at the published due dates');
 ok(!/Next: marriage or divorce/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：結婚或離婚'), 'STATUS no longer lists pack 3 as only "next"');
 const dec = fs.readFileSync(path.join(__dirname, 'DECISIONS.md'), 'utf8');
-['D1', 'D2', 'D3', 'D4', 'D7', 'D8', 'D9', 'D10'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
+['D1', 'D2', 'D3', 'D4', 'D7', 'D8', 'D9', 'D10', 'D11'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
 ok(/Space[\s\S]*started on 2026-12-06/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-06 起步'), 'STATUS body says the Space has started');
 ok(/^Space\b.*started 2026-12-06/.test(I.en.road[1]) && /^Space\b.*起步/.test(I.zh.road[1]), 'ROADMAP item 2 (Space) marked started');
 ok(!/Next: the Space/.test(I.en.statusBody), 'STATUS no longer lists the Space as only "next"');

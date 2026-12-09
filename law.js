@@ -5,6 +5,7 @@
  *  - Every card has EN + 繁中 for every field, and a `checked` date inside its situation's review window
  *    (`reviewDays`, default and max 365; tenancy + employment 180).
  *  - Section numbers in the provisions layer only where the newest review read them; EN and 繁中 cite the same ones.
+ *    A review that read HKLII names the version date and admits it is not the verified e-Legislation copy (D9).
  *  - A card that breaks a rule is not shown (and the tests go red), never shown half-checked.
  *  - Every card says "education, not legal advice".
  *  - Every card carries its public review log (`reviews`): when, by whom, against which of its own
@@ -235,6 +236,20 @@
 
   function bothLangs(o) { return o && typeof o === 'object' && nonEmpty(o.en) && nonEmpty(o.zh); }
 
+  // D9 (step 8, 2026-12-09): a review that read an ordinance on HKLII names the dated version it read
+  // ("HKLII version(s) … YYYY-MM-DD" / 「HKLII 版本 … YYYY-MM-DD」) and admits in its gaps that this is HKLII's
+  // consolidation, not the verified copy on e-Legislation (EN "consolidat… e-Legislation", 繁中「綜合…電子版香港法例」).
+  function hkliiProblems(r) {
+    var p = [];
+    if (!Array.isArray(r.against) || !r.against.some(function (u) { return host(u) === 'hklii.hk' || /\.hklii\.hk$/.test(host(u) || ''); })) return p;
+    var w = r.what || {}, g = r.gaps || {}, date = /\d{4}-\d{2}-\d{2}/;
+    if (!(/HKLII versions?\b/.test(w.en || '') && date.test(w.en || '') && /HKLII\s*版本/.test(w.zh || '') && date.test(w.zh || '')))
+      p.push('read HKLII, so its what must name the HKLII version date it read (EN "HKLII version … YYYY-MM-DD", 繁中 "HKLII 版本 … YYYY-MM-DD")');
+    if (!(/HKLII/.test(g.en || '') && /consolidat/i.test(g.en || '') && /e-Legislation/.test(g.en || '') && /HKLII/.test(g.zh || '') && /綜合/.test(g.zh || '') && /電子版香港法例/.test(g.zh || '')))
+      p.push('read HKLII, so its gaps must say the text is HKLII’s consolidation, not the verified copy on e-Legislation (繁中 "HKLII … 綜合 … 電子版香港法例")');
+    return p;
+  }
+
   // The review log: the trust record behind `checked`.
   function reviewProblems(card, now) {
     var p = [], urls = (Array.isArray(card.sources) ? card.sources : []).map(function (s) { return s && s.url; });
@@ -264,6 +279,7 @@
       if (r.fixed !== undefined && !bothLangs(r.fixed)) p.push(n + 'fixed, if present, needs en + zh');
       if (!Array.isArray(r.against) || !r.against.length) p.push(n + 'needs the sources it was checked against');
       else r.against.forEach(function (u) { if (urls.indexOf(u) < 0) p.push(n + 'checked against a source not on the card: ' + u); });
+      hkliiProblems(r).forEach(function (x) { p.push(n + x); });
     });
     if (!sourceReviews(card).length) p.push('needs at least one review against its sources (a reading review alone is not a check of the law)');
     if (newest && validDate(card.checked) && newest !== card.checked) p.push('checked (' + card.checked + ') must equal the newest source review date (' + newest + ')');
@@ -414,7 +430,7 @@
   var API = {
     PLACES: PLACES, OFFICIAL_HOSTS: OFFICIAL_HOSTS, REVIEW_DAYS: REVIEW_DAYS, UI: UI, reviewDays: reviewDays, reviewDue: reviewDue, dueSoon: dueSoon,
     situationProblems: situationProblems, kidProblems: kidProblems, figures: figures, KID_MAX: KID_MAX,
-    isReadingReview: isReadingReview, sourceReviews: sourceReviews, newestSourceReview: newestSourceReview, sectionProblems: sectionProblems, sectionsEn: sectionsEn, sectionsZh: sectionsZh,
+    isReadingReview: isReadingReview, sourceReviews: sourceReviews, newestSourceReview: newestSourceReview, sectionProblems: sectionProblems, hkliiProblems: hkliiProblems, sectionsEn: sectionsEn, sectionsZh: sectionsZh,
     isOfficialSource: isOfficialSource, isBridge: isBridge, relatedProblems: relatedProblems, BRIDGE_HOSTS: BRIDGE_HOSTS, validDate: validDate, cardProblems: cardProblems, reviewProblems: reviewProblems, prepare: prepare,
     readState: readState, writeSearch: writeSearch, renderCard: renderCard, renderFilter: renderFilter,
     renderSituations: renderSituations, renderReviews: renderReviews, renderReviewLog: renderReviewLog, esc: esc

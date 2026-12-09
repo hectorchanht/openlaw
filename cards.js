@@ -14,7 +14,7 @@
   'use strict';
 
   var DATA = {
-    updated: '2026-12-08',
+    updated: '2026-12-09',
     situations: [
       // reviewDays: tenancy + employment limits move often → 180; wills → 365 (DECISIONS.md D3)
       { id: 'deposit', en: 'My landlord kept my deposit', zh: '業主唔還按金', reviewDays: 180 },
@@ -763,8 +763,39 @@
       },
       // ---------------------------------------------------------------- police (pack 2, 2026-12-08)
       {
-        id: 'hk-police', situation: 'police', place: 'hk', checked: '2026-12-08',
+        id: 'hk-police', situation: 'police', place: 'hk', checked: '2026-12-09',
         reviews: [
+          {
+            "date": "2026-12-09",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.hklii.hk/en/legis/ord/232",
+              "https://www.hklii.hk/en/legis/ord/115",
+              "https://www.hklii.hk/en/legis/ord/383",
+              "https://www.hklii.hk/en/legis/ord/221",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/powers_to_stop_search_detain/police_questioning",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/powers_of_arrest/my_rights",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/detain_inside_station",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/rights_under_detention",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/max_period_of_detention",
+              "https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/lawyer"
+            ],
+            "what": {
+              "en": "Sections read in HKLII's dated consolidated text — HKLII versions: Cap. 232 of 2025-08-24, Cap. 115 of 2025-08-24, Cap. 383 of 2017-02-15, Cap. 221 of 2026-05-14. Police Force Ordinance s. 54 (stop a person acting suspiciously, demand proof of identity, detain them a reasonable time while enquiring), s. 50 (arrest without warrant on reasonable suspicion) and s. 52(1) (a person kept in custody is brought before a magistrate as soon as practicable); Immigration Ordinance ss. 17B and 17C (what proof of identity is; carry it and produce it to police from age 15); Bill of Rights Ordinance s. 8, Article 11(2)(g) (once charged, no one may be compelled to testify against themselves or confess guilt); Criminal Procedure Ordinance s. 101A (only reasonable force in an arrest). The six CLIC pages were re-read: every fact in the law and options lines still matches them.",
+              "zh": "喺 HKLII 有日期嘅綜合文本逐條讀 — HKLII 版本：第 232 章 2025-08-24、第 115 章 2025-08-24、第 383 章 2017-02-15、第 221 章 2026-05-14。《警隊條例》第 54 條（截停行為可疑嘅人、要求出示身分證明文件、為查問合理時間內扣留）、第 50 條（有合理懷疑可無手令拘捕）、第 52(1) 條（被扣留嘅人須在切實可行範圍內盡快帶見裁判官）；《入境條例》第 17B、17C 條（乜嘢算身分證明文件；年滿 15 歲要隨身攜帶，警察要求時出示）；《香港人權法案條例》第 8 條《人權法案》第十一條(二)(庚)項（被控之後，不得被強迫自證其罪或認罪）；《刑事訴訟程序條例》第 101A 條（拘捕只可用合理武力）。六頁社區法網重新讀過：法律同選項每一點仍然相符。"
+            },
+            "fixed": {
+              "en": "Custody: the card said you must generally be seen by a magistrate within 48 hours. The Ordinance (s. 52(1)) says as soon as practicable; 48 hours is CLIC's general guide, and the Ordinance names 48 hours only for deportation warrants. The law line now says both. The provisions now cite sections, and add the Immigration Ordinance (Cap. 115), the source of the age-15 identity rule.",
+              "zh": "羈留：卡上原本話一般 48 小時內要帶見裁判官。條例（第 52(1) 條）講嘅係「在切實可行範圍內盡快」；48 小時係社區法網嘅一般說法，條例只喺遞解離境手令嘅情況提到 48 小時。法律一欄而家兩樣都講。真正條文而家引到條號，並加入《入境條例》（第 115 章）— 15 歲身分證明規定嘅出處。"
+            },
+            "gaps": {
+              "en": "The sections were read in HKLII's consolidation of each ordinance (the versions above), not the verified copy on e-Legislation (elegislation.gov.hk does not answer scripts). The Notice to Persons in Custody, the list of solicitors, video-recorded interviews and the record of interview rest on CLIC and police practice, not an ordinance section read here. The driver's duty (Road Traffic Ordinance) is cited from CLIC only. Legal fees for a private criminal lawyer are not shown — no official source states them.",
+              "zh": "條文係喺 HKLII 嘅綜合文本讀（版本如上），唔係電子版香港法例嘅經核證版本（elegislation.gov.hk 唔回應程式讀取）。《被羈留人士通知書》、律師名單、錄影會面同會面紀錄，根據係社區法網同警方做法，唔係今次讀過嘅條例條文。司機嘅責任（《道路交通條例》）只按社區法網引用。私人刑事律師收費冇列 — 冇官方來源列明。"
+            }
+          },
           {
             "date": "2026-12-08",
             "by": {
@@ -812,7 +843,7 @@
             'Police may stop someone acting suspiciously and ask for proof of identity; residents aged 15 or over must produce it when asked. A driver must give their name, address and licence number.',
             'Beyond that, you have the right to silence: you may refuse to answer questions. If the police only ask you to “assist” at the station, you do not have to go, and you may leave at any time.',
             'On arrest, you must be told why. Police caution you: you are not obliged to say anything, but what you say may be given in evidence.',
-            'In custody you may ask that a relative or friend be told, consult a lawyer, have your lawyer present while you are questioned, and ask for bail. You must generally be brought before a magistrate within 48 hours.'
+            'In custody you may ask that a relative or friend be told, consult a lawyer, have your lawyer present while you are questioned, and ask for bail. If you are kept in custody, you must be brought before a magistrate as soon as practicable — generally within 48 hours.'
           ],
           options: [
             'Say clearly: “I want to speak to a lawyer before I answer any questions.” Then stay polite and say nothing more.',
@@ -822,9 +853,10 @@
           ],
           mistake: 'Going to the station “just to help” and explaining yourself without a lawyer. Anything you say can be written down and used in evidence — even if you have done nothing wrong.',
           advanced: [
-            'Police Force Ordinance (Cap. 232) — powers to stop, ask for identity and detain for enquiries.',
-            'Hong Kong Bill of Rights Ordinance (Cap. 383) — the right not to be compelled to testify against yourself or confess guilt.',
-            'Criminal Procedure Ordinance (Cap. 221) — reasonable force in making an arrest.'
+            'Police Force Ordinance (Cap. 232): s. 54 — police may stop a person acting suspiciously, demand proof of identity, and detain them for a reasonable time while they enquire; s. 50 — arrest without a warrant on reasonable suspicion; s. 52(1) — a person kept in custody must be brought before a magistrate as soon as practicable.',
+            'Immigration Ordinance (Cap. 115): ss. 17B and 17C — an identity card holder aged 15 or over must carry proof of identity and produce it to a police officer on demand.',
+            'Hong Kong Bill of Rights Ordinance (Cap. 383): s. 8, Bill of Rights Article 11(2)(g) — a person charged with an offence may not be compelled to testify against themselves or to confess guilt.',
+            'Criminal Procedure Ordinance (Cap. 221): s. 101A — only force that is reasonable in the circumstances may be used in making an arrest.'
           ]
         },
         zh: {
@@ -834,7 +866,7 @@
             '警察可以截停行為可疑嘅人，要求出示身份證明；15 歲或以上嘅居民被要求時要出示。司機要報姓名、地址同駕駛執照號碼。',
             '除此之外，你有緘默權：可以拒絕回答問題。如果警察只係請你返警署「協助調查」，你冇責任去，亦可以隨時離開。',
             '被捕時，警察要話你知點解拘捕你，並作出警誡：你唔一定要講嘢，但你講嘅嘢可能會用作證供。',
-            '被羈留期間，你可以要求通知親友、諮詢律師、問話時要律師在場，同埋要求保釋。一般要喺 48 小時內帶你見裁判官。'
+            '被羈留期間，你可以要求通知親友、諮詢律師、問話時要律師在場，同埋要求保釋。如果繼續扣留你，須在切實可行範圍內盡快帶你見裁判官 — 一般喺 48 小時內。'
           ],
           options: [
             '清楚講：「我想答任何問題之前先見律師。」之後保持禮貌，唔好再講其他嘢。',
@@ -844,9 +876,10 @@
           ],
           mistake: '「只係幫手」咁跟警察返警署，冇律師就自己解釋。你講嘅任何嘢都可能被記錄並用作證供 — 就算你冇做錯事。',
           advanced: [
-            '《警隊條例》（第 232 章）— 截停、查身份證明及為查問而扣留嘅權力。',
-            '《香港人權法案條例》（第 383 章）— 不被強迫自證其罪或認罪嘅權利。',
-            '《刑事訴訟程序條例》（第 221 章）— 拘捕時使用合理武力。'
+            '《警隊條例》（第 232 章）：第 54 條 — 警察可截停行為可疑嘅人、要求出示身分證明文件，並為查問扣留一段合理時間；第 50 條 — 有合理懷疑可無手令拘捕；第 52(1) 條 — 被扣留嘅人須在切實可行範圍內盡快帶見裁判官。',
+            '《入境條例》（第 115 章）：第 17B、17C 條 — 年滿 15 歲嘅身份證持有人須隨身攜帶身分證明文件，警察要求時要出示。',
+            '《香港人權法案條例》（第 383 章）：第 8 條《人權法案》第十一條(二)(庚)項 — 被控刑事罪嘅人不得被強迫自證其罪或認罪。',
+            '《刑事訴訟程序條例》（第 221 章）：第 101A 條 — 拘捕時只可使用在當時情況下屬合理嘅武力。'
           ]
         },
         sources: [
@@ -855,7 +888,11 @@
           { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/detain_inside_station', en: 'CLIC — asked to assist at a police station', zh: '社區法網 — 被邀返警署協助調查' },
           { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/rights_under_detention', en: 'CLIC — rights in custody and at interview', zh: '社區法網 — 羈留及會面時嘅權利' },
           { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/max_period_of_detention', en: 'CLIC — how long police may hold you', zh: '社區法網 — 警方可以扣留幾耐' },
-          { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/lawyer', en: 'CLIC — finding a lawyer from the police station', zh: '社區法網 — 喺警署點搵律師' }
+          { url: 'https://www.clic.org.hk/en/topics/PoliceAndCriminalProcedure/police_powers/treatment_of_witnesses_and_detained_persons/lawyer', en: 'CLIC — finding a lawyer from the police station', zh: '社區法網 — 喺警署點搵律師' },
+          { url: 'https://www.hklii.hk/en/legis/ord/232', en: 'HKLII — Police Force Ordinance (Cap. 232), consolidated text', zh: 'HKLII — 《警隊條例》（第 232 章）綜合文本' },
+          { url: 'https://www.hklii.hk/en/legis/ord/115', en: 'HKLII — Immigration Ordinance (Cap. 115), consolidated text', zh: 'HKLII — 《入境條例》（第 115 章）綜合文本' },
+          { url: 'https://www.hklii.hk/en/legis/ord/383', en: 'HKLII — Hong Kong Bill of Rights Ordinance (Cap. 383), consolidated text', zh: 'HKLII — 《香港人權法案條例》（第 383 章）綜合文本' },
+          { url: 'https://www.hklii.hk/en/legis/ord/221', en: 'HKLII — Criminal Procedure Ordinance (Cap. 221), consolidated text', zh: 'HKLII — 《刑事訴訟程序條例》（第 221 章）綜合文本' }
         ]
       },
       {
@@ -946,8 +983,40 @@
       },
       // ---------------------------------------------------------------- marriage or divorce (pack 3)
       {
-        id: 'hk-marriage', situation: 'marriage', place: 'hk', checked: '2026-12-08',
+        id: 'hk-marriage', situation: 'marriage', place: 'hk', checked: '2026-12-09',
         reviews: [
+          {
+            "date": "2026-12-09",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.hklii.hk/en/legis/ord/181",
+              "https://www.hklii.hk/en/legis/ord/179",
+              "https://www.hklii.hk/en/legis/ord/192",
+              "https://www.hklii.hk/en/legis/ord/30",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/marraige_and_cohabitant_issues/registration_and_celebration_of_marriage/procedures_for_marriage_registration",
+              "https://www.clic.org.hk/en/topics/probate/revocation_of_wills",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/precondition/q2",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/proceduresAndGroundsForDivorce/q1",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/proceduresAndGroundsForDivorce/q2",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/generalDescriptionOnTheEffectsOfDivorce",
+              "https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/precondition/q1"
+            ],
+            "what": {
+              "en": "Sections read in HKLII's dated consolidated text — HKLII versions: Cap. 181 of 2019-09-19, Cap. 179 of 2022-02-15, Cap. 192 of 2025-08-24, Cap. 30 of 2024-08-18. Marriage Ordinance s. 6 (one party gives notice), s. 7 (the Registrar displays it), s. 9(1) (the certificate issues not less than 15 days and not more than 3 months after notice) and s. 21(4) (a registry or civil-celebrant marriage before 2 or more witnesses); Matrimonial Causes Ordinance s. 3 (domicile, 3 years' habitual residence or a substantial connection), s. 11 (the sole ground: irretrievable breakdown), s. 11A (the five facts), s. 11B (joint application: 1 year apart, or a joint notice given 1 year before), s. 12 (no petition in the first year except for exceptional hardship or depravity) and s. 15(5) (a decree is first nisi; not made absolute before 3 months unless a general order or the court fixes a shorter period); Matrimonial Proceedings and Property Ordinance s. 18 (no decree absolute until the court is satisfied about the children's arrangements); Wills Ordinance s. 14 (marriage revokes a will, unless made expecting that marriage) and s. 15 (on divorce, gifts to the former spouse lapse and their appointment as executor is treated as omitted, unless the will shows otherwise). The seven CLIC pages were re-read: every fact in the law and options lines still matches them.",
+              "zh": "喺 HKLII 有日期嘅綜合文本逐條讀 — HKLII 版本：第 181 章 2019-09-19、第 179 章 2022-02-15、第 192 章 2025-08-24、第 30 章 2024-08-18。《婚姻條例》第 6 條（一方遞交通知書）、第 7 條（登記官展示）、第 9(1) 條（通知後不少於 15 日、不多於 3 個月發出證明書）、第 21(4) 條（婚姻登記處或婚姻監禮人主持嘅婚禮要有 2 名或以上證人）；《婚姻訴訟條例》第 3 條（住籍、3 年通常居住或實質聯繫）、第 11 條（唯一理由：婚姻破裂至無可挽回）、第 11A 條（五項事實）、第 11B 條（共同申請：分居 1 年，或 1 年前已交共同通知書）、第 12 條（結婚首年唔可以呈請，特殊困難或特殊惡劣行為除外）、第 15(5) 條（判令先係暫准；3 個月內唔可以轉為絕對，除非一般命令或法院定較短期間）；《婚姻法律程序與財產條例》第 18 條（法院滿意子女安排之前唔會頒絕對判令）；《遺囑條例》第 14 條（結婚撤銷遺囑，除非遺囑係預期該段婚姻而立）、第 15 條（離婚後，俾前配偶嘅贈與失效，委任佢做遺囑執行人亦當冇寫，除非遺囑另有意向）。七頁社區法網重新讀過：法律同選項每一點仍然相符。"
+            },
+            "fixed": {
+              "en": "Divorce and a will: the card said only gifts to a former spouse fail. The Wills Ordinance (s. 15) also treats their appointment as executor as omitted, and both apply unless the will shows otherwise — the mistake line now says so. The provisions now cite sections, not only ordinances.",
+              "zh": "離婚同遺囑：卡上原本話只係俾前配偶嘅贈與失效。《遺囑條例》（第 15 條）亦當委任前配偶做遺囑執行人冇寫，而兩樣都係遺囑另有意向就唔適用 — 常見錯誤一欄而家咁講。真正條文而家引到條號，唔再只引條例。"
+            },
+            "gaps": {
+              "en": "The sections were read in HKLII's consolidation of each ordinance (the versions above), not the verified copy on e-Legislation (elegislation.gov.hk does not answer scripts). The 6 weeks before applying for the decree absolute comes from CLIC; s. 15(5) sets 3 months unless a general order fixes less, and that general order was not read. Financial provision under Cap. 192 is cited at ordinance level. Court fees, maintenance and how property is divided are not on this card.",
+              "zh": "條文係喺 HKLII 嘅綜合文本讀（版本如上），唔係電子版香港法例嘅經核證版本（elegislation.gov.hk 唔回應程式讀取）。申請絕對判令前嘅 6 星期出自社區法網；第 15(5) 條定 3 個月，除非一般命令定較短期間，而嗰個一般命令今次未讀。第 192 章嘅經濟給養只引到條例層面。卡上冇列法院收費、贍養費同財產點分。"
+            }
+          },
           {
             "date": "2026-12-08",
             "by": {
@@ -1005,12 +1074,12 @@
             'You disagree about children or money: get legal advice before you file — the court deals with custody, maintenance and property alongside the divorce.',
             'After marrying or divorcing, make a new will — see the will card.'
           ],
-          mistake: 'Thinking divorce cancels your will the way marriage does. It does not: the will stands, and only gifts to your former spouse fail — everything else in it still takes effect, so review it after a divorce.',
+          mistake: 'Thinking divorce cancels your will the way marriage does. It does not: the will stands. Gifts to your former spouse fail and they can no longer be your executor, unless the will says otherwise — everything else in it still takes effect, so review it after a divorce.',
           advanced: [
-            'Marriage Ordinance (Cap. 181) — notice, the 15-day display, celebration before witnesses.',
-            'Matrimonial Causes Ordinance (Cap. 179) — jurisdiction, the one-year bar, irretrievable breakdown and its five facts, joint applications, decree nisi and absolute.',
-            'Matrimonial Proceedings and Property Ordinance (Cap. 192) — “child of the family”, financial provision.',
-            'Wills Ordinance (Cap. 30) — revocation by marriage; effect of divorce on gifts to a former spouse.'
+            'Marriage Ordinance (Cap. 181): s. 6 — notice of intended marriage; s. 7 — the Registrar displays it; s. 9(1) — the certificate to marry issues not less than 15 days and not more than 3 months after the notice; s. 21(4) — a registry or civil-celebrant marriage takes place before 2 or more witnesses.',
+            'Matrimonial Causes Ordinance (Cap. 179): s. 3 — jurisdiction (domicile, 3 years’ habitual residence, or a substantial connection); s. 12 — no petition in the first year of marriage, except with leave for exceptional hardship or depravity; s. 11 — the sole ground, irretrievable breakdown; s. 11A — the five facts; s. 11B — joint applications; s. 15(5) — every decree is first a decree nisi, made absolute not before 3 months unless a general order or the court fixes a shorter period.',
+            'Matrimonial Proceedings and Property Ordinance (Cap. 192): s. 18 — no decree absolute until the court is satisfied about the arrangements for the children of the family; financial provision is in the same Ordinance.',
+            'Wills Ordinance (Cap. 30): s. 14 — marriage revokes a will, unless it was made expecting that marriage; s. 15 — after divorce, gifts to the former spouse lapse and their appointment as executor is treated as omitted, unless the will shows otherwise.'
           ]
         },
         zh: {
@@ -1029,12 +1098,12 @@
             '子女或錢銀談唔攏：入紙之前先搵法律意見 — 法院會同離婚一併處理管養、贍養費同財產。',
             '結婚或者離婚之後，重新立遺囑 — 睇「立遺囑」嗰張卡。'
           ],
-          mistake: '以為離婚好似結婚咁會令遺囑作廢。唔會：遺囑仍然有效，只係俾前配偶嘅贈與失效 — 其他部分照樣生效，所以離婚後要重新睇過份遺囑。',
+          mistake: '以為離婚好似結婚咁會令遺囑作廢。唔會：遺囑仍然有效。俾前配偶嘅贈與失效，佢亦唔可以再做你嘅遺囑執行人，除非遺囑另有寫明 — 其他部分照樣生效，所以離婚後要重新睇過份遺囑。',
           advanced: [
-            '《婚姻條例》（第 181 章）— 通知書、15 日展示、喺證人面前舉行婚禮。',
-            '《婚姻訴訟條例》（第 179 章）— 司法管轄權、一年限制、無可挽回破裂及其五項事實、共同申請、暫准判令及絕對判令。',
-            '《婚姻法律程序與財產條例》（第 192 章）—「家庭子女」、經濟給養。',
-            '《遺囑條例》（第 30 章）— 結婚撤銷遺囑；離婚對前配偶贈與嘅影響。'
+            '《婚姻條例》（第 181 章）：第 6 條 — 擬結婚通知書；第 7 條 — 登記官展示通知書；第 9(1) 條 — 通知後不少於 15 日、不多於 3 個月發出結婚證明書；第 21(4) 條 — 婚姻登記處或婚姻監禮人主持嘅婚禮要有 2 名或以上證人。',
+            '《婚姻訴訟條例》（第 179 章）：第 3 條 — 司法管轄權（住籍、3 年通常居住或實質聯繫）；第 12 條 — 結婚首年唔可以呈請，除非因特殊困難或特殊惡劣行為獲准；第 11 條 — 唯一理由：婚姻破裂至無可挽回；第 11A 條 — 五項事實；第 11B 條 — 共同申請；第 15(5) 條 — 判令先係暫准判令，3 個月內唔可以轉為絕對，除非一般命令或法院定較短期間。',
+            '《婚姻法律程序與財產條例》（第 192 章）：第 18 條 — 法院滿意家庭子女嘅安排之前，唔會頒絕對判令；經濟給養亦喺同一條例。',
+            '《遺囑條例》（第 30 章）：第 14 條 — 結婚撤銷遺囑，除非遺囑係預期該段婚姻而立；第 15 條 — 離婚後，俾前配偶嘅贈與失效，委任佢做遺囑執行人亦當冇寫，除非遺囑另有意向。'
           ]
         },
         sources: [
@@ -1044,7 +1113,11 @@
           { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/proceduresAndGroundsForDivorce/q1', en: 'CLIC — grounds for divorce', zh: '社區法網 — 離婚理由' },
           { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/proceduresAndGroundsForDivorce/q2', en: 'CLIC — how to apply, step by step', zh: '社區法網 — 申請離婚嘅步驟' },
           { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/generalDescriptionOnTheEffectsOfDivorce', en: 'CLIC — what divorce changes', zh: '社區法網 — 離婚嘅法律後果' },
-          { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/precondition/q1', en: 'CLIC — free legal advice and legal aid in divorce', zh: '社區法網 — 離婚嘅免費法律諮詢及法律援助' }
+          { url: 'https://www.clic.org.hk/en/topics/familyMatrimonialAndCohabitation/divorce/precondition/q1', en: 'CLIC — free legal advice and legal aid in divorce', zh: '社區法網 — 離婚嘅免費法律諮詢及法律援助' },
+          { url: 'https://www.hklii.hk/en/legis/ord/181', en: 'HKLII — Marriage Ordinance (Cap. 181), consolidated text', zh: 'HKLII — 《婚姻條例》（第 181 章）綜合文本' },
+          { url: 'https://www.hklii.hk/en/legis/ord/179', en: 'HKLII — Matrimonial Causes Ordinance (Cap. 179), consolidated text', zh: 'HKLII — 《婚姻訴訟條例》（第 179 章）綜合文本' },
+          { url: 'https://www.hklii.hk/en/legis/ord/192', en: 'HKLII — Matrimonial Proceedings and Property Ordinance (Cap. 192), consolidated text', zh: 'HKLII — 《婚姻法律程序與財產條例》（第 192 章）綜合文本' },
+          { url: 'https://www.hklii.hk/en/legis/ord/30', en: 'HKLII — Wills Ordinance (Cap. 30), consolidated text', zh: 'HKLII — 《遺囑條例》（第 30 章）綜合文本' }
         ],
         related: [
           { href: '#hk-will', en: 'Make a will (Hong Kong) — marriage cancels the one you have', zh: '立遺囑（香港）— 結婚會令原有遺囑作廢' }
