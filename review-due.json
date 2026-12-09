@@ -75,6 +75,42 @@
       "url": "https://openlaw.dawnstudio.app/#hk-sale"
     },
     {
+      "id": "ab-debt",
+      "place": "ab",
+      "situation": "debt",
+      "checked": "2026-12-09",
+      "reviewDays": 180,
+      "due": "2027-06-07",
+      "url": "https://openlaw.dawnstudio.app/#ab-debt"
+    },
+    {
+      "id": "ab-sued",
+      "place": "ab",
+      "situation": "sued",
+      "checked": "2026-12-09",
+      "reviewDays": 180,
+      "due": "2027-06-07",
+      "url": "https://openlaw.dawnstudio.app/#ab-sued"
+    },
+    {
+      "id": "hk-debt",
+      "place": "hk",
+      "situation": "debt",
+      "checked": "2026-12-09",
+      "reviewDays": 180,
+      "due": "2027-06-07",
+      "url": "https://openlaw.dawnstudio.app/#hk-debt"
+    },
+    {
+      "id": "hk-sued",
+      "place": "hk",
+      "situation": "sued",
+      "checked": "2026-12-09",
+      "reviewDays": 180,
+      "due": "2027-06-07",
+      "url": "https://openlaw.dawnstudio.app/#hk-sued"
+    },
+    {
       "id": "ab-will",
       "place": "ab",
       "situation": "will",

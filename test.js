@@ -168,7 +168,7 @@ ok(!L.renderCard(good, 'en', false).includes('data-next-check'), 'renderCard wit
   ok(j.cards.every((r, i) => !i || j.cards[i - 1].due <= r.due), 'review-due.json is soonest first');
 })();
 // D9: a card citing no section number must say so in its newest review gaps (EN + 繁中).
-const HK_SECTIONED = ['hk-will', 'hk-police', 'hk-marriage'];
+const HK_SECTIONED = ['hk-will', 'hk-police', 'hk-marriage', 'hk-debt', 'hk-sued'];
 data.cards.filter(c => c.place === 'hk' && !HK_SECTIONED.includes(c.id)).forEach(c => ok(L.sectionsEn(c.en.advanced.join(' ')).length === 0, 'D9: ' + c.id + ' cites ordinance level (no section read yet)'));
 (() => { const c = clone(data.cards.find(k => k.id === 'hk-death')); L.newestSourceReview(c).gaps = { en: 'Nothing open.', zh: '冇未核實項目。' };
   ok(L.cardProblems(c, data.situations, NOW).some(p => /cites no section number/.test(p)), 'D9 refuses: ordinance-level card whose gaps do not admit sections were not read'); })();
@@ -222,9 +222,64 @@ ok(/executor/.test(data.cards.find(c => c.id === 'hk-marriage').en.mistake) && d
   const DUE = { 'ab-deposit': '2027-06-04', 'ab-fired': '2027-06-04', 'hk-deposit': '2027-06-04', 'hk-fired': '2027-06-04',
     'ab-death': '2027-06-06', 'hk-death': '2027-06-06', 'ab-sale': '2027-06-06', 'hk-sale': '2027-06-06',
     'ab-will': '2027-12-06', 'hk-will': '2027-12-06', 'ab-police': '2027-12-08', 'ab-marriage': '2027-12-08',
-    'hk-police': '2027-12-09', 'hk-marriage': '2027-12-09' };
+    'hk-police': '2027-12-09', 'hk-marriage': '2027-12-09',
+    'ab-debt': '2027-06-07', 'hk-debt': '2027-06-07', 'ab-sued': '2027-06-07', 'hk-sued': '2027-06-07' }; // step 9 (D12): pack 4, 2026-12-09 + 180
   const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'review-due.json'), 'utf8'));
   ok(j.cards.length === Object.keys(DUE).length && j.cards.every(r => DUE[r.id] === r.due), 'step 8: review-due.json moved hk-police + hk-marriage to 2027-12-09 and no other card (' + j.cards.filter(r => DUE[r.id] !== r.due).map(r => r.id + '=' + r.due).join() + ')');
+})();
+
+// Cards born after D10 (pack 4 on) carry `kid` from their first source review, so only the older cards need a wording check.
+const bornBeforeD10 = c => L.sourceReviews(c).some(r => r.date < '2026-12-09');
+// --- step 9: situation pack 4 — a debt collector + being sued, Hong Kong + Alberta (DECISIONS.md D12) ----------
+(() => {
+  const NOW9 = new Date('2026-12-09T12:00:00Z');
+  const card = id => data.cards.find(c => c.id === id);
+  ok(days.debt === 180 && days.sued === 180, 'D12: review windows — debt 180, sued 180 (money limits, deadlines, a 2026-amended regulation)');
+  ['debt', 'sued'].forEach(s => ['hk', 'ab'].forEach(pl => {
+    const c = card(pl + '-' + s);
+    ok(c && c.situation === s && c.place === pl, 'D12: ' + pl + '-' + s + ' exists');
+    ok(c && L.cardProblems(c, data.situations, NOW9).length === 0 && L.prepare({ situations: data.situations, cards: [c] }, NOW9).cards.length === 1, 'D12: ' + pl + '-' + s + ' passes every rule and is shown');
+    ok(c && c.checked === '2026-12-09' && L.sourceReviews(c).length === 1 && !c.reviews.some(L.isReadingReview), 'D12: ' + pl + '-' + s + ' has one source review dated 2026-12-09 (its child line was written in it — no separate wording check)');
+    ok(c && L.reviewDue(c, data.situations) === '2027-06-07', 'D12: ' + pl + '-' + s + ' next check due 2027-06-07');
+    ok(c && /lawyer/.test(L.newestSourceReview(c).by.en) && /律師/.test(L.newestSourceReview(c).by.zh), 'D12: ' + pl + '-' + s + ' review says it is not lawyer-reviewed');
+  }));
+  ok(data.cards.filter(bornBeforeD10).length === 14, 'D10 scope: the 14 cards that predate the reading layer still need their wording check (the exemption covers only pack 4 on)');
+  // Each debt card bridges to its place's sued card, and back.
+  ['hk', 'ab'].forEach(pl => {
+    ok(card(pl + '-debt').related.some(r => r.href === '#' + pl + '-sued') && card(pl + '-sued').related.some(r => r.href === '#' + pl + '-debt'), 'D12: ' + pl + '-debt and ' + pl + '-sued link to each other');
+    ok(card(pl + '-sued').related.some(r => r.href === '#' + pl + '-sale'), 'D12: ' + pl + '-sued links the same-court sales card');
+    // The trap on both debt cards: a part payment or a signed acknowledgment restarts the limitation clock.
+    const d = card(pl + '-debt');
+    ok(/part payment/.test(d.en.mistake) && /(again|restarts)/.test(d.en.mistake) && /部分還款/.test(d.zh.mistake) && /重新計/.test(d.zh.mistake), 'D12: ' + pl + '-debt warns that a part payment restarts the limitation clock (EN + 繁中)');
+    ok(/court papers/.test(d.en.options.join(' ')) && /法庭文件/.test(d.zh.options.join(' ')), 'D12: ' + pl + '-debt says not to ignore court papers');
+  });
+  // The deadline is the whole point of the sued cards: in the one-line and the child line, EN + 繁中.
+  [['hk', '14'], ['ab', '20']].forEach(([pl, n]) => {
+    const c = card(pl + '-sued');
+    ok(c.en.oneLine.includes(n + ' days') && c.zh.oneLine.includes(n + ' 日') && c.en.kid.includes(n + ' days') && c.zh.kid.includes(n + ' 日'), 'D12: ' + pl + '-sued states its ' + n + '-day deadline in the one-line and the child line (EN + 繁中)');
+    ok(/free/i.test(c.en.options.join(' ')) && /免費/.test(c.zh.options.join(' ')), 'D12: ' + pl + '-sued names a free help route');
+  });
+  ok(card('hk-sued').en.law.join(' ').includes('HK$75,000') && card('hk-sued').zh.law.join(' ').includes('HK$75,000') && card('ab-sued').en.law.join(' ').includes('$100,000') && card('ab-sued').zh.law.join(' ').includes('$100,000'), 'D12: sued cards state the small-claims money limit (HK$75,000; $100,000) in EN + 繁中');
+  ok(card('ab-debt').en.law.join(' ').includes('between 7 a.m. and 10 p.m.') && card('ab-debt').zh.law.join(' ').includes('早上 7 時至晚上 10 時'), 'D12: ab-debt states the calling hours (Regulation s. 12(1))');
+  // Sections: exactly what the review read (D2), EN = 繁中; HKLII honesty on the Hong Kong cards (D9/D11).
+  const SECTIONS9 = { 'hk-debt': ['23(3)', '24', '24(1)', '4(1)'], 'hk-sued': ['17(1)', '19(1)', '4(1)', '8'],
+    'ab-debt': ['110(2)', '111', '114', '12(1)', '3(1)', '8(2)', '9(1)'], 'ab-sued': ['3(1)'] };
+  Object.keys(SECTIONS9).forEach(id => {
+    const c = card(id), want = SECTIONS9[id].join('|');
+    const en = [...new Set(L.sectionsEn(c.en.advanced.join(' ')))].sort().join('|'), zh = [...new Set(L.sectionsZh(c.zh.advanced.join(' ')))].sort().join('|');
+    ok(en === want && zh === want, 'D12: ' + id + ' cites exactly its read sections in EN + 繁中 (' + en + ')');
+    const k = clone(c); k.en.advanced.push('Also s. 999.'); k.zh.advanced.push('另見第 999 條。');
+    ok(L.cardProblems(k, data.situations, NOW9).some(p => /s\. 999 but the newest review did not read it/.test(p)) && L.prepare({ situations: data.situations, cards: [k] }, NOW9).cards.length === 0, 'D12 refuses + drops: ' + id + ' citing a section its review did not read');
+  });
+  ['hk-debt', 'hk-sued'].forEach(id => {
+    const r = L.newestSourceReview(card(id));
+    ok(/HKLII versions?: .*\d{4}-\d{2}-\d{2}/.test(r.what.en) && /HKLII 版本：.*\d{4}-\d{2}-\d{2}/.test(r.what.zh) && /e-Legislation/.test(r.gaps.en) && /電子版香港法例/.test(r.gaps.zh), 'D9/D11: ' + id + ' names its HKLII versions and admits it is not the e-Legislation copy');
+    const x = clone(card(id)); L.newestSourceReview(x).gaps.en = 'Nothing open.';
+    ok(L.cardProblems(x, data.situations, NOW9).some(p => /HKLII/.test(p)), 'D9 refuses: ' + id + ' without the e-Legislation admission');
+  });
+  // A sued card past its 180-day window leaves the page.
+  ok(aged('hk-sued', '2026-05-20').some(p => /overdue/.test(p)) && aged('ab-debt', '2026-05-20').some(p => /overdue/.test(p)), 'refuses: pack 4 cards 200 days old (window 180)');
+  ok(Object.keys(L.PLACES).join() === 'hk,ab', 'D12 / D7: pack 4 adds situations, not a place');
 })();
 
 // --- step 7: the reading layer for ages 3 to 90 (DECISIONS.md D10) -----------------------
@@ -256,7 +311,7 @@ ok(data.cards.every(c => { const h = L.renderCard(c, 'en', false); return h.inde
 // D10: the wording review is logged, but it is not a source check: it does not move `checked`, the due date or the D7 count.
 data.cards.forEach(c => {
   const reading = c.reviews.filter(L.isReadingReview);
-  ok(reading.length >= 1 && reading.every(r => r.date >= '2026-12-09' && !r.against), 'D10: ' + c.id + ' logs the wording check (dated, no source claimed)');
+  if (bornBeforeD10(c)) ok(reading.length >= 1 && reading.every(r => r.date >= '2026-12-09' && !r.against), 'D10: ' + c.id + ' logs the wording check (dated, no source claimed)');
   ok(L.newestSourceReview(c).date === c.checked && !L.isReadingReview(L.newestSourceReview(c)), 'D10: ' + c.id + ' checked date is its newest source review, not the wording check');
 });
 (() => {
@@ -334,14 +389,16 @@ ok(I.en.status.includes('next-check date') && I.zh.status.includes('下次核實
 ok(/Grilling was done on 2026-12-07/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-07 完成'), 'STATUS body records the grilling decisions');
 ok(I.en.statusBody.includes('every 180 days') && I.zh.statusBody.includes('每 180 日'), 'STATUS body states the review cadence the data enforces');
 ok(/^Grilling — done 2026-12-07/.test(I.en.road[2]) && /^Grilling — 2026-12-07 完成/.test(I.zh.road[2]), 'ROADMAP item 3 (grilling) marked done');
-ok(I.en.road.length === 10 && I.zh.road.length === 10 && /lawyer/.test(I.en.road[9]) && /律師/.test(I.zh.road[9]), 'ROADMAP keeps the open lawyer-review question last');
+ok(I.en.road.length === 11 && I.zh.road.length === 11 && /lawyer/.test(I.en.road[10]) && /律師/.test(I.zh.road[10]), 'ROADMAP keeps the open lawyer-review question last');
 ok(/^Situation pack 2 — done 2026-12-08/.test(I.en.road[3]) && /^第二批處境 — 2026-12-08 完成/.test(I.zh.road[3]), 'ROADMAP item 4 (situation pack 2) marked done');
 ok(/^Situation pack 3 — done 2026-12-08/.test(I.en.road[4]) && /^第三批處境 — 2026-12-08 完成/.test(I.zh.road[4]), 'ROADMAP item 5 (situation pack 3) marked done');
 ok(/^Grilling round 2 — done 2026-12-08/.test(I.en.road[5]) && /^第二輪 grilling — 2026-12-08 完成/.test(I.zh.road[5]), 'ROADMAP item 6 (grilling round 2) marked done');
 ok(/^Reading layer for ages 3 to 90 — done 2026-12-09/.test(I.en.road[6]) && /^3 至 90 歲閱讀層 — 2026-12-09 完成/.test(I.zh.road[6]), 'ROADMAP item 7 (reading layer) marked done');
 ok(/^Hong Kong section numbers — done 2026-12-09/.test(I.en.road[7]) && /^香港條文編號 — 2026-12-09 完成/.test(I.zh.road[7]), 'ROADMAP item 8 (HK section numbers via HKLII, D7 item 2) marked done');
-ok(/^Next — more situations in Hong Kong \+ Alberta/.test(I.en.road[8]) && /^下一步 — 喺香港 \+ Alberta 加多啲處境/.test(I.zh.road[8]), 'ROADMAP names the next step (more situations, D7 item 3)');
-ok(/Next: more situations in Hong Kong and Alberta/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：喺香港同 Alberta 加多啲處境'), 'STATUS names the next step (more situations)');
+ok(/^Situation pack 4 — done 2026-12-09/.test(I.en.road[8]) && /^第四批處境 — 2026-12-09 完成/.test(I.zh.road[8]), 'ROADMAP item 9 (situation pack 4, D12) marked done');
+ok(/^Next — a car accident/.test(I.en.road[9]) && /^下一步 — .*交通意外/.test(I.zh.road[9]), 'ROADMAP names the next step (a car accident, after Alberta Care-First starts)');
+ok(/Next: a car accident in Hong Kong and Alberta/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：Alberta 新制度生效之後，寫香港同 Alberta 嘅交通意外卡') && !/Next: more situations/.test(I.en.statusBody), 'STATUS names the next step (a car accident), no longer "more situations"');
+ok(/Situation pack 4 went live on 2026-12-09/.test(I.en.statusBody) && I.zh.statusBody.includes('第四批處境已於 2026-12-09 上線') && /debt collector/.test(I.en.status) && I.zh.status.includes('收數公司'), 'STATUS records situation pack 4 (D12) as live');
 ok(/section numbers went live on 2026-12-09/.test(I.en.statusBody) && I.zh.statusBody.includes('香港條文編號已於 2026-12-09 上線') && !/Next: Hong Kong section numbers/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：經 HKLII 補香港'), 'STATUS records HK section numbers as live, no longer next');
 ok(/cite sections/.test(I.en.status) && I.zh.status.includes('已引到條號'), 'STATUS pill names the HK section numbers');
 ok(!/Next: the reading layer/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：3 至 90 歲閱讀層') && /reading layer went live on 2026-12-09/.test(I.en.statusBody) && I.zh.statusBody.includes('閱讀層已於 2026-12-09 上線'), 'STATUS records the reading layer as live, no longer next');
@@ -349,7 +406,7 @@ ok(!/Next: a second round of grilling/.test(I.en.statusBody) && !I.zh.statusBody
 ok(/review-due\.json/.test(I.en.statusBody) && I.zh.statusBody.includes('review-due.json'), 'STATUS body points at the published due dates');
 ok(!/Next: marriage or divorce/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：結婚或離婚'), 'STATUS no longer lists pack 3 as only "next"');
 const dec = fs.readFileSync(path.join(__dirname, 'DECISIONS.md'), 'utf8');
-['D1', 'D2', 'D3', 'D4', 'D7', 'D8', 'D9', 'D10', 'D11'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
+['D1', 'D2', 'D3', 'D4', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
 ok(/Space[\s\S]*started on 2026-12-06/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-06 起步'), 'STATUS body says the Space has started');
 ok(/^Space\b.*started 2026-12-06/.test(I.en.road[1]) && /^Space\b.*起步/.test(I.zh.road[1]), 'ROADMAP item 2 (Space) marked started');
 ok(!/Next: the Space/.test(I.en.statusBody), 'STATUS no longer lists the Space as only "next"');

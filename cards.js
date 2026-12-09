@@ -26,7 +26,11 @@
       // pack 3 (DECISIONS.md D3): marriage/divorce = grounds, residence and time limits that change rarely, no fees printed → 365;
       // a sales dispute carries money limits (HK$75,000 SCT, $100,000 Alberta Court of Justice) and a Consumer Protection Act amended in 2026 → 180
       { id: 'marriage', en: 'I am getting married or divorced', zh: '我要結婚或者離婚', reviewDays: 365 },
-      { id: 'sale', en: 'A seller will not put things right', zh: '買咗嘢出問題，商戶唔肯負責', reviewDays: 180 }
+      { id: 'sale', en: 'A seller will not put things right', zh: '買咗嘢出問題，商戶唔肯負責', reviewDays: 180 },
+      // pack 4 (DECISIONS.md D12): debt collectors = rules in a regulation amended in 2026 (Alberta) and bank-code guidance (Hong Kong),
+      // limitation periods; court papers = money limits (HK$75,000; $100,000) and filing deadlines → both 180
+      { id: 'debt', en: 'A debt collector is chasing me', zh: '收數公司追我還錢', reviewDays: 180 },
+      { id: 'sued', en: 'I have been sued — court papers arrived', zh: '我俾人告 — 收到法庭文件', reviewDays: 180 }
     ],
     cards: [
       // ---------------------------------------------------------------- deposit
@@ -1423,6 +1427,394 @@
         ],
         related: [
           { href: '#ab-deposit', en: 'Also about money owed: when your landlord keeps the deposit (Alberta)', zh: '同樣係追錢：業主唔還按金（Alberta）' }
+        ]
+      },
+      // ---------------------------------------------------------------- a debt collector (pack 4)
+      {
+        id: 'hk-debt', situation: 'debt', place: 'hk', checked: '2026-12-09',
+        reviews: [
+          {
+            "date": "2026-12-09",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.hklii.hk/en/legis/ord/347",
+              "https://www.hklii.hk/en/legis/ord/200",
+              "https://www.clic.org.hk/en/topics/consumerCredit/debt_collection_agents/what_are_they",
+              "https://www.clic.org.hk/en/topics/consumerCredit/debt_collection_agents/illegal_debt_collection_activities",
+              "https://www.clic.org.hk/en/topics/consumerCredit/debt_collection_agents/how_to_deal_with_debt_collectors",
+              "https://www.clic.org.hk/en/topics/civilCase/before_civil_action/q7",
+              "https://www.clic.org.hk/en/topics/bankruptcy_IndividualVoluntaryArrangement_Companies_Winding_up/individualVoluntaryArrangement/q1",
+              "https://www.oro.gov.hk/eng/faq_usefullinks/faq/faq_iva.html",
+              "https://www.oro.gov.hk/eng/faq_usefullinks/faq/faq_b.html",
+              "https://www.clic.org.hk/en/topics/legalAid/freeOrSubsidisedLegalAssistanceInHongKong/freeLegalAdviceScheme"
+            ],
+            "what": {
+              "en": "Sections read in HKLII's dated consolidated text — HKLII versions: Cap. 347 of 2020-07-09, Cap. 200 of 2026-11-16. Limitation Ordinance s. 4(1) (an action founded on simple contract may not be brought after 6 years from when the cause of action accrued), s. 23(3) (if the person liable for a debt acknowledges it or makes any payment, the right of action accrues afresh on that date) and s. 24(1) (an acknowledgment must be in writing and signed); Crimes Ordinance s. 24 (threatening injury to a person, their reputation or property, to alarm them or make them do what they are not legally bound to do, is an offence). CLIC: banks, SFC-licensed firms and licensed money lenders must follow their codes; banks and licensed money lenders give advance written notice before engaging an agent, and the lender remains accountable for its agent; intimidation, harassment (persistent calls, calls at unreasonable hours, letters on walls or to employers and neighbours), false names and misleading claims are improper; family and friends who did not guarantee the debt must not be pursued; what to do (ask for the details, complain to the lender, then the HKMA Complaints Processing Centre or the Licensed Money Lenders Association; Privacy Commissioner; police if safety is at risk); 6 years for a contract claim; an IVA approved by the court and more than 75% of creditors by value binds all creditors; Free Legal Advice Scheme, no means test, 2526 5969. Official Receiver's Office: bankruptcy is a last resort; a first bankruptcy usually lasts 4 years.",
+              "zh": "喺 HKLII 有日期嘅綜合文本逐條讀 — HKLII 版本：第 347 章 2020-07-09、第 200 章 2026-11-16。《時效條例》第 4(1) 條（基於簡單合約嘅訴訟，訴因產生後 6 年不得提出）、第 23(3) 條（欠債嘅人承認債項或作出任何付款，訴訟權由該日重新產生）、第 24(1) 條（承認要書面並簽署）；《刑事罪行條例》第 24 條（威脅傷害他人身體、名譽或財產，意圖令佢驚慌或令佢做法律上無責任做嘅事，屬犯罪）。社區法網：銀行、證監會持牌機構同持牌放債人要遵守各自守則；銀行同持牌放債人委聘收數公司前要書面預先通知，貸款人仍要為收數公司負責；恐嚇、騷擾（不斷來電、不合理時間來電、喺牆上貼追數信或寄去僱主同鄰居）、用假名、誤導都屬不當；冇做擔保嘅家人朋友唔應該被追；點應對（問清債務資料、向貸款人投訴，再搵金管局投訴處理中心或持牌放債人公會；私隱專員；有安全風險即報警）；合約申索 6 年；經法院批准、按價值超過 75% 債權人通過嘅個人自願安排對所有債權人有約束力；免費法律諮詢計劃，無須經濟審查，2526 5969。破產管理署：破產係最後手段；第一次破產通常為期 4 年。"
+            },
+            "gaps": {
+              "en": "The sections were read in HKLII's consolidation of each ordinance (the versions above), not the verified copy on e-Legislation (elegislation.gov.hk does not answer scripts). The Code of Banking Practice and the money lenders' code themselves were not read (the HKMA copy did not load) — the card rests on CLIC's summary of them. The Bankruptcy Ordinance (Cap. 6) is cited at ordinance level. When the 6 years start for a credit-card or instalment debt was not settled from the text. No case law read.",
+              "zh": "條文係喺 HKLII 嘅綜合文本讀（版本如上），唔係電子版香港法例嘅經核證版本（elegislation.gov.hk 唔回應程式讀取）。《銀行營運守則》同放債人守則本身未讀（金管局版本載入唔到）— 卡上內容根據社區法網嘅摘要。《破產條例》（第 6 章）只引用到條例層面。信用卡或分期債項嘅 6 年由幾時起計，未能單憑條文確定。未讀案例。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'A debt collector must not threaten you, pester you with calls at unreasonable hours, or chase family and friends who did not guarantee the debt. Ask for the details, complain to the lender, and call the police if anyone is in danger.',
+          kid: 'A debt collector must not scare you, call you all the time, or ask your family to pay for you.',
+          law: [
+            'Banks, licensed money lenders and SFC-licensed firms that use a debt collection agent must follow their codes. Banks and licensed money lenders must tell you in writing before an agent is engaged, and the lender stays answerable for what its agent does.',
+            'An agent must not use intimidation or violence, physical or spoken. Persistent calls and messages, calls at unreasonable hours, demand letters on your walls or sent to your employer or neighbours, a false name, or misleading you into paying are all improper.',
+            'Your family and friends do not owe your debt unless they signed a guarantee, and an agent must not try to collect from them.',
+            'Threatening to hurt a person, their reputation or their property, to frighten them or make them do something they are not legally bound to do, is the crime of intimidation.',
+            'A lender must generally sue on a contract debt within 6 years. But if you pay any part of it, or acknowledge it in a signed writing, the 6 years start again from that date.',
+            'If you cannot pay: an individual voluntary arrangement (IVA) is a deal with your creditors that, once the court and more than 75% of creditors by value approve it, binds them all. Bankruptcy is the last resort; a first bankruptcy usually lasts 4 years.'
+          ],
+          options: [
+            'Ask the agent for the details of the debt — how much, and the lender’s name. If they do not sound right, contact the lender directly.',
+            'Keep a record of every call, message and letter.',
+            'Complain to the lender first — it is answerable for its agent. Not satisfied: the HKMA’s Complaints Processing Centre (banks) or the Licensed Money Lenders Association. Misuse of your personal data: the Privacy Commissioner.',
+            'If anyone’s safety is at risk, report it to the police at once.',
+            'Free legal advice: the Free Legal Advice Scheme gives a free session with a volunteer lawyer, with no means test (2526 5969).',
+            'If court papers arrive, do not ignore them — there is a short deadline to respond.'
+          ],
+          mistake: 'Paying a little, or signing a note that you owe the money, just to make the calls stop. A part payment or a signed acknowledgment starts the 6-year limitation period again from that date. Check the dates first, and get free advice.',
+          advanced: [
+            'Limitation Ordinance (Cap. 347) — s. 4(1) (6 years for an action on a contract); s. 23(3) (acknowledging a debt or paying part of it restarts the period); s. 24(1) (an acknowledgment must be in writing and signed).',
+            'Crimes Ordinance (Cap. 200) — s. 24 (intimidation).',
+            'Bankruptcy Ordinance (Cap. 6) — individual voluntary arrangements and bankruptcy.',
+            'Code of Banking Practice and the licensed money lenders’ code — the debt-collection rules for lenders and their agents, as summarised by CLIC.'
+          ]
+        },
+        zh: {
+          oneLine: '收數公司唔可以恐嚇你、喺不合理時間不斷打俾你，亦唔可以追冇做擔保嘅家人朋友。問清楚債務資料、向貸款人投訴，有人有危險就報警。',
+          kid: '收數嘅人唔可以嚇你、成日打俾你，亦唔可以叫你屋企人幫你還錢。',
+          law: [
+            '銀行、持牌放債人同證監會持牌機構用收數公司，要遵守各自嘅守則。銀行同持牌放債人委聘收數公司之前要書面通知你，而且貸款人要為收數公司嘅行為負責。',
+            '收數公司唔可以用恐嚇或暴力，無論動手定開口。不斷打電話同傳訊息、喺不合理時間打電話、喺你屋企牆上貼追數信或者寄去你僱主同鄰居、用假名、誤導你還錢，全部都屬不當。',
+            '你嘅家人朋友冇簽擔保，就唔使還你嘅債，收數公司亦唔可以向佢哋追數。',
+            '威脅傷害一個人、佢嘅名譽或財產，嚟嚇佢或者迫佢做法律上無責任做嘅事，屬刑事恐嚇罪。',
+            '貸款人一般要喺 6 年內就合約欠債起訴。但係你還咗任何部分，或者簽署書面承認個債，6 年就由嗰日重新計。',
+            '還唔到錢：個人自願安排（IVA）係你同債權人達成嘅協議，經法院同按價值超過 75% 嘅債權人批准之後，對所有債權人都有約束力。破產係最後手段；第一次破產通常為期 4 年。'
+          ],
+          options: [
+            '問收數公司債務詳情 — 欠幾多、貸款人係邊個。資料唔對路，直接聯絡貸款人。',
+            '記低每次來電、訊息同信件。',
+            '先向貸款人投訴 — 佢要為收數公司負責。唔滿意：金管局投訴處理中心（銀行）或持牌放債人公會。個人資料被濫用：私隱專員。',
+            '有人人身安全受威脅，即刻報警。',
+            '免費法律意見：免費法律諮詢計劃由義務律師提供一次免費諮詢，無須經濟審查（2526 5969）。',
+            '收到法庭文件，千萬唔好唔理 — 回應期限好短。'
+          ],
+          mistake: '為咗停止來電，還少少錢或者簽字承認欠錢。部分還款或簽署承認，6 年時效會由嗰日重新計。先查清楚日期，並搵免費法律意見。',
+          advanced: [
+            '《時效條例》（第 347 章）— 第 4(1) 條（合約訴訟 6 年）；第 23(3) 條（承認債項或部分還款令時效重新計）；第 24(1) 條（承認要書面並簽署）。',
+            '《刑事罪行條例》（第 200 章）— 第 24 條（恐嚇）。',
+            '《破產條例》（第 6 章）— 個人自願安排及破產。',
+            '《銀行營運守則》同持牌放債人守則 — 貸款人及收數公司嘅收數規則，按社區法網摘要。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.hklii.hk/en/legis/ord/347', en: 'Limitation Ordinance (Cap. 347) — HKLII', zh: '《時效條例》（第 347 章）— HKLII' },
+          { url: 'https://www.hklii.hk/en/legis/ord/200', en: 'Crimes Ordinance (Cap. 200) — HKLII', zh: '《刑事罪行條例》（第 200 章）— HKLII' },
+          { url: 'https://www.clic.org.hk/en/topics/consumerCredit/debt_collection_agents/what_are_they', en: 'CLIC (HKU) — what debt collection agents are', zh: '社區法網（港大）— 乜嘢係收數公司' },
+          { url: 'https://www.clic.org.hk/en/topics/consumerCredit/debt_collection_agents/illegal_debt_collection_activities', en: 'CLIC — illegal debt collection activities', zh: '社區法網 — 違法收數手法' },
+          { url: 'https://www.clic.org.hk/en/topics/consumerCredit/debt_collection_agents/how_to_deal_with_debt_collectors', en: 'CLIC — how to deal with debt collectors', zh: '社區法網 — 點樣應付收數公司' },
+          { url: 'https://www.clic.org.hk/en/topics/civilCase/before_civil_action/q7', en: 'CLIC — time limits for civil claims', zh: '社區法網 — 民事申索時限' },
+          { url: 'https://www.clic.org.hk/en/topics/bankruptcy_IndividualVoluntaryArrangement_Companies_Winding_up/individualVoluntaryArrangement/q1', en: 'CLIC — individual voluntary arrangements', zh: '社區法網 — 個人自願安排' },
+          { url: 'https://www.oro.gov.hk/eng/faq_usefullinks/faq/faq_iva.html', en: 'Official Receiver’s Office — IVA questions', zh: '破產管理署 — 個人自願安排常見問題' },
+          { url: 'https://www.oro.gov.hk/eng/faq_usefullinks/faq/faq_b.html', en: 'Official Receiver’s Office — bankruptcy questions', zh: '破產管理署 — 破產常見問題' },
+          { url: 'https://www.clic.org.hk/en/topics/legalAid/freeOrSubsidisedLegalAssistanceInHongKong/freeLegalAdviceScheme', en: 'CLIC — Free Legal Advice Scheme', zh: '社區法網 — 免費法律諮詢計劃' }
+        ],
+        related: [
+          { href: '#hk-sued', en: 'If court papers arrive: what to do when you are sued (Hong Kong)', zh: '收到法庭文件：俾人告點算（香港）' }
+        ]
+      },
+      {
+        id: 'ab-debt', situation: 'debt', place: 'ab', checked: '2026-12-09',
+        reviews: [
+          {
+            "date": "2026-12-09",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://kings-printer.alberta.ca/documents/Acts/C26P3.pdf",
+              "https://kings-printer.alberta.ca/documents/Regs/1999_194.pdf",
+              "https://kings-printer.alberta.ca/documents/Acts/L12.pdf",
+              "https://www.alberta.ca/information-collection-agencies-debt-repayment",
+              "https://www.alberta.ca/file-consumer-complaint"
+            ],
+            "what": {
+              "en": "Consumer Protection Act (official text, current as of 2026-09-01, read): Part 11 — s. 111 a collection agency and a collector must be licensed; s. 110(2) the Part does not apply to lawyers acting in practice; s. 114 statement of account on written request, not more often than once every 6 months. Collection and Debt Repayment Practices Regulation (official text, current as of 2026-07-01, read): s. 12(1) prohibited practices — calls only between 7 a.m. and 10 p.m.; no threats, harassment or excessive calls; no false information about police, a law firm, prison, court, lien or garnishment; no talk of the debt with anyone but the debtor, a guarantor, a representative or the creditor; family, friends and neighbours only to find an address or phone number; employer only to confirm employment before legal proceedings; stop once told in a verifiable way that the debt is disputed and the creditor should go to court; no more than 3 unsolicited contacts in 7 days (mail not counted); no cancelling a payment agreement being kept; no pursuing a non-judgment debt whose last payment or written acknowledgement is more than 6 years old. Limitations Act (official text, current as of 2022-12-15, read): s. 3(1) 2 years from discovery, 10 years at most; s. 8(2) an acknowledgment or part payment before the period ends restarts it; s. 9(1) an acknowledgment must be in writing and signed. Alberta.ca: licensing, the original creditor and lawyers are not covered, employer contacted on one occasion, police do not take part in debt collection; Consumer Investigations Unit investigates collection agencies (1-877-427-4088).",
+              "zh": "Consumer Protection Act（已讀官方原文，2026-09-01 版本）：第 11 部 — s. 111 收數公司同收數員要領牌；s. 110(2) 本部唔適用於執業中嘅律師；s. 114 書面要求時要提供賬目結單，但唔使多過每 6 個月一次。Collection and Debt Repayment Practices Regulation（已讀官方原文，2026-07-01 版本）：s. 12(1) 禁止手法 — 只可以喺早上 7 時至晚上 10 時打電話；唔准恐嚇、騷擾或過量來電；唔准就警察、律師行、監獄、法院、留置權或扣押提供虛假資料；除債務人、擔保人、代表或債權人外唔准同人講個債；家人、朋友、鄰居只可以問地址或電話；僱主只可以喺起訴前確認受僱資料；以可核實方式被告知有爭議、要債權人上法院之後要停止聯絡；7 日內主動聯絡唔可以多過 3 次（郵寄唔計）；你守緊還款協議就唔准取消；最後一次還款或書面承認超過 6 年、又冇判決嘅債唔准追。Limitations Act（已讀官方原文，2022-12-15 版本）：s. 3(1) 由知悉起計 2 年，最長 10 年；s. 8(2) 時限屆滿前承認或部分還款會令時限重新計；s. 9(1) 承認要書面並簽署。Alberta 政府網頁：領牌、原債權人同律師不受規管、僱主只可以聯絡一次、警察唔參與收數；消費者調查組會調查收數公司（1-877-427-4088）。"
+            },
+            "gaps": {
+              "en": "Civil Enforcement Regulation exemption amounts (what a creditor with a judgment cannot seize) were not read, so the card states none. The 30-day pause when an agency cannot give an accounting is on alberta.ca only; the Regulation section behind it was not read, so the card does not state it. Debts collected by the original creditor itself, bank set-off and bankruptcy are not covered here. No case law read.",
+              "zh": "Civil Enforcement Regulation 嘅豁免金額（有判決嘅債權人唔可以扣押乜嘢）未讀，所以卡上冇列。收數公司未能提供賬目就要暫停 30 日嘅講法只見於 Alberta 政府網頁，背後嘅規例條文未讀，所以卡上冇講。原債權人自己追數、銀行抵銷同破產，呢張卡冇涵蓋。未讀案例。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'A collector must be licensed, may call only between 7 a.m. and 10 p.m., and may not threaten you, lie to you or tell your neighbours about the debt. Say in writing that you dispute it and want the creditor to go to court, and the contact must stop.',
+          kid: 'A debt collector may call only from 7 in the morning to 10 at night, and must never scare you or tell your neighbours.',
+          law: [
+            'Collection agencies and their collectors must hold an Alberta licence. These rules do not cover a business collecting its own debt, or a lawyer collecting for a client.',
+            'A collector may not call you about the debt except between 7 a.m. and 10 p.m., or make more than 3 unsolicited contacts in any 7 days for the same creditor (letters by mail do not count).',
+            'A collector may not threaten you, use abusive language or excessive pressure, or give false information — for example about the police, prison, court, a lien or garnishment. The police do not take part in debt collection, and only a court judgment lets anyone seize your property.',
+            'A collector may not discuss the debt with anyone except you, a guarantor, your representative or the creditor. They may contact your family, friends or neighbours only to find your address or phone number, and your employer once, to confirm your job before going to court.',
+            'If you tell the agency in writing (or in another way that can be checked) that the debt is in dispute and you want the creditor to take you to court, it must stop contacting you. You can ask in writing for a statement of account, at most once every 6 months.',
+            'A creditor generally has 2 years from when it knew of the claim, and never more than 10 years, to sue. A collector may not pursue a debt with no judgment if your last payment or written acknowledgement was more than 6 years ago.'
+          ],
+          options: [
+            'Ask for the collector’s name as shown on their licence and a written statement of account; keep a log of every call and letter.',
+            'If you dispute the debt, say so in writing: the debt is in dispute and the creditor should take you to court.',
+            'Report a collector who breaks the rules to Service Alberta’s Consumer Investigations Unit (1-877-427-4088). Threats of physical harm: call the police.',
+            'If you owe it and can pay, get any payment plan in writing. A collector may not cancel or change it while you keep to its terms.',
+            'If court papers arrive, do not ignore them — there is a short deadline to respond.'
+          ],
+          mistake: 'Making a small payment or signing that you owe the debt just to stop the calls. A part payment or a signed acknowledgment before the limitation period ends restarts the clock, giving the creditor more time to sue. Check the dates first.',
+          advanced: [
+            'Consumer Protection Act, Part 11 — s. 111 (licence required); s. 110(2) (lawyers acting in practice not covered); s. 114 (statement of account, once every 6 months).',
+            'Collection and Debt Repayment Practices Regulation, s. 12(1) — prohibited practices: calling hours, harassment, false information, contact with family, neighbours and employers, disputed debts, 3 contacts in 7 days, payment agreements, debts over 6 years old.',
+            'Limitations Act, s. 3(1) — 2 years from discovery, 10 years at most; s. 8(2) — an acknowledgment or part payment restarts the period; s. 9(1) — an acknowledgment must be in writing and signed.'
+          ]
+        },
+        zh: {
+          oneLine: '收數員一定要有牌，只可以喺早上 7 時至晚上 10 時打電話，唔可以恐嚇你、呃你，亦唔可以話俾你鄰居知你欠錢。以書面講明你有爭議、要債權人上法院，佢哋就要停止聯絡你。',
+          kid: '收數嘅人只可以喺 7 時至 10 時之間打俾你，唔可以嚇你，亦唔可以話俾鄰居知。',
+          law: [
+            '收數公司同佢哋嘅收數員要有 Alberta 牌照。呢啲規則唔適用於追自己數嘅商戶，亦唔適用於替客追數嘅律師。',
+            '收數員只可以喺早上 7 時至晚上 10 時打電話追數；同一個債權人，7 日內主動聯絡唔可以多過 3 次（郵寄信件唔計）。',
+            '收數員唔可以恐嚇你、用粗言穢語或過份施壓，亦唔可以提供虛假資料 — 例如講警察、坐監、法院、留置權或扣押。警察唔參與收數；只有法院判決先可以令人扣押你嘅財物。',
+            '除咗你、擔保人、你嘅代表或債權人，收數員唔可以同任何人講你欠錢。佢哋只可以為咗搵你地址或電話而聯絡你嘅家人、朋友或鄰居；聯絡你僱主只可以一次，為咗起訴前確認你嘅工作。',
+            '你以書面（或其他可以核實嘅方式）話俾收數公司知個債有爭議、要債權人告你上法院，佢就要停止聯絡你。你可以書面要求賬目結單，最多每 6 個月一次。',
+            '債權人一般要喺知悉申索後 2 年內起訴，無論如何唔可以超過 10 年。冇判決嘅債，如果你最後一次還款或書面承認已經超過 6 年，收數員唔可以再追。'
+          ],
+          options: [
+            '要求收數員講出牌照上嘅名，同埋書面賬目結單；記低每次來電同信件。',
+            '你對個債有爭議，就以書面講明：個債有爭議，債權人應該告你上法院。',
+            '收數員犯規，向 Service Alberta 消費者調查組舉報（1-877-427-4088）。恐嚇傷害你：報警。',
+            '你確實欠錢又還得起，還款安排一定要書面。你守住條件，收數員就唔可以取消或者更改。',
+            '收到法庭文件，千萬唔好唔理 — 回應期限好短。'
+          ],
+          mistake: '為咗停止來電，還少少錢或者簽字承認欠債。喺時限屆滿前部分還款或簽署承認，時限會重新計，債權人就多咗時間告你。先查清楚日期。',
+          advanced: [
+            'Consumer Protection Act 第 11 部 — 第 111 條（必須領牌）；第 110(2) 條（執業中嘅律師不受規管）；第 114 條（賬目結單，每 6 個月一次）。',
+            'Collection and Debt Repayment Practices Regulation 第 12(1) 條 — 禁止手法：打電話時間、騷擾、虛假資料、聯絡家人鄰居同僱主、有爭議嘅債、7 日 3 次、還款協議、超過 6 年嘅債。',
+            'Limitations Act 第 3(1) 條 — 由知悉起計 2 年，最長 10 年；第 8(2) 條 — 承認或部分還款令時限重新計；第 9(1) 條 — 承認要書面並簽署。'
+          ]
+        },
+        sources: [
+          { url: 'https://kings-printer.alberta.ca/documents/Acts/C26P3.pdf', en: 'Consumer Protection Act (full text)', zh: 'Consumer Protection Act（全文）' },
+          { url: 'https://kings-printer.alberta.ca/documents/Regs/1999_194.pdf', en: 'Collection and Debt Repayment Practices Regulation (full text)', zh: 'Collection and Debt Repayment Practices Regulation（全文）' },
+          { url: 'https://kings-printer.alberta.ca/documents/Acts/L12.pdf', en: 'Limitations Act (full text)', zh: 'Limitations Act（全文）' },
+          { url: 'https://www.alberta.ca/information-collection-agencies-debt-repayment', en: 'Alberta.ca — creditors, collection agencies and debt repayment', zh: 'Alberta 政府 — 債權人、收數公司及債務償還' },
+          { url: 'https://www.alberta.ca/file-consumer-complaint', en: 'Alberta.ca — file a consumer complaint', zh: 'Alberta 政府 — 提出消費者投訴' }
+        ],
+        related: [
+          { href: '#ab-sued', en: 'If court papers arrive: what to do when you are sued (Alberta)', zh: '收到法庭文件：俾人告點算（Alberta）' }
+        ]
+      },
+      // ---------------------------------------------------------------- sued: court papers arrived (pack 4)
+      {
+        id: 'hk-sued', situation: 'sued', place: 'hk', checked: '2026-12-09',
+        reviews: [
+          {
+            "date": "2026-12-09",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.hklii.hk/en/legis/reg/4A",
+              "https://www.hklii.hk/en/legis/ord/338",
+              "https://www.hklii.hk/en/legis/ord/347",
+              "https://www.clic.org.hk/en/topics/civilCase/against_civil_action/what-happens-if-the-defendant-does-not-file-an-acknowledgment-of-service-form-or-a-defence",
+              "https://www.clic.org.hk/en/topics/civilCase/against_civil_action/what-should-i-do-if-i-decide-to-defend-the-case/acknowledgment-of-service/how-and-when-must-the-acknowledgment-of-service-be-filed",
+              "https://www.clic.org.hk/en/topics/civilCase/against_civil_action/q1",
+              "https://www.clic.org.hk/en/topics/civilCase/against_civil_action/should-i-defend-a-claim-that-is-started-against-me",
+              "https://www.clic.org.hk/en/topics/civilCase/against_civil_action/if-the-defendant-considers-that-he-does-in-fact-owe-the-plaintiff-some-money-what-action-can-be-taken-by-the-defendant",
+              "https://www.clic.org.hk/en/topics/civilCase/against_civil_action/if-a-default-judgment-has-been-entered-against-me-because-i-did-not-respond-to-the-claim-in-time-what-can-i-do",
+              "https://www.clic.org.hk/en/topics/legalAid/freeOrSubsidisedLegalAssistanceInHongKong/resourceCentre",
+              "https://www.clic.org.hk/en/topics/legalAid/freeOrSubsidisedLegalAssistanceInHongKong/freeLegalAdviceScheme",
+              "https://www.clic.org.hk/en/topics/legalAid/freeOrSubsidisedLegalAssistanceInHongKong/legalAidSchemeForCivilCases",
+              "https://www.judiciary.hk/en/court_services_facilities/sc.html"
+            ],
+            "what": {
+              "en": "Sections read in HKLII's dated consolidated text — HKLII versions: Cap. 4A of 2025-10-01, Cap. 338 of 2025-03-28, Cap. 347 of 2020-07-09. Rules of the High Court O. 12, r. 5 (time to acknowledge a writ served in Hong Kong: fourteen days after service, including the day of service) and O. 13, r. 1 (no notice of intention to defend a liquidated demand: final judgment for the sum claimed and costs); Small Claims Tribunal Ordinance s. 8 (a claim may not be split to fit the limit), s. 17(1) (a defendant who does not appear: the claimant may apply for judgment) and s. 19(1) (right of audience — not counsel or a solicitor); Limitation Ordinance s. 4(1) (6 years for an action on a simple contract). CLIC: Acknowledgment of Service within 14 days, filed at the Registry, not sent to the plaintiff; a posted or letter-box writ is normally served on the seventh day; defence generally 28 days after the acknowledgment deadline or the statement of claim, whichever is later; default judgment is an administrative act, no trial; losing a defended case normally means paying costs, litigants in person included; admitting all or part (Form 16); setting aside needs prompt action and usually a real prospect of defending; Resource Centre for Unrepresented Litigants (procedure, not legal advice); Free Legal Advice Scheme; Legal Aid's Ordinary Scheme does not cover Small Claims Tribunal claims or proceedings only about when and how to repay a debt. Judiciary: Small Claims Tribunal up to HK$75,000, no legal representation, defence before the call-over, judgment if the defendant does not appear, time to pay with a monthly income and expenditure table.",
+              "zh": "喺 HKLII 有日期嘅綜合文本逐條讀 — HKLII 版本：第 4A 章 2025-10-01、第 338 章 2025-03-28、第 347 章 2020-07-09。《高等法院規則》O. 12, r. 5（喺香港送達嘅令狀，認收送達時限：送達後十四日，包括送達當日）同 O. 13, r. 1（算定索求冇發出擬抗辯通知：可登錄所申索款額連訟費嘅最終判決）；《小額錢債審裁處條例》第 8 條（唔可以拆細申索嚟就上限）、第 17(1) 條（被告缺席，申索人可申請判決）、第 19(1) 條（出庭發言權 — 大律師或律師除外）；《時效條例》第 4(1) 條（簡單合約訴訟 6 年）。社區法網：14 日內交認收送達書，交去登記處，唔係寄俾原告；郵寄或放入信箱嘅令狀一般當第七日送達；抗辯書一般喺認收限期或收到申索陳述書（以較遲者為準）後 28 日內；缺席判決係行政程序，唔使審訊；抗辯輸咗通常要付訟費，親自訴訟人一樣；承認全部或部分（表格 16）；撤銷要盡快並通常要顯示有實在機會抗辯；無律師代表訴訟人資源中心（程序協助，唔係法律意見）；免費法律諮詢計劃；法援普通計劃唔包小額錢債審裁處申索，亦唔包只係關於幾時同點樣還債嘅訴訟。司法機構：小額錢債審裁處上限 HK$75,000、不准律師代表、提訊前交抗辯、被告缺席可判、申請分期要列每月收支表。"
+            },
+            "gaps": {
+              "en": "The sections were read in HKLII's consolidation of each ordinance and rule (the versions above), not the verified copy on e-Legislation (elegislation.gov.hk does not answer scripts). The HK$75,000 limit is from the Judiciary page; the Schedule of Cap. 338 that sets it did not load. The District Court rules (Cap. 336H) and the High Court time for a defence (O. 18) were not read — the card gives CLIC’s 14 and 28 days for both courts. Court fees are not shown. Legal Aid’s means and merits limits are not shown. No case law read.",
+              "zh": "條文係喺 HKLII 嘅綜合文本讀（版本如上），唔係電子版香港法例嘅經核證版本（elegislation.gov.hk 唔回應程式讀取）。HK$75,000 上限根據司法機構網頁；訂明上限嘅第 338 章附表載入唔到。《區域法院規則》（第 336H 章）同高等法院抗辯時限（O. 18）未讀 — 卡上兩個法院都用社區法網嘅 14 日同 28 日。冇列法院收費。冇列法援嘅經濟審查同案情審查上限。未讀案例。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'Served with a writ in the District Court or High Court? File an Acknowledgment of Service within 14 days, counting the day it was served — or the plaintiff can get judgment against you without a trial.',
+          kid: 'If you get court papers, do not hide them. You have 14 days to tell the court you will answer.',
+          law: [
+            'A defendant served with a writ must file an Acknowledgment of Service at the court Registry — not send it to the plaintiff — within 14 days of service, counting the day of service. A writ posted or put through your letter box is normally treated as served on the seventh day after.',
+            'If you do not acknowledge, or do not file a defence in time (generally 28 days after the acknowledgment deadline or receiving the statement of claim, whichever is later), the plaintiff can enter judgment without a trial. For a debt, that is final judgment for the amount claimed, plus costs.',
+            'If you defend and lose, you will normally be ordered to pay the other side’s legal costs — even if you acted for yourself.',
+            'Small Claims Tribunal (claims up to HK$75,000): no lawyers may represent either side. File your defence well before the call-over and attend: if you do not appear, the claimant can apply for judgment against you.',
+            'You may have a defence the papers do not mention — for example that the claim was brought too late (generally 6 years for a contract claim).',
+            'A default judgment can sometimes be set aside, but you must act promptly and usually show a real prospect of defending the claim.'
+          ],
+          options: [
+            'The day the papers arrive, write down the date you were served, which court it is, and your deadline.',
+            'To defend: file the Acknowledgment of Service on time, then your defence. If you owe only part, you can admit that part (Form 16) and dispute the rest.',
+            'If you owe it all, you can admit the claim and ask for time to pay. At the Small Claims Tribunal, apply at the call-over with a table of your monthly income and spending.',
+            'Free help: the Resource Centre for Unrepresented Litigants (High Court Building) helps with procedure, not legal advice; the Free Legal Advice Scheme gives a free session with a volunteer lawyer, no means test (2526 5969).',
+            'Legal aid does not cover Small Claims Tribunal claims, or cases only about when and how you repay a debt. For other civil cases, ask the Legal Aid Department.',
+            'Judgment entered because you missed the deadline? Act at once to apply to set it aside.'
+          ],
+          mistake: 'Thinking nothing happens if you ignore a writ, or that you can explain it all later. Miss the 14 days and the plaintiff can enter judgment as a paperwork step at the Registry — no trial, no hearing.',
+          advanced: [
+            'Rules of the High Court (Cap. 4A) — O. 12, r. 5 (14 days to acknowledge service, counting the day of service); O. 13, r. 1 (final judgment on a debt claim if no notice of intention to defend is given).',
+            'Small Claims Tribunal Ordinance (Cap. 338) — s. 8 (a claim may not be split to fit the limit); s. 17(1) (judgment if the defendant does not appear); s. 19(1) (who may speak for a party — not counsel or a solicitor).',
+            'Limitation Ordinance (Cap. 347) — s. 4(1) (6 years for an action on a contract).'
+          ]
+        },
+        zh: {
+          oneLine: '喺區域法院或高等法院收到令狀？要喺 14 日內（送達當日計埋）交認收送達書 — 否則原告唔使審訊就可以攞到對你不利嘅判決。',
+          kid: '收到法庭文件，唔好收埋佢。你有 14 日話俾法院知你會回應。',
+          law: [
+            '被送達令狀嘅被告，要喺送達後 14 日內（送達當日計埋）向法院登記處交認收送達書 — 唔係寄俾原告。郵寄或放入信箱嘅令狀，一般當作喺之後第七日送達。',
+            '冇交認收送達書，或者冇喺限期內交抗辯書（一般係認收限期或收到申索陳述書後 28 日，以較遲者為準），原告唔使審訊就可以登錄判決。如果係追債，就係所申索款額連訟費嘅最終判決。',
+            '你抗辯而輸咗，通常要付對方訟費 — 就算你係自己代表自己都一樣。',
+            '小額錢債審裁處（HK$75,000 或以下嘅申索）：雙方都唔可以由律師代表。要喺提訊之前交抗辯書並出席：你缺席，申索人可以申請判你輸。',
+            '你可能有文件冇提到嘅抗辯 — 例如告得太遲（合約申索一般係 6 年）。',
+            '缺席判決有時可以撤銷，但你要盡快行動，通常亦要顯示你有實在機會抗辯成功。'
+          ],
+          options: [
+            '收到文件嗰日，記低幾時被送達、邊個法院、限期幾時。',
+            '要抗辯：準時交認收送達書，之後交抗辯書。只係欠部分，可以承認嗰部分（表格 16），其餘爭議。',
+            '確實全數欠，可以承認申索並要求分期還。喺小額錢債審裁處，就喺提訊時申請，並附每月收支表。',
+            '免費協助：無律師代表訴訟人資源中心（高等法院大樓）協助程序，唔提供法律意見；免費法律諮詢計劃由義務律師提供一次免費諮詢，無須經濟審查（2526 5969）。',
+            '法律援助唔包小額錢債審裁處申索，亦唔包只係關於幾時同點樣還債嘅案件。其他民事案件，問法律援助署。',
+            '因為錯過限期而被判？即刻申請撤銷。'
+          ],
+          mistake: '以為唔理令狀就會冇事，或者以為之後先解釋都得。錯過 14 日，原告可以喺登記處辦手續就登錄判決 — 唔使審訊，亦唔使聆訊。',
+          advanced: [
+            '《高等法院規則》（第 4A 章）— O. 12, r. 5（14 日內認收送達，送達當日計埋）；O. 13, r. 1（冇發出擬抗辯通知，債項申索可登錄最終判決）。',
+            '《小額錢債審裁處條例》（第 338 章）— 第 8 條（唔可以拆細申索嚟就上限）；第 17(1) 條（被告缺席可判）；第 19(1) 條（邊個可以代表一方發言 — 大律師或律師除外）。',
+            '《時效條例》（第 347 章）— 第 4(1) 條（合約訴訟 6 年）。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.hklii.hk/en/legis/reg/4A', en: 'Rules of the High Court (Cap. 4A) — HKLII', zh: '《高等法院規則》（第 4A 章）— HKLII' },
+          { url: 'https://www.hklii.hk/en/legis/ord/338', en: 'Small Claims Tribunal Ordinance (Cap. 338) — HKLII', zh: '《小額錢債審裁處條例》（第 338 章）— HKLII' },
+          { url: 'https://www.hklii.hk/en/legis/ord/347', en: 'Limitation Ordinance (Cap. 347) — HKLII', zh: '《時效條例》（第 347 章）— HKLII' },
+          { url: 'https://www.clic.org.hk/en/topics/civilCase/against_civil_action/what-happens-if-the-defendant-does-not-file-an-acknowledgment-of-service-form-or-a-defence', en: 'CLIC (HKU) — if you do not acknowledge service or defend', zh: '社區法網（港大）— 冇交認收送達書或抗辯書會點' },
+          { url: 'https://www.clic.org.hk/en/topics/civilCase/against_civil_action/what-should-i-do-if-i-decide-to-defend-the-case/acknowledgment-of-service/how-and-when-must-the-acknowledgment-of-service-be-filed', en: 'CLIC — how and when to file the Acknowledgment of Service', zh: '社區法網 — 點樣同幾時交認收送達書' },
+          { url: 'https://www.clic.org.hk/en/topics/civilCase/against_civil_action/q1', en: 'CLIC — when a writ counts as served', zh: '社區法網 — 令狀幾時當作已送達' },
+          { url: 'https://www.clic.org.hk/en/topics/civilCase/against_civil_action/should-i-defend-a-claim-that-is-started-against-me', en: 'CLIC — should I defend? (costs)', zh: '社區法網 — 應唔應該抗辯？（訟費）' },
+          { url: 'https://www.clic.org.hk/en/topics/civilCase/against_civil_action/if-the-defendant-considers-that-he-does-in-fact-owe-the-plaintiff-some-money-what-action-can-be-taken-by-the-defendant', en: 'CLIC — if you owe some of it', zh: '社區法網 — 如果你確實欠部分' },
+          { url: 'https://www.clic.org.hk/en/topics/civilCase/against_civil_action/if-a-default-judgment-has-been-entered-against-me-because-i-did-not-respond-to-the-claim-in-time-what-can-i-do', en: 'CLIC — setting aside a default judgment', zh: '社區法網 — 撤銷缺席判決' },
+          { url: 'https://www.clic.org.hk/en/topics/legalAid/freeOrSubsidisedLegalAssistanceInHongKong/resourceCentre', en: 'CLIC — Resource Centre for Unrepresented Litigants', zh: '社區法網 — 無律師代表訴訟人資源中心' },
+          { url: 'https://www.clic.org.hk/en/topics/legalAid/freeOrSubsidisedLegalAssistanceInHongKong/freeLegalAdviceScheme', en: 'CLIC — Free Legal Advice Scheme', zh: '社區法網 — 免費法律諮詢計劃' },
+          { url: 'https://www.clic.org.hk/en/topics/legalAid/freeOrSubsidisedLegalAssistanceInHongKong/legalAidSchemeForCivilCases', en: 'CLIC — legal aid for civil cases', zh: '社區法網 — 民事法律援助' },
+          { url: 'https://www.judiciary.hk/en/court_services_facilities/sc.html', en: 'Judiciary — Small Claims Tribunal', zh: '司法機構 — 小額錢債審裁處' }
+        ],
+        related: [
+          { href: '#hk-debt', en: 'Before court: when a debt collector is chasing you (Hong Kong)', zh: '上法院之前：收數公司追數（香港）' },
+          { href: '#hk-sale', en: 'Same tribunal, the other side: a sales dispute (Hong Kong)', zh: '同一個審裁處，反過嚟做申索人：買賣糾紛（香港）' }
+        ]
+      },
+      {
+        id: 'ab-sued', situation: 'sued', place: 'ab', checked: '2026-12-09',
+        reviews: [
+          {
+            "date": "2026-12-09",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.albertacourts.ca/cj/areas-of-law/civil",
+              "https://www.albertacourts.ca/cj/areas-of-law/civil/claims/served",
+              "https://www.albertacourts.ca/cj/areas-of-law/civil/mediation",
+              "https://www.albertacourts.ca/cj/areas-of-law/civil/resources",
+              "https://kings-printer.alberta.ca/documents/Regs/2010_124.pdf",
+              "https://kings-printer.alberta.ca/documents/Acts/L12.pdf",
+              "https://www.alberta.ca/information-collection-agencies-debt-repayment"
+            ],
+            "what": {
+              "en": "Alberta Court of Justice (Civil) pages: claims up to $100,000, larger claims to the Court of King’s Bench; a Dispute Note within 20 days of service in Alberta (30 days if served outside Alberta), next business day if the last day is a weekend or holiday, late only if the plaintiff has not asked to note you in default or for default judgment; ignoring the claim leads to default judgment, then seizure, liens, wage or bank garnishment and possibly the credit bureau; a filing fee, waivable for financial hardship; paying the plaintiff or into Court (all money claimed, interest and costs); consent to judgment and a Payment Hearing; mediation after a Dispute Note; Civil Claims Duty Counsel (free basic advice, Edmonton and Calgary courthouses) and Resolution and Court Administration Services (forms and procedure). Alberta Rules of Court (official text, current as of 2026-06-01, read): r. 3.31 statement of defence within 20 days if served in Alberta, one month elsewhere in Canada, 2 months outside Canada; r. 3.36 judgment or noting in default if none is filed; r. 3.39 judgment for a debt; r. 9.15 setting aside a default judgment. Limitations Act (official text, current as of 2022-12-15, read): s. 3(1) 2 years from discovery, 10 years at most, as a defence the defendant must plead.",
+              "zh": "Alberta Court of Justice（民事）網頁：申索上限 $100,000，更大嘅去 Court of King’s Bench；喺 Alberta 被送達後 20 日內交 Dispute Note（喺 Alberta 以外送達 30 日），最後一日係週末或假期就順延到下一個工作日，原告未申請將你記錄為缺席或缺席判決先可以遲交；唔理就會有缺席判決，之後扣押財物、登記留置權、扣押人工或銀行戶口，亦可能報上信貸資料機構；入紙要收費，經濟困難可申請豁免；可以直接俾錢原告或者繳存法院（全數申索連利息同訟費）；可同意判決並申請 Payment Hearing；交咗 Dispute Note 之後可以調解；Civil Claims Duty Counsel（Edmonton 同 Calgary 法院大樓，免費基本意見）同 Resolution and Court Administration Services（表格同程序）。Alberta Rules of Court（已讀官方原文，2026-06-01 版本）：r. 3.31 喺 Alberta 被送達 20 日內交答辯書，加拿大其他地方一個月，加拿大以外 2 個月；r. 3.36 冇交就可以判決或記錄缺席；r. 3.39 債項判決；r. 9.15 撤銷缺席判決。Limitations Act（已讀官方原文，2022-12-15 版本）：s. 3(1) 由知悉起計 2 年，最長 10 年，要由被告提出作為抗辯。"
+            },
+            "gaps": {
+              "en": "Filing fee amounts are not shown (the fee page was not read). The time limit to set aside a default judgment is not stated: r. 9.15(2) sets 20 days for judgments made without notice, and how it applies to each kind of default judgment was not settled from the text — the card says to act at once. Legal Aid Alberta’s civil-law page lists only adult guardianship and trusteeship, so the card names no legal-aid route. Court of King’s Bench self-help pages were not read. No case law read.",
+              "zh": "卡上冇列入紙費金額（收費頁未讀）。撤銷缺席判決嘅時限冇講：r. 9.15(2) 對未經通知作出嘅判決訂 20 日，點樣套用落每種缺席判決，未能單憑條文確定 — 卡上只叫你即刻行動。Legal Aid Alberta 民事法律頁只列成年人監護同信託，所以卡上冇列法援途徑。Court of King’s Bench 嘅自助網頁未讀。未讀案例。"
+            }
+          }
+        ],
+        en: {
+          oneLine: 'Court papers have a deadline. Served a Civil Claim in Alberta? You have 20 days to file a Dispute Note — miss it and the plaintiff can get judgment against you without a hearing.',
+          kid: 'If you get court papers, do not hide them. You have 20 days to tell the court you do not agree.',
+          law: [
+            'Claims up to $100,000 are heard in the Alberta Court of Justice (Civil). Larger claims go to the Court of King’s Bench.',
+            'Court of Justice: you have 20 days from being served the Civil Claim in Alberta (30 days if served outside Alberta) to file a Dispute Note. If the last day is a weekend or holiday, you have until the next business day. Filing late is possible only if the plaintiff has not yet asked to note you in default or for default judgment.',
+            'Court of King’s Bench: you must file and serve a statement of defence within 20 days if served in Alberta (one month elsewhere in Canada, 2 months outside Canada). If you do not, the plaintiff can enter judgment against you — for a debt, just by proving you were served — or have you noted in default.',
+            'A judgment does not go away if ignored: it can lead to seizure of property, a lien on land and garnishment of your wages or bank account, and it may be reported to the credit bureau.',
+            'You may have a defence the papers do not mention — for example that the claim was brought too late: generally 2 years from when the plaintiff knew of it, never more than 10 years. You must raise it yourself.'
+          ],
+          options: [
+            'Note the date you were served, which court it is, and your deadline — the day the papers arrive.',
+            'If you dispute any of it, file a Dispute Note (Court of Justice) or a statement of defence (King’s Bench) before the deadline. There is a filing fee; you can apply to waive it if you cannot pay.',
+            'If you owe it, you can pay the plaintiff directly or pay into Court (all money claimed, with interest and costs). If you cannot pay it all, you can consent to judgment and ask for a Payment Hearing.',
+            'Free help: Civil Claims Duty Counsel in the Edmonton and Calgary courthouses give free basic advice; Resolution and Court Administration Services help with forms and procedure.',
+            'Once a Dispute Note is filed, you can ask for mediation, or the court may choose your claim for it.',
+            'Judgment entered because you missed the deadline? Apply to the Court at once to set it aside.'
+          ],
+          mistake: 'Thinking that ignoring the papers makes them go away, or that you can explain everything at a hearing later. If nothing is filed by the deadline, the plaintiff can get judgment without you, then garnishee your wages or bank account.',
+          advanced: [
+            'Alberta Rules of Court (Alta Reg 124/2010) — r. 3.31 (statement of defence: 20 days in Alberta); r. 3.36 (judgment or noting in default); r. 3.39 (default judgment for a debt); r. 9.15 (setting aside a judgment).',
+            'Limitations Act, s. 3(1) — 2 years from discovery, 10 years at most; a defence the defendant must plead.',
+            'Court of Justice civil claims (up to $100,000): Dispute Note within 20 days of service in Alberta, per the Court’s own guide.'
+          ]
+        },
+        zh: {
+          oneLine: '法庭文件有限期。喺 Alberta 收到 Civil Claim？你有 20 日交 Dispute Note — 錯過咗，原告可以唔使開庭就攞到對你不利嘅判決。',
+          kid: '收到法庭文件，唔好收埋佢。你有 20 日話俾法院知你唔同意。',
+          law: [
+            '$100,000 或以下嘅申索由 Alberta Court of Justice（民事）審理；更大嘅去 Court of King’s Bench。',
+            'Court of Justice：喺 Alberta 被送達 Civil Claim 之後，你有 20 日交 Dispute Note（喺 Alberta 以外送達就 30 日）。最後一日係週末或假期，就順延到下一個工作日。原告未申請將你記錄為缺席或申請缺席判決之前，先可以遲交。',
+            'Court of King’s Bench：喺 Alberta 被送達，要喺 20 日內提交並送達答辯書（加拿大其他地方一個月，加拿大以外 2 個月）。冇交，原告可以登記判決 — 債項只要證明已送達就得 — 或者將你記錄為缺席。',
+            '判決唔會因為你唔理而消失：可以引致扣押財物、喺土地登記留置權、扣押人工或銀行戶口，亦可能報上信貸資料機構。',
+            '你可能有文件冇提到嘅抗辯 — 例如告得太遲：一般由原告知悉起計 2 年，無論如何唔超過 10 年。呢個抗辯要你自己提出。'
+          ],
+          options: [
+            '收到文件嗰日就記低：幾時被送達、邊個法院、限期幾時。',
+            '有任何爭議，就喺限期前交 Dispute Note（Court of Justice）或答辯書（King’s Bench）。入紙要收費；俾唔起可以申請豁免。',
+            '確實欠錢，可以直接俾錢原告，或者繳存法院（全數申索，連利息同訟費）。一次過還唔到，可以同意判決並申請 Payment Hearing。',
+            '免費協助：Edmonton 同 Calgary 法院大樓有 Civil Claims Duty Counsel 提供免費基本意見；Resolution and Court Administration Services 協助處理表格同程序。',
+            '交咗 Dispute Note 之後，你可以要求調解，法院亦可能揀你宗案調解。',
+            '因為錯過限期而被判？即刻向法院申請撤銷。'
+          ],
+          mistake: '以為唔理啲文件就會冇事，或者以為之後開庭先解釋都得。限期前乜都冇交，原告可以喺你缺席下攞到判決，之後扣你人工或銀行戶口。',
+          advanced: [
+            'Alberta Rules of Court（Alta Reg 124/2010）— r. 3.31（答辯書：喺 Alberta 20 日）；r. 3.36（判決或記錄缺席）；r. 3.39（債項缺席判決）；r. 9.15（撤銷判決）。',
+            'Limitations Act 第 3(1) 條 — 由知悉起計 2 年，最長 10 年；要由被告提出嘅抗辯。',
+            'Court of Justice 民事申索（$100,000 或以下）：根據法院自己嘅指引，喺 Alberta 被送達後 20 日內交 Dispute Note。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.albertacourts.ca/cj/areas-of-law/civil', en: 'Alberta Court of Justice — civil claims up to $100,000', zh: 'Alberta Court of Justice — $100,000 或以下嘅民事申索' },
+          { url: 'https://www.albertacourts.ca/cj/areas-of-law/civil/claims/served', en: 'Alberta Court of Justice — I have been served a Civil Claim', zh: 'Alberta Court of Justice — 我收到 Civil Claim' },
+          { url: 'https://www.albertacourts.ca/cj/areas-of-law/civil/mediation', en: 'Alberta Court of Justice — mediation', zh: 'Alberta Court of Justice — 調解' },
+          { url: 'https://www.albertacourts.ca/cj/areas-of-law/civil/resources', en: 'Alberta Court of Justice — free help (duty counsel, court services)', zh: 'Alberta Court of Justice — 免費協助（當值律師、法院服務）' },
+          { url: 'https://kings-printer.alberta.ca/documents/Regs/2010_124.pdf', en: 'Alberta Rules of Court (full text)', zh: 'Alberta Rules of Court（全文）' },
+          { url: 'https://kings-printer.alberta.ca/documents/Acts/L12.pdf', en: 'Limitations Act (full text)', zh: 'Limitations Act（全文）' },
+          { url: 'https://www.alberta.ca/information-collection-agencies-debt-repayment', en: 'Alberta.ca — if you are sued for a debt', zh: 'Alberta 政府 — 因欠債被告' }
+        ],
+        related: [
+          { href: '#ab-debt', en: 'Before court: when a debt collector is chasing you (Alberta)', zh: '上法院之前：收數公司追數（Alberta）' },
+          { href: '#ab-sale', en: 'Same court, the other side: a sales dispute (Alberta)', zh: '同一個法院，反過嚟做原告：買賣糾紛（Alberta）' }
         ]
       }
     ]
