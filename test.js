@@ -260,6 +260,7 @@ const bornBeforeD10 = c => L.sourceReviews(c).some(r => r.date < '2026-12-09');
     ok(/free/i.test(c.en.options.join(' ')) && /免費/.test(c.zh.options.join(' ')), 'D12: ' + pl + '-sued names a free help route');
   });
   ok(card('hk-sued').en.law.join(' ').includes('HK$75,000') && card('hk-sued').zh.law.join(' ').includes('HK$75,000') && card('ab-sued').en.law.join(' ').includes('$100,000') && card('ab-sued').zh.law.join(' ').includes('$100,000'), 'D12: sued cards state the small-claims money limit (HK$75,000; $100,000) in EN + 繁中');
+  ok(/7 in the morning to 10 at night/.test(card('ab-debt').en.kid) && card('ab-debt').zh.kid.includes('早上 7 時至晚上 10 時'), 'D12: ab-debt child line says morning and night (EN + 繁中), not a bare "7 to 10"');
   ok(card('ab-debt').en.law.join(' ').includes('between 7 a.m. and 10 p.m.') && card('ab-debt').zh.law.join(' ').includes('早上 7 時至晚上 10 時'), 'D12: ab-debt states the calling hours (Regulation s. 12(1))');
   // Sections: exactly what the review read (D2), EN = 繁中; HKLII honesty on the Hong Kong cards (D9/D11).
   const SECTIONS9 = { 'hk-debt': ['23(3)', '24', '24(1)', '4(1)'], 'hk-sued': ['17(1)', '19(1)', '4(1)', '8'],
