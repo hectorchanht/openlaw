@@ -139,8 +139,9 @@ ok(Object.keys(L.PLACES).join() === 'hk,ab', 'D1: still only Hong Kong + Alberta
 const P0 = L.prepare(data, NOW);
 // --- grilling round 2 (step 6, DECISIONS.md D7–D9) ------------------------------------
 // D7: no third place until every shipped card has been through one re-check (two reviews in its log).
-ok(Object.keys(L.PLACES).length <= 2 || data.cards.every(c => c.reviews.length >= 2),
-  'D7: a third place waits until every Hong Kong + Alberta card has had its first re-check (2 reviews)');
+// D10: only reviews against the sources count — a reading (wording-only) review is not a re-check.
+ok(Object.keys(L.PLACES).length <= 2 || data.cards.every(c => L.sourceReviews(c).length >= 2),
+  'D7: a third place waits until every Hong Kong + Alberta card has had its first re-check (2 source reviews)');
 // D8: due date = checked + window; derived, never stored; shown on the card; published as review-due.json.
 ok(L.reviewDue(data.cards.find(c => c.id === 'hk-deposit'), data.situations) === '2027-06-04', 'D8: hk-deposit due 2027-06-04 (2026-12-06 + 180)');
 ok(L.reviewDue(data.cards.find(c => c.id === 'hk-will'), data.situations) === '2027-12-06', 'D8: hk-will due 2027-12-06 (2026-12-06 + 365)');
@@ -159,7 +160,7 @@ ok(L.dueSoon(data, NOW).length === 0, 'D8: nothing due within 30 days today');
   ok(h.includes('data-next-check="' + L.reviewDue(c, data.situations) + '"'), lang + ' ' + c.id + ' shows its next-check date');
 }));
 ok(L.renderSituations(P0, { place: 'all', card: null }, 'zh').includes('下次核實限期') && L.renderSituations(P0, { place: 'all', card: null }, 'en').includes('Next check due by'), 'D8: next-check label in EN + 繁中');
-ok(!L.renderCard(good, 'en', false).includes('next-check'), 'renderCard without situations renders no next-check (no guessed window)');
+ok(!L.renderCard(good, 'en', false).includes('data-next-check'), 'renderCard without situations renders no next-check (no guessed window)');
 (() => {
   const j = JSON.parse(fs.readFileSync(path.join(__dirname, 'review-due.json'), 'utf8'));
   ok(fs.readFileSync(path.join(__dirname, 'review-due.json'), 'utf8') === require('./prerender.js').reviewDueJson(), 'review-due.json is fresh (run: node prerender.js)');
@@ -168,11 +169,63 @@ ok(!L.renderCard(good, 'en', false).includes('next-check'), 'renderCard without 
 })();
 // D9: a card citing no section number must say so in its newest review gaps (EN + 繁中).
 data.cards.filter(c => c.place === 'hk' && c.id !== 'hk-will').forEach(c => ok(L.sectionsEn(c.en.advanced.join(' ')).length === 0, 'D9: ' + c.id + ' cites ordinance level (no section read yet)'));
-(() => { const c = clone(data.cards.find(k => k.id === 'hk-police')); c.reviews[c.reviews.length - 1].gaps = { en: 'Nothing open.', zh: '冇未核實項目。' };
+(() => { const c = clone(data.cards.find(k => k.id === 'hk-police')); L.newestSourceReview(c).gaps = { en: 'Nothing open.', zh: '冇未核實項目。' };
   ok(L.cardProblems(c, data.situations, NOW).some(p => /cites no section number/.test(p)), 'D9 refuses: ordinance-level card whose gaps do not admit sections were not read'); })();
-(() => { const c = clone(data.cards.find(k => k.id === 'hk-police')); const g = c.reviews[c.reviews.length - 1].gaps; g.zh = 'x';
+(() => { const c = clone(data.cards.find(k => k.id === 'hk-police')); const g = L.newestSourceReview(c).gaps; g.zh = 'x';
   ok(L.cardProblems(c, data.situations, NOW).length > 0, 'D9 refuses: the admission in EN only, not 繁中'); })();
 ok(L.isOfficialSource('https://www.hklii.hk/en/legis/ord/232'), 'D9: HKLII (the script-readable ordinance text) is an allowed host');
+
+// --- step 7: the reading layer for ages 3 to 90 (DECISIONS.md D10) -----------------------
+data.cards.forEach(c => ['en', 'zh'].forEach(l => {
+  ok(typeof c[l].kid === 'string' && c[l].kid.trim() && Array.from(c[l].kid).length <= L.KID_MAX[l], 'D10: ' + l + ' ' + c.id + ' has a child line within ' + L.KID_MAX[l] + ' characters');
+  ok(L.renderCard(c, l, false).includes('<span class="kid-label">' + L.esc(L.UI[l].kid + L.UI[l].colon) + '</span>' + L.esc(c[l].kid) + '</p>'), 'D10: ' + l + ' ' + c.id + ' renders its child line');
+}));
+ok(L.KID_MAX.en <= 130 && L.KID_MAX.zh <= 50, 'D10: the child line stays short (EN ≤ 130, 繁中 ≤ 50 characters)');
+ok(data.cards.every(c => { const h = L.renderCard(c, 'en', false); return h.indexOf('class="one-line"') < h.indexOf('class="kid"') && h.indexOf('class="kid"') < h.indexOf('<h4>'); }), 'D10: the child line sits under the one-line, above the law');
+(() => {
+  const kidRefused = (id, mut, name) => { const c = clone(data.cards.find(k => k.id === id)); mut(c);
+    ok(L.cardProblems(c, data.situations, NOW).some(p => /kid/.test(p)), 'D10 refuses: ' + name);
+    ok(L.prepare({ situations: data.situations, cards: [c] }, NOW).cards.length === 0, 'D10 drops: ' + name); };
+  kidRefused('hk-deposit', c => { delete c.en.kid; }, 'card without an EN child line');
+  kidRefused('hk-deposit', c => { c.zh.kid = ' '; }, 'card with a blank 繁中 child line');
+  kidRefused('ab-fired', c => { c.en.kid = 'x'.repeat(L.KID_MAX.en + 1); }, 'EN child line over the length limit');
+  kidRefused('ab-fired', c => { c.zh.kid = '字'.repeat(L.KID_MAX.zh + 1); }, '繁中 child line over the length limit');
+  kidRefused('hk-deposit', c => { c.en.kid = 'You can claim up to HK$90,000 at a small court.'; }, 'EN child line with a money figure not on the card');
+  kidRefused('hk-deposit', c => { c.zh.kid = '業主要喺 30 日內還按金。'; }, '繁中 child line with a day count not on the card');
+  kidRefused('ab-deposit', c => { c.en.kid = 'The landlord has three weeks to pay you back.'; }, 'EN child line with a spelled-out number not on the card');
+  kidRefused('ab-deposit', c => { c.zh.kid = '業主有三個星期還按金。'; }, '繁中 child line with a Chinese-numeral period not on the card');
+  kidRefused('hk-sale', c => { c.en.kid = c.en.oneLine; }, 'child line that only repeats the one-line');
+  const fine = clone(data.cards.find(k => k.id === 'hk-sale')); fine.en.kid = 'A small court can help with claims up to HK$75,000.';
+  ok(L.kidProblems(fine).length === 0, 'D10: a figure already on the card is allowed in the child line');
+  ok(L.figures('within 10 days, HK$75,000, two people', 'en').join() === '10,75000,two' && L.figures('14 日內、HK$75,000、分開一年', 'zh').join() === '14,75000,一年', 'D10: figures() reads digits, money and number words');
+  const x = clone(good); x.en.kid = '<img src=x onerror=alert(1)>';
+  ok(!L.renderCard(x, 'en', false).includes('<img'), 'D10: the child line is escaped');
+})();
+// D10: the wording review is logged, but it is not a source check: it does not move `checked`, the due date or the D7 count.
+data.cards.forEach(c => {
+  const reading = c.reviews.filter(L.isReadingReview);
+  ok(reading.length >= 1 && reading.every(r => r.date >= '2026-12-09' && !r.against), 'D10: ' + c.id + ' logs the wording check (dated, no source claimed)');
+  ok(L.newestSourceReview(c).date === c.checked && !L.isReadingReview(L.newestSourceReview(c)), 'D10: ' + c.id + ' checked date is its newest source review, not the wording check');
+});
+(() => {
+  const c = clone(data.cards.find(k => k.id === 'hk-deposit'));
+  ok(c.reviews.length === 2 && L.sourceReviews(c).length === 1, 'D10: a wording check does not count toward the D7 re-check (2 reviews, 1 source review)');
+  ok(L.reviewDue(c, data.situations) === '2027-06-04', 'D10: the wording check does not restart the review window');
+  const readRefused = (mut, name) => { const k = clone(c); const r = k.reviews.find(L.isReadingReview); mut(r, k);
+    ok(L.cardProblems(k, data.situations, NOW).length > 0, 'D10 refuses: ' + name); };
+  readRefused(r => { r.against = [c.sources[0].url]; }, 'a wording check that claims a source');
+  readRefused(r => { r.gaps.en = 'Nothing open.'; }, 'a wording check that does not say the sources were not re-read (EN)');
+  readRefused(r => { r.gaps.zh = '冇未核實項目。'; }, 'a wording check that does not say the sources were not re-read (繁中)');
+  readRefused(r => { r.scope = 'skim'; }, 'a review with an unknown scope');
+  readRefused(r => { r.date = '2027-01-01'; }, 'a wording check dated in the future');
+  readRefused(r => { delete r.by; }, 'a wording check without who checked');
+  readRefused((r, k) => { k.reviews = [r]; }, 'a card whose only review is a wording check');
+  readRefused((r, k) => { k.checked = r.date; }, 'checked moved to the wording-check date');
+  const asSource = clone(c); delete asSource.reviews.find(L.isReadingReview).scope;
+  ok(L.cardProblems(asSource, data.situations, NOW).length > 0, 'D10 refuses: a wording check passed off as a source review (no against, no checked move)');
+  ['en', 'zh'].forEach(l => { const h = L.renderCard(c, l, false);
+    ok(h.includes('data-review-scope="reading"') && h.includes(L.esc(L.UI[l].reading)) && h.includes(L.esc(L.UI[l].ownText)), 'D10: ' + l + ' the wording check is labelled as such in the card log'); });
+})();
 
 // --- render -------------------------------------------------------------------
 ['en', 'zh'].forEach(lang => {
@@ -224,22 +277,24 @@ const n = data.cards.length;
 ok(I.en.status.includes(n + ' cards') && I.zh.status.includes(n + ' 張卡'), 'STATUS pill states the real card count (' + n + ')');
 ok(I.en.statusBody.includes(n + ' situation cards') && I.zh.statusBody.includes(n + ' 張處境卡'), 'STATUS body states the real card count');
 ok(I.en.status.includes('review log') && I.zh.status.includes('覆核紀錄'), 'STATUS pill names the review log');
-ok(I.en.status.includes('Grilling round 2 done') && I.zh.status.includes('第二輪 grilling 已完成'), 'STATUS pill says grilling round 2 is done');
+ok(I.en.status.includes('a line a child can follow') && I.zh.status.includes('小朋友都睇得明'), 'STATUS pill names the reading layer (D10)');
 ok(I.en.status.includes('next-check date') && I.zh.status.includes('下次核實限期'), 'STATUS pill names the next-check date (D8)');
 ok(/Grilling was done on 2026-12-07/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-07 完成'), 'STATUS body records the grilling decisions');
 ok(I.en.statusBody.includes('every 180 days') && I.zh.statusBody.includes('每 180 日'), 'STATUS body states the review cadence the data enforces');
 ok(/^Grilling — done 2026-12-07/.test(I.en.road[2]) && /^Grilling — 2026-12-07 完成/.test(I.zh.road[2]), 'ROADMAP item 3 (grilling) marked done');
-ok(I.en.road.length === 8 && I.zh.road.length === 8 && /lawyer/.test(I.en.road[7]) && /律師/.test(I.zh.road[7]), 'ROADMAP keeps the open lawyer-review question last');
+ok(I.en.road.length === 9 && I.zh.road.length === 9 && /lawyer/.test(I.en.road[8]) && /律師/.test(I.zh.road[8]), 'ROADMAP keeps the open lawyer-review question last');
 ok(/^Situation pack 2 — done 2026-12-08/.test(I.en.road[3]) && /^第二批處境 — 2026-12-08 完成/.test(I.zh.road[3]), 'ROADMAP item 4 (situation pack 2) marked done');
 ok(/^Situation pack 3 — done 2026-12-08/.test(I.en.road[4]) && /^第三批處境 — 2026-12-08 完成/.test(I.zh.road[4]), 'ROADMAP item 5 (situation pack 3) marked done');
 ok(/^Grilling round 2 — done 2026-12-08/.test(I.en.road[5]) && /^第二輪 grilling — 2026-12-08 完成/.test(I.zh.road[5]), 'ROADMAP item 6 (grilling round 2) marked done');
-ok(/^Next — a reading layer for ages 3 to 90/.test(I.en.road[6]) && /^下一步 — 3 至 90 歲閱讀層/.test(I.zh.road[6]), 'ROADMAP names the next step (reading layer, D7)');
-ok(/Next: the reading layer for ages 3 to 90/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：3 至 90 歲閱讀層'), 'STATUS names the next step (reading layer)');
+ok(/^Reading layer for ages 3 to 90 — done 2026-12-09/.test(I.en.road[6]) && /^3 至 90 歲閱讀層 — 2026-12-09 完成/.test(I.zh.road[6]), 'ROADMAP item 7 (reading layer) marked done');
+ok(/^Next — Hong Kong section numbers/.test(I.en.road[7]) && /^下一步 — 經 HKLII/.test(I.zh.road[7]), 'ROADMAP names the next step (HK section numbers via HKLII, D7 item 2)');
+ok(/Next: Hong Kong section numbers/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：經 HKLII 補香港'), 'STATUS names the next step (HK section numbers)');
+ok(!/Next: the reading layer/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：3 至 90 歲閱讀層') && /reading layer went live on 2026-12-09/.test(I.en.statusBody) && I.zh.statusBody.includes('閱讀層已於 2026-12-09 上線'), 'STATUS records the reading layer as live, no longer next');
 ok(!/Next: a second round of grilling/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：第二輪 grilling'), 'STATUS no longer lists grilling round 2 as next');
 ok(/review-due\.json/.test(I.en.statusBody) && I.zh.statusBody.includes('review-due.json'), 'STATUS body points at the published due dates');
 ok(!/Next: marriage or divorce/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：結婚或離婚'), 'STATUS no longer lists pack 3 as only "next"');
 const dec = fs.readFileSync(path.join(__dirname, 'DECISIONS.md'), 'utf8');
-['D1', 'D2', 'D3', 'D4', 'D7', 'D8', 'D9'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
+['D1', 'D2', 'D3', 'D4', 'D7', 'D8', 'D9', 'D10'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
 ok(/Space[\s\S]*started on 2026-12-06/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-06 起步'), 'STATUS body says the Space has started');
 ok(/^Space\b.*started 2026-12-06/.test(I.en.road[1]) && /^Space\b.*起步/.test(I.zh.road[1]), 'ROADMAP item 2 (Space) marked started');
 ok(!/Next: the Space/.test(I.en.statusBody), 'STATUS no longer lists the Space as only "next"');
@@ -302,7 +357,7 @@ ok(L.sectionsEn('ss. 99 and 100').join() === '99,100' && L.sectionsEn('ss. 21, 2
 
 // Rendering: escaping in attributes, review-log order, filter links.
 (() => {
-  const c = clone(good); c.sources[0].url = 'https://www.clic.org.hk/"onmouseover="alert(1)'; c.reviews.forEach(r => { r.against = r.against.map(u => u === good.sources[0].url ? c.sources[0].url : u); });
+  const c = clone(good); c.sources[0].url = 'https://www.clic.org.hk/"onmouseover="alert(1)'; c.reviews.forEach(r => { if (r.against) r.against = r.against.map(u => u === good.sources[0].url ? c.sources[0].url : u); });
   const h = L.renderCard(c, 'en', false);
   ok(!h.includes('"onmouseover="') && h.includes('&quot;onmouseover=&quot;'), 'quote in a source url is escaped inside href');
   const z = clone(good); z.reviews[0].gaps.zh = '<b>x</b>';

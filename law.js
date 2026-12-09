@@ -10,6 +10,8 @@
  *  - Every card carries its public review log (`reviews`): when, by whom, against which of its own
  *    sources, what was checked and what was NOT verified. Its newest review date IS `checked` —
  *    a `checked` date with no review behind it is refused.
+ *  - Every card has a child line (`kid`, EN + 繁中, DECISIONS.md D10): short, and every figure in it is already on
+ *    the card. A wording-only review (`scope: 'reading'`) is logged but never moves `checked` or counts as a re-check.
  *  - URL is state: ?place=hk|ab filters, ?lang=zh picks the language, #<card-id> opens a card.
  * Plain script, no build, no dependencies. Exposes window.OpenLaw and module.exports.
  */
@@ -77,6 +79,42 @@
     while ((m = re.exec(text))) m[1].split('、').forEach(function (x) { x = x.trim(); if (x) out.push(x); });
     return out;
   }
+  // D10 (2026-12-09): a review with scope 'reading' checked only the card's own wording (the child line), not its
+  // sources. It is logged, but it does not move `checked`, restart the review window, read sections (D2/D9)
+  // or count as a re-check for the third-place gate (D7). Only source reviews do.
+  function isReadingReview(r) { return !!r && r.scope === 'reading'; }
+  function sourceReviews(card) { return (Array.isArray(card && card.reviews) ? card.reviews : []).filter(function (r) { return r && !isReadingReview(r); }); }
+  function newestSourceReview(card) {
+    return sourceReviews(card).slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; })[0];
+  }
+
+  // D10: the reading layer for ages 3 to 90 — one plain line a child can follow (`kid`, EN + 繁中).
+  // It restates the card: every figure in it (a digit, or a spelled-out / Chinese number with a unit)
+  // must already appear in the same language's reviewed text (oneLine, law, options, mistake, advanced). No new law, no new number.
+  var KID_MAX = { en: 130, zh: 50 };
+  var EN_NUMBER_WORDS = ['zero', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    'fifteen', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'ninety', 'hundred', 'thousand', 'million'];
+  function figures(text, lang) {
+    var t = String(text || ''), out = (t.match(/\d[\d,.]*\d|\d/g) || []).map(function (x) { return x.replace(/,/g, ''); });
+    if (lang === 'en') (t.toLowerCase().match(/[a-z]+/g) || []).forEach(function (w) { if (EN_NUMBER_WORDS.indexOf(w) >= 0) out.push(w); });
+    if (lang === 'zh') (t.match(/[零一二三四五六七八九十百千萬兩]+\s*(?:個月|個星期|星期|週|周|日|天|年|月|元|蚊|歲|%|厘)/g) || []).forEach(function (x) { out.push(x.replace(/\s+/g, '')); });
+    return out;
+  }
+  function kidProblems(card) {
+    var p = [];
+    ['en', 'zh'].forEach(function (l) {
+      var t = card[l];
+      if (!t || typeof t !== 'object') return;
+      if (!nonEmpty(t.kid)) { p.push(l + '.kid missing — every card needs one plain line a child can follow (D10)'); return; }
+      var len = Array.from(t.kid.trim()).length;
+      if (len > KID_MAX[l]) p.push(l + '.kid is ' + len + ' characters; keep it under ' + KID_MAX[l]);
+      if (t.kid.trim() === String(t.oneLine || '').trim()) p.push(l + '.kid must say it more simply than oneLine, not repeat it');
+      var known = figures([].concat(t.oneLine || [], t.law || [], t.options || [], t.mistake || [], t.advanced || []).join(' '), l);
+      figures(t.kid, l).forEach(function (f) { if (known.indexOf(f) < 0) p.push(l + '.kid states "' + f + '", which is nowhere else on the card — the child line adds no new figure'); });
+    });
+    return p;
+  }
+
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }).sort(); }
 
   // Decision 2026-12-07 (DECISIONS.md D2): a section number is shown only where the newest review read it
@@ -86,7 +124,7 @@
     if (!card.en || !card.zh || !Array.isArray(card.en.advanced) || !Array.isArray(card.zh.advanced) || !Array.isArray(card.reviews)) return p;
     var en = uniq(sectionsEn(card.en.advanced.join(' '))), zh = uniq(sectionsZh(card.zh.advanced.join(' ')));
     if (en.join('|') !== zh.join('|')) p.push('advanced: EN and 繁中 cite different sections (' + en.join(', ') + ' vs ' + zh.join(', ') + ')');
-    var newest = card.reviews.slice().sort(function (a, b) { return a && b && a.date < b.date ? 1 : -1; })[0];
+    var newest = newestSourceReview(card);
     var read = newest ? sectionsEn([(newest.what || {}).en, (newest.fixed || {}).en].join(' ')) : [];
     en.forEach(function (x) { if (read.indexOf(x) < 0) p.push('advanced cites s. ' + x + ' but the newest review did not read it — cite the Part or ordinance instead'); });
     // D9 (2026-12-08): a card that cites no section number must say so in its newest review's gaps (EN + 繁中) —
@@ -106,14 +144,16 @@
       link: 'Link to this card', filter: 'Show cards for', none: 'No cards for this place yet.',
       howChecked: 'How this was checked', reviewN: function (n) { return n === 1 ? '1 review' : n + ' reviews'; },
       by: 'Checked by', against: 'Against', what: 'What was checked', fixed: 'Corrected in this check', gaps: 'Not verified',
-      logNone: 'No reviews yet.', colon: ': ', related: 'Related', next: 'Next check due by' },
+      logNone: 'No reviews yet.', colon: ': ', related: 'Related', next: 'Next check due by',
+      kid: 'Said simply', reading: 'Wording check — sources not re-read', ownText: 'This card’s own text' },
     zh: { all: '所有地方', law: '法律點講', options: '你可以點做', mistake: '人哋通常錯喺邊',
       advanced: '真正條文', sources: '自己核實', checked: '已對照官方來源核實',
       notAdvice: '係教育，唔係法律意見。你自己嘅個案 — 尤其涉及限期、金錢或者住屋 — 請搵律師或者上面列出嘅機構。',
       link: '連結到呢張卡', filter: '顯示邊度嘅卡', none: '呢個地方暫時未有卡。',
       howChecked: '點樣核實', reviewN: function (n) { return n + ' 次覆核'; },
       by: '核實者', against: '對照', what: '核實咗咩', fixed: '今次更正咗', gaps: '未核實',
-      logNone: '暫時未有覆核紀錄。', colon: '：', related: '相關', next: '下次核實限期' }
+      logNone: '暫時未有覆核紀錄。', colon: '：', related: '相關', next: '下次核實限期',
+      kid: '簡單講', reading: '字眼覆核 — 未重新核對來源', ownText: '呢張卡本身嘅內容' }
   };
 
   function host(u) {
@@ -168,7 +208,8 @@
       if (!s || !isOfficialSource(s.url)) p.push('source ' + i + ' is not an official https source');
       if (!s || !nonEmpty(s.en) || !nonEmpty(s.zh)) p.push('source ' + i + ' needs en + zh label');
     });
-    reviewProblems(card).forEach(function (x) { p.push(x); });
+    reviewProblems(card, now).forEach(function (x) { p.push(x); });
+    kidProblems(card).forEach(function (x) { p.push(x); });
     relatedProblems(card).forEach(function (x) { p.push(x); });
     sectionProblems(card).forEach(function (x) { p.push(x); });
     return p;
@@ -195,13 +236,26 @@
   function bothLangs(o) { return o && typeof o === 'object' && nonEmpty(o.en) && nonEmpty(o.zh); }
 
   // The review log: the trust record behind `checked`.
-  function reviewProblems(card) {
+  function reviewProblems(card, now) {
     var p = [], urls = (Array.isArray(card.sources) ? card.sources : []).map(function (s) { return s && s.url; });
     if (!Array.isArray(card.reviews) || !card.reviews.length) return ['needs a review log (reviews)'];
     var newest = '';
     card.reviews.forEach(function (r, i) {
       var n = 'review ' + i + ' ';
       if (!r || typeof r !== 'object') { p.push(n + 'not an object'); return; }
+      if (r.scope !== undefined && r.scope !== 'reading') p.push(n + 'scope, if present, must be "reading"');
+      if (isReadingReview(r)) {
+        // D10: a reading review checks the card's own words only; it names no source and says so in its gaps.
+        if (!validDate(r.date)) p.push(n + 'date must be YYYY-MM-DD');
+        else if (((now || new Date()) - Date.parse(r.date + 'T00:00:00Z')) / 86400000 < -1) p.push(n + 'date is in the future');
+        if (!bothLangs(r.by)) p.push(n + 'needs who checked (by, en + zh)');
+        if (!bothLangs(r.what)) p.push(n + 'needs what was checked (en + zh)');
+        if (r.against !== undefined) p.push(n + 'is a reading review: it was checked against the card’s own text, so it names no source (no against)');
+        if (r.fixed !== undefined && !bothLangs(r.fixed)) p.push(n + 'fixed, if present, needs en + zh');
+        if (!(r.gaps && /sources were not re-read/i.test(r.gaps.en || '') && /未重新核對來源/.test(r.gaps.zh || '')))
+          p.push(n + 'is a reading review: its gaps must say the sources were not re-read (EN "sources were not re-read", 繁中 "未重新核對來源")');
+        return;
+      }
       if (!validDate(r.date)) p.push(n + 'date must be YYYY-MM-DD');
       else if (r.date > newest) newest = r.date;
       if (!bothLangs(r.by)) p.push(n + 'needs who checked (by, en + zh)');
@@ -211,7 +265,8 @@
       if (!Array.isArray(r.against) || !r.against.length) p.push(n + 'needs the sources it was checked against');
       else r.against.forEach(function (u) { if (urls.indexOf(u) < 0) p.push(n + 'checked against a source not on the card: ' + u); });
     });
-    if (newest && validDate(card.checked) && newest !== card.checked) p.push('checked (' + card.checked + ') must equal the newest review date (' + newest + ')');
+    if (!sourceReviews(card).length) p.push('needs at least one review against its sources (a reading review alone is not a check of the law)');
+    if (newest && validDate(card.checked) && newest !== card.checked) p.push('checked (' + card.checked + ') must equal the newest source review date (' + newest + ')');
     return p;
   }
 
@@ -268,6 +323,7 @@
       '<div class="law-top"><span class="place ' + pl.cls + '" data-place-label="' + esc(card.place) + '">' + esc(pl[lang]) + '</span>' +
       '<a class="permalink" href="#' + esc(card.id) + '" aria-label="' + esc(u.link) + '">#</a></div>' +
       '<p class="one-line">' + esc(t.oneLine) + '</p>' +
+      (nonEmpty(t.kid) ? '<p class="kid" data-kid><span class="kid-label">' + esc(u.kid) + esc(u.colon) + '</span>' + esc(t.kid) + '</p>' : '') +
       '<h4>' + esc(u.law) + '</h4>' + list(t.law) +
       '<h4>' + esc(u.options) + '</h4>' + list(t.options) +
       '<h4>' + esc(u.mistake) + '</h4><p class="mistake">' + esc(t.mistake) + '</p>' +
@@ -305,13 +361,14 @@
     return '<details class="review-log"><summary>' + esc(u.howChecked) + ' · ' + esc(u.reviewN(rs.length)) + '</summary><ol class="reviews">' +
       rs.map(function (r) {
         return '<li class="review" data-review-date="' + esc(r.date) + '"><p class="review-head"><time datetime="' + esc(r.date) + '">' + esc(r.date) + '</time> · ' +
-          esc(u.by) + esc(u.colon) + esc(r.by[lang]) + '</p>' +
+          esc(u.by) + esc(u.colon) + esc(r.by[lang]) +
+          (isReadingReview(r) ? ' · <span class="review-scope" data-review-scope="reading">' + esc(u.reading) + '</span>' : '') + '</p>' +
           '<dl><dt>' + esc(u.what) + '</dt><dd>' + esc(r.what[lang]) + '</dd>' +
           (r.fixed ? '<dt>' + esc(u.fixed) + '</dt><dd>' + esc(r.fixed[lang]) + '</dd>' : '') +
           '<dt>' + esc(u.gaps) + '</dt><dd class="gaps">' + esc(r.gaps[lang]) + '</dd>' +
-          '<dt>' + esc(u.against) + '</dt><dd><ul>' + r.against.map(function (x) {
+          '<dt>' + esc(u.against) + '</dt><dd>' + (isReadingReview(r) ? esc(u.ownText) : '<ul>' + r.against.map(function (x) {
             return '<li><a href="' + esc(x) + '" rel="noopener" target="_blank">' + esc(sourceLabel(card, x, lang)) + '</a></li>';
-          }).join('') + '</ul></dd></dl></li>';
+          }).join('') + '</ul>') + '</dd></dl></li>';
       }).join('') + '</ol></details>';
   }
 
@@ -356,7 +413,8 @@
 
   var API = {
     PLACES: PLACES, OFFICIAL_HOSTS: OFFICIAL_HOSTS, REVIEW_DAYS: REVIEW_DAYS, UI: UI, reviewDays: reviewDays, reviewDue: reviewDue, dueSoon: dueSoon,
-    situationProblems: situationProblems, sectionProblems: sectionProblems, sectionsEn: sectionsEn, sectionsZh: sectionsZh,
+    situationProblems: situationProblems, kidProblems: kidProblems, figures: figures, KID_MAX: KID_MAX,
+    isReadingReview: isReadingReview, sourceReviews: sourceReviews, newestSourceReview: newestSourceReview, sectionProblems: sectionProblems, sectionsEn: sectionsEn, sectionsZh: sectionsZh,
     isOfficialSource: isOfficialSource, isBridge: isBridge, relatedProblems: relatedProblems, BRIDGE_HOSTS: BRIDGE_HOSTS, validDate: validDate, cardProblems: cardProblems, reviewProblems: reviewProblems, prepare: prepare,
     readState: readState, writeSearch: writeSearch, renderCard: renderCard, renderFilter: renderFilter,
     renderSituations: renderSituations, renderReviews: renderReviews, renderReviewLog: renderReviewLog, esc: esc

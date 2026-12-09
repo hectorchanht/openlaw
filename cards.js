@@ -5,7 +5,9 @@
  *  - every card has at least one source, all on an official or public-legal-information host;
  *  - every card has EN and 繁中 for every field;
  *  - every card has a `checked` date, within its situation's `reviewDays` (default and max 365);
- *  - every card has a public review log (`reviews`) and its newest review date equals `checked`.
+ *  - every card has a public review log (`reviews`) and its newest source review date equals `checked`;
+ *  - every card has `kid` (EN + 繁中): one plain line a child can follow, restating only what the card says (D10).
+ *    Adding it logs a wording review (`scope: 'reading'`): no sources re-read, so `checked` does not move.
  * Plain data, no build. Exposes window.OPENLAW_CARDS and module.exports.
  */
 (function (root) {
@@ -55,10 +57,27 @@
               "en": "Cap. 7 and Cap. 338 are cited at Part / ordinance level from the CLIC and Judiciary pages; their section numbers were not read in the ordinance text.",
               "zh": "第 7 章同第 338 章只按社區法網及司法機構頁面引用到「部」／條例層面；未喺條例原文逐條核對條號。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-06, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-06 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'Your tenancy agreement decides when the deposit comes back; if your landlord will not pay, you can claim it at the Small Claims Tribunal yourself.',
+          kid: 'A deposit is your money, kept for a while. Your rental paper says when it comes back. If it does not, a small court can help.',
           law: [
             'For an ordinary private flat, no Hong Kong law sets a deadline for returning the deposit. The tenancy agreement says when it is due and what may be taken off it.',
             'Regulated subdivided units (劏房) are different: the landlord must return the deposit within 7 days after you hand the unit back, once any money you owe is settled.'
@@ -76,6 +95,7 @@
         },
         zh: {
           oneLine: '幾時還按金，睇租約點寫；業主唔肯還，你可以自己去小額錢債審裁處追。',
+          kid: '按金係你嘅錢，暫時俾業主保管。幾時還，睇租約；唔還，可以去小額錢債審裁處追。',
           law: [
             '一般私人樓宇，香港法例冇規定業主幾多日內要還按金。幾時還、可以扣咩，由租約決定。',
             '受規管嘅劏房唔同：你交還單位、欠款清咗之後，業主要喺 7 日內還按金。'
@@ -121,10 +141,27 @@
               "en": "Nothing open: every section cited on this card was read in the Act text linked above.",
               "zh": "冇未核實項目：卡上每條引用條文都已喺上面連結嘅法例全文讀過。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-06, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-06 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'Within 10 days of you moving out, your landlord must return the deposit with interest, or give you a written list of deductions and the balance.',
+          kid: 'When you move out, the landlord has 10 days to give your deposit back, or to write down why some was kept.',
           law: [
             'A security deposit can be no more than one month’s rent.',
             'Within 10 days after you give up possession, the landlord must return the deposit plus interest, or give you a statement of account listing deductions and return the rest. If an amount cannot be known yet, they give an estimate in 10 days and the final statement within 30.',
@@ -143,6 +180,7 @@
         },
         zh: {
           oneLine: '你搬走後 10 日內，業主要連利息還按金，或者書面列明扣咗咩、還返餘額。',
+          kid: '你搬走之後，業主有 10 日還按金，或者寫低點解扣咗啲。',
           law: [
             '按金最多一個月租。',
             '你交還單位後 10 日內，業主要連利息還按金，或者俾你一份列明扣款嘅結算單，再還返餘數。如果有啲數一時計唔到，可以 10 日內先俾估算，30 日內俾最終結算。',
@@ -193,10 +231,27 @@
               "en": "Employment Ordinance (Cap. 57) section numbers were not read in the ordinance text, so the card cites Parts only. Whether the Labour Relations Division service is free was not confirmed, so the card does not say \"free\".",
               "zh": "《僱傭條例》（第 57 章）條號未喺條例原文核對，所以卡上只引用到「部」。勞資關係科服務係咪免費未確認，所以卡上冇講「免費」。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-06, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-06 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'Your employer must give the notice in your contract (at least 7 days, or one month if none was agreed) or pay you wages instead — and after 2 or 5 years you may be owed more.',
+          kid: 'If your boss ends your job, they must tell you ahead of time or pay you for that time. Working there longer can mean extra money.',
           law: [
             'Notice: as your contract says, but not less than 7 days. If your contract says nothing about notice, it is at least one month. Either side can pay wages in lieu of notice instead.',
             'On probation: no notice is needed in the first month. After the first month, as agreed but not less than 7 days.',
@@ -216,6 +271,7 @@
         },
         zh: {
           oneLine: '老闆要按合約俾通知期（最少 7 日；合約冇寫就最少一個月），或者俾代通知金 — 做滿 2 年或 5 年，可能仲有錢收。',
+          kid: '老闆唔請你，要預早通知，或者補返嗰段時間嘅人工。做得耐，可能仲有額外嘅錢。',
           law: [
             '通知期：按合約，但最少 7 日。合約冇講通知期，就最少一個月。雙方都可以用代通知金代替。',
             '試用期：頭一個月唔使通知。一個月後按合約，但最少 7 日。',
@@ -261,10 +317,27 @@
               "en": "Nothing open: every section cited on this card was read in the Act text linked above.",
               "zh": "冇未核實項目：卡上每條引用條文都已喺上面連結嘅法例全文讀過。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-06, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-06 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'After 90 days on the job, your employer owes you written notice or termination pay — 1 to 8 weeks depending on how long you worked — and a court may award more.',
+          kid: 'After 90 days at a job, your boss must tell you in writing before letting you go, or pay you instead.',
           law: [
             'Minimum notice from your employer, by length of employment: 90 days or less — none; over 90 days to under 2 years — 1 week; 2 to under 4 years — 2 weeks; 4 to under 6 — 4 weeks; 6 to under 8 — 5 weeks; 8 to under 10 — 6 weeks; 10 years or more — 8 weeks.',
             'Notice must be in writing. The employer can pay termination pay instead of notice, or combine the two.',
@@ -283,6 +356,7 @@
         },
         zh: {
           oneLine: '做滿 90 日之後，老闆要俾書面通知或終止薪酬 — 視乎年資 1 至 8 星期 — 法院仲可能判多啲。',
+          kid: '做滿 90 日之後，老闆要你走之前要書面通知，或者俾錢代替。',
           law: [
             '僱主最低通知期（按年資）：90 日或以下 — 無；超過 90 日至未滿 2 年 — 1 星期；2 至未滿 4 年 — 2 星期；4 至未滿 6 年 — 4 星期；6 至未滿 8 年 — 5 星期；8 至未滿 10 年 — 6 星期；10 年或以上 — 8 星期。',
             '通知一定要書面。僱主可以用終止薪酬代替通知，或者兩者夾埋。',
@@ -333,10 +407,27 @@
               "en": "The subsections of Cap. 30 s. 14 were not read. elegislation.gov.hk refuses scripted clients, so its link is checked by hand, not by the daily automated link check.",
               "zh": "第 30 章 s. 14 嘅分條未讀。elegislation.gov.hk 拒絕程式存取，所以佢嘅連結靠人手檢查，唔喺每日自動連結檢查之內。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-06, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-06 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'Write it, sign it in front of two witnesses who are there at the same time, and never let a beneficiary witness it — and know that getting married cancels it.',
+          kid: 'A will is a paper that says who gets your things. Sign it while two people watch, and they should get nothing from it.',
           law: [
             'You must be 18 or over (narrow exceptions apply).',
             'The will must be in writing and signed by you, with your signature made or acknowledged in front of at least two witnesses present at the same time; each witness then signs in your presence.',
@@ -356,6 +447,7 @@
         },
         zh: {
           oneLine: '寫低、喺兩個同時在場嘅見證人面前簽，見證人唔可以係受益人 — 仲要記住：結婚會令舊遺囑失效。',
+          kid: '遺囑寫明你啲嘢留俾邊個。簽嘅時候要有兩個人喺度睇，佢哋最好唔係分到嘢嘅人。',
           law: [
             '要年滿 18 歲（有少數例外）。',
             '遺囑要書面，由你簽署，簽名要喺最少兩個同時在場嘅見證人面前作出或確認；見證人再喺你面前簽。',
@@ -405,10 +497,27 @@
               "en": "Nothing open: every section cited on this card was read in the Act text linked above.",
               "zh": "冇未核實項目：卡上每條引用條文都已喺上面連結嘅法例全文讀過。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-06, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-06 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'Sign it in front of two witnesses — or write the whole thing by hand and sign it, with no witnesses needed. Marriage does not cancel it; divorce cancels gifts to your ex.',
+          kid: 'A will says who gets your things. Sign it while 2 people watch, or write every word of it by your own hand.',
           law: [
             'You must be 18 or over, with exceptions (for example, if you are married or in an adult interdependent relationship).',
             'Formal will: in writing, signed by you in front of 2 witnesses who are both present at the same time, who then sign in your presence.',
@@ -427,6 +536,7 @@
         },
         zh: {
           oneLine: '喺兩個見證人面前簽 — 或者全份親手寫再簽名，唔使見證人。結婚唔會令遺囑失效；離婚會取消俾前度嘅遺贈。',
+          kid: '遺囑寫明你啲嘢留俾邊個。喺 2 個見證人面前簽，或者全份由你親手寫。',
           law: [
             '要年滿 18 歲，有例外（例如已婚或處於 adult interdependent relationship）。',
             '正式遺囑：書面，由你喺兩個同時在場嘅見證人面前簽署，見證人再喺你面前簽。',
@@ -478,10 +588,27 @@
               "en": "Cap. 174, Cap. 10 and Cap. 73 are cited at ordinance level from the CLIC and Judiciary pages; their section numbers were not read in the ordinance text. Fees and the Official Administrator's commission are not shown on the card.",
               "zh": "第 174 章、第 10 章同第 73 章只按社區法網及司法機構頁面引用到條例層面；未喺條例原文逐條核對條號。卡上冇列收費同遺產管理官佣金。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-08, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-08 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'Register the death within 14 days, then do not touch the money or property until you have the right papers — for a small estate, the government can help you do it without a lawyer.',
+          kid: 'When someone in the family dies, tell the government within 14 days. Do not use their money until you are allowed to.',
           law: [
             'A death from natural causes must be registered within 14 days, usually by a close relative. You need the death certificate for almost everything that follows.',
             'There is no estate duty (inheritance tax) for deaths on or after 11 February 2006.',
@@ -503,6 +630,7 @@
         },
         zh: {
           oneLine: '14 日內登記死亡，未攞到正式文件之前唔好郁死者嘅錢同財產 — 細額遺產，政府可以幫你辦，唔使請律師。',
+          kid: '屋企人過身，14 日內要登記。未有正式文件之前，唔好用佢啲錢。',
           law: [
             '自然死亡要喺 14 日內登記，通常由近親辦。之後差唔多每件事都要用死亡證。',
             '2006 年 2 月 11 日或之後離世，冇遺產稅。',
@@ -559,10 +687,27 @@
               "en": "Court filing fees and the prescribed amount in s. 61(1)(b) are not shown on the card (they change by regulation). Family maintenance claims (Wills and Succession Act Part 5) are not covered yet.",
               "zh": "卡上冇列法院收費同 s. 61(1)(b) 嘅訂明金額（會隨規例改）。家屬贍養申索（Wills and Succession Act 第 5 部）暫未涵蓋。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-08, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-08 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'The funeral home usually registers the death; then whoever the will names — or a family member if there is none — may need a court grant before handling the estate, and must act honestly and distribute it as soon as practicable.',
+          kid: 'When someone dies, the funeral home usually tells the government. The person in charge of their things must be honest.',
           law: [
             'Every death in Alberta must be registered. The Registration of Death form is usually completed at the funeral home, which registers it. It is free within one year.',
             'A personal representative (the executor, or an administrator if there is no will) must act honestly and in good faith, follow the will, take the care a prudent person would, and distribute the estate as soon as practicable.',
@@ -584,6 +729,7 @@
         },
         zh: {
           oneLine: '通常由殯儀館登記死亡；之後遺囑指定嘅人 — 冇遺囑就由家人 — 處理遺產前可能要先攞法院授權，而且要誠實辦事、盡快分配。',
+          kid: '有人過身，通常由殯儀館登記。負責處理遺產嘅人，一定要誠實。',
           law: [
             'Alberta 每宗死亡都要登記。死亡登記表通常喺殯儀館填，由殯儀館登記。一年內登記免費。',
             '遺產代理人（遺囑執行人，冇遺囑就係遺產管理人）要誠實、真誠行事，跟遺囑辦，用審慎嘅人應有嘅謹慎，並喺切實可行範圍內盡快分配遺產。',
@@ -641,10 +787,27 @@
               "en": "Cap. 232, Cap. 383 and Cap. 221 are cited at ordinance level from the CLIC pages; their section numbers were not read in the ordinance text. Legal fees for a private criminal lawyer are not shown — no official source states them.",
               "zh": "第 232 章、第 383 章同第 221 章只按社區法網頁面引用到條例層面；未喺條例原文逐條核對條號。私人刑事律師收費冇列 — 冇官方來源列明。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-08, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-08 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'You have the right to stay silent and to ask for a lawyer before you answer — use both. Unless you are arrested, you do not have to go to the police station.',
+          kid: 'You do not have to answer police questions. You can say: “I want to speak to a lawyer first.”',
           law: [
             'Police may stop someone acting suspiciously and ask for proof of identity; residents aged 15 or over must produce it when asked. A driver must give their name, address and licence number.',
             'Beyond that, you have the right to silence: you may refuse to answer questions. If the police only ask you to “assist” at the station, you do not have to go, and you may leave at any time.',
@@ -666,6 +829,7 @@
         },
         zh: {
           oneLine: '你有權保持緘默，亦有權喺答問題之前要求見律師 — 兩樣都要用。未被拘捕，你唔使跟警察返警署。',
+          kid: '你唔使答警察嘅問題。你可以講：「我想先見律師。」',
           law: [
             '警察可以截停行為可疑嘅人，要求出示身份證明；15 歲或以上嘅居民被要求時要出示。司機要報姓名、地址同駕駛執照號碼。',
             '除此之外，你有緘默權：可以拒絕回答問題。如果警察只係請你返警署「協助調查」，你冇責任去，亦可以隨時離開。',
@@ -717,10 +881,27 @@
               "en": "The right to silence is stated from Legal Aid Alberta and the s. 7 guarantee; the Supreme Court cases that define its reach were not read. Whether a lawyer may sit in on the interview is not stated on this card — not verified. The Brydges phone number is not shown: police must give it to you.",
               "zh": "緘默權按 Legal Aid Alberta 同 s. 7 保障寫；界定其範圍嘅最高法院案例未讀。問話時律師可唔可以在場，呢張卡冇講 — 未核實。Brydges 熱線號碼冇列：警察有責任俾你。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-08, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-08 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'If you are arrested or detained, police must tell you why and that you can call a lawyer — a free one, 24/7. Call before you say anything.',
+          kid: 'If police hold you, they must tell you why. Before you say anything, you can call a lawyer for free, any time.',
           law: [
             'On arrest or detention you have the right to be told promptly why, and to retain and instruct a lawyer without delay — and to be told of that right.',
             'You have the right to silence: you do not have to answer police questions, and anything you say can be used as evidence later.',
@@ -739,6 +920,7 @@
         },
         zh: {
           oneLine: '你被捕或被拘留，警察要話你知點解，同埋你可以打俾律師 — 有免費嘅，24 小時都有。講任何嘢之前先打。',
+          kid: '警察扣留你，要話你知點解。講嘢之前，你可以免費打俾律師，幾時都得。',
           law: [
             '被捕或被拘留時，你有權即時知道原因，有權不受延誤聘請及指示律師 — 而且警察要話你知有呢個權利。',
             '你有緘默權：唔使答警察嘅問題，你講嘅任何嘢之後都可以用作證據。',
@@ -789,10 +971,27 @@
               "en": "The Matrimonial Causes Ordinance (Cap. 179), Marriage Ordinance (Cap. 181), Matrimonial Proceedings and Property Ordinance (Cap. 192) and Wills Ordinance (Cap. 30) are cited at ordinance level from CLIC; their section numbers were not read in the ordinance text. Court fees, maintenance and how property is divided are not on this card.",
               "zh": "《婚姻訴訟條例》（第 179 章）、《婚姻條例》（第 181 章）、《婚姻法律程序與財產條例》（第 192 章）同《遺囑條例》（第 30 章）只按社區法網引用到條例層面；未喺條例原文逐條核對條號。卡上冇列法院收費、贍養費同財產點分。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-08, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-08 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'Getting married cancels your existing will; getting divorced takes at least a year of marriage and a reason the court accepts — and you can apply together with your spouse.',
+          kid: 'Getting married cancels an old will, so make a new one. A divorce usually cannot start in the first year of marriage.',
           law: [
             'To marry, one of you gives a notice of intended marriage to the Marriage Registry. After it has been shown for at least 15 clear days you may marry, within three months of the notice, in front of at least two witnesses.',
             'Marriage automatically revokes a will you made before it, unless the will was made with that marriage in mind.',
@@ -816,6 +1015,7 @@
         },
         zh: {
           oneLine: '結婚會令你原有嘅遺囑作廢；離婚要結婚滿一年、有法院接受嘅理由 — 而且可以同配偶一齊申請。',
+          kid: '結婚會令舊遺囑作廢，要立過份新嘅。結婚頭一年，通常唔可以申請離婚。',
           law: [
             '結婚：其中一方向婚姻登記處遞交擬結婚通知書。通知書展示最少 15 個整日之後先可以結婚，要喺通知日起三個月內，喺最少兩名證人面前舉行。',
             '結婚會自動撤銷婚前立嘅遺囑，除非嗰份遺囑係為呢段婚姻而立。',
@@ -875,10 +1075,27 @@
               "en": "Court fees and the federal child support amounts are not on this card. The Wills and Succession Act points (marriage does not revoke a will; divorce cancels gifts to the ex) were read for the will card, not re-read here. Adult interdependent partners (common-law) are only mentioned, not covered.",
               "zh": "卡上冇列法院收費同聯邦子女撫養費金額。Wills and Succession Act 嘅要點（結婚唔撤銷遺囑；離婚取消俾前配偶嘅贈與）係為立遺囑卡讀過，今次冇重讀。成年相互依存伴侶（同居）只提及，未有詳述。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-08, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-08 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'You can file for divorce as soon as you separate, but the court grants it only after a year apart — and you have just 2 years after the divorce to claim your share of the property.',
+          kid: 'A court gives a divorce after a year of living apart. After the divorce, you have 2 years to ask for your share of things.',
           law: [
             'To marry you need a valid Alberta marriage licence, and two adult witnesses must be there with the officiant. The officiant sends the registration to Vital Statistics within 48 hours.',
             'Divorce is federal law (the Divorce Act). An Alberta court can hear it if you or your spouse has lived in Alberta for at least a year before you start.',
@@ -901,6 +1118,7 @@
         },
         zh: {
           oneLine: '分開之後即刻可以入紙離婚，但要分開滿一年法院先會批 — 而離婚判決後只有 2 年時間去申索你嗰份財產。',
+          kid: '通常要分開住滿一年，法院先批離婚。離婚之後，你有 2 年時間追討你嗰份財產。',
           law: [
             '結婚要有有效嘅 Alberta 結婚許可證，兩名成年證人要同主婚人一齊在場。主婚人會喺 48 小時內將登記送交 Vital Statistics。',
             '離婚屬聯邦法律（Divorce Act）。你或者配偶開始程序之前已喺 Alberta 住滿最少一年，Alberta 法院先可以審理。',
@@ -960,10 +1178,27 @@
               "en": "The Sale of Goods Ordinance (Cap. 26), Trade Descriptions Ordinance (Cap. 362), Small Claims Tribunal Ordinance (Cap. 338) and Consumer Council Ordinance (Cap. 216) are cited at ordinance level from CLIC and the Judiciary; their section numbers were not read in the ordinance text. Tribunal fees and the time limit to sue are not on this card. Services (repairs, cleaning) are only mentioned.",
               "zh": "《貨品售賣條例》（第 26 章）、《商品說明條例》（第 362 章）、《小額錢債審裁處條例》（第 338 章）同《消費者委員會條例》（第 216 章）只按社區法網及司法機構頁面引用到條例層面；未喺條例原文逐條核對條號。卡上冇列審裁處收費同起訴時限。服務（維修、洗衣）只係提及。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-08, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-08 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'Faulty, unfit or not as described? Reject it quickly and ask for your money back — and if the shop refuses, you can claim up to HK$75,000 at the Small Claims Tribunal yourself.',
+          kid: 'If something you bought is broken or not what you were told, say so quickly and ask for your money back.',
           law: [
             'Goods you buy must be of satisfactory quality, fit for their purpose (including a purpose you told the seller about) and match their description or sample.',
             'If they are not, you can reject them and get your money back — but say so clearly and promptly. Keeping goods for a reasonable time without complaining counts as accepting them; after that you may get compensation but not a full refund.',
@@ -987,6 +1222,7 @@
         },
         zh: {
           oneLine: '貨品有毛病、唔啱用或者同描述唔符？盡快拒收要求退款 — 商戶唔肯，你可以自己去小額錢債審裁處追討最多 HK$75,000。',
+          kid: '買咗嘅嘢壞咗，或者同講嘅唔同，要快啲講，要求退錢。',
           law: [
             '你買嘅貨品要有令人滿意嘅品質、適合用途（包括你話俾賣方知嘅用途），而且要同描述或樣本相符。',
             '唔符合嘅話，你可以拒收並取回貨款 — 但要清楚、盡快講。保留貨品一段合理時間而冇投訴，就當你接受咗；之後你或者可以攞賠償，但未必可以全數退款。',
@@ -1045,10 +1281,27 @@
               "en": "Court filing fees, the general time limit to sue (Limitations Act) and special contracts (door-to-door, online, vehicles, time shares) are not on this card. Exactly when the one-year notice period starts was not settled from the text — the card says to give notice promptly. No case law read.",
               "zh": "卡上冇列法院入紙費、一般起訴時限（Limitations Act）同特別合約（上門推銷、網購、汽車、分時度假）。一年通知期幾時開始計，未能單憑條文確定 — 卡上只叫你盡快通知。未讀案例。"
             }
+          },
+          {
+            "date": "2026-12-09",
+            "scope": "reading",
+            "by": {
+              "en": "Dawn Studio — AI-assisted wording check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助字眼覆核；未經律師覆核"
+            },
+            "what": {
+              "en": "Added the plain line for ages 3 to 90 (EN + 繁中) and checked it against this card’s own text: it states no fact, figure or step the card does not already state.",
+              "zh": "加入 3 至 90 歲都睇得明嘅一句（英文 + 繁中），並對照呢張卡本身內容核對：冇講任何卡上未有嘅事實、數字或者步驟。"
+            },
+            "gaps": {
+              "en": "The sources were not re-read in this check, so it is not a re-check of the law: the card’s facts still rest on its source review of 2026-12-08, and its next-check date does not move.",
+              "zh": "今次未重新核對來源，所以唔算重新核實法律：卡上事實仍然以 2026-12-08 對照來源嘅覆核為準，下次核實限期不變。"
+            }
           }
         ],
         en: {
           oneLine: 'If a business misled or pressured you, Alberta law lets you cancel the deal at no cost — and no contract term can take that right away. Claims up to $100,000 go to the Alberta Court of Justice.',
+          kid: 'If a business tricked you or pushed you to buy, you can undo the deal, and it costs you nothing.',
           law: [
             'Goods bought from a business that sells them must be of merchantable quality, and fit for any purpose you told the seller about — unless you examined them and the defect was one you should have seen.',
             'Unfair practices are banned before, during or after a sale — for example false or misleading claims about quality or price, pressure selling, or charging more than 10% (up to $100) over an estimate without your agreement.',
@@ -1069,6 +1322,7 @@
         },
         zh: {
           oneLine: '商戶誤導或者迫你買，Alberta 法律容許你免費取消交易 — 任何合約條款都唔可以奪走呢個權利。$100,000 或以下嘅申索去 Alberta Court of Justice。',
+          kid: '商戶呃你或者迫你買，你可以取消交易，唔使俾任何費用。',
           law: [
             '向有賣呢類貨品嘅商戶買嘢，貨品要有可商售嘅品質，並適合你話俾賣方知嘅用途 — 除非你檢查過，而嗰個毛病係你應該睇到嘅。',
             '交易之前、期間或之後都唔准用不公平手法 — 例如對品質或價錢作虛假或誤導性聲稱、迫銷，或者未經你同意收超過報價 10%（上限 $100）。',
