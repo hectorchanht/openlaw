@@ -17,6 +17,7 @@ Space started (2026-12-06): a public review log on every card and one list on th
 - `law.js` — card core: validates every card, renders it, reads/writes URL state (`?place=hk|ab`, `?lang=zh`, `#<card-id>`).
 - `prerender.js` — `node prerender.js` writes the cards and the review log into `index.html` so they show before any script runs.
 - `review-due.json` — written by `prerender.js`: when each card's review window closes (D8), for schedulers to read.
+- `scripts/make-icons.mjs` — `node scripts/make-icons.mjs` re-renders the app icons from the favicon mark (artwork ~66% on black, maskable ~58%; design lint T3). `test.js` decodes the PNGs and fails a full-bleed icon or a missing maskable entry.
 - `DECISIONS.md` — product decisions (grilling): what, why, which code enforces it.
 - `test.js` — `node test.js` (offline seams) · `node test.js --live` (also every source link answers 200). CI runs `--live` on every push and daily.
 

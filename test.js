@@ -528,6 +528,59 @@ ok(L.readState('?utm=%&place=ab&lang=zh', '#ab-will').place === 'ab' && L.readSt
   ok(/querySelectorAll\("details:not\(\.review-log\)"\)/.test(html), 'T17: following a #card link opens that card');
 })();
 
+// --- T3 (conv-411): app icons — artwork ~66% centred on black, a maskable icon of its own ----------
+// Made by scripts/make-icons.mjs. Decodes the PNGs here (8-bit RGB/RGBA, non-interlaced) so a hand-swapped
+// full-bleed icon or a manifest that drops the maskable entry fails offline, not only in the fleet lint.
+(() => {
+  const zlib = require('zlib');
+  function png(file) {
+    const b = fs.readFileSync(path.join(__dirname, file));
+    if (b.toString('latin1', 1, 4) !== 'PNG') return null;
+    let o = 8, w, h, ch, idat = [];
+    while (o < b.length) {
+      const len = b.readUInt32BE(o), type = b.toString('latin1', o + 4, o + 8), d = b.subarray(o + 8, o + 8 + len);
+      if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); if (d[8] !== 8 || d[12] !== 0) return { w, h }; ch = { 2: 3, 6: 4 }[d[9]]; if (!ch) return { w, h }; }
+      if (type === 'IDAT') idat.push(d);
+      o += 12 + len;
+    }
+    const raw = zlib.inflateSync(Buffer.concat(idat)), stride = w * ch, px = Buffer.alloc(h * stride);
+    for (let y = 0; y < h; y++) {
+      const f = raw[y * (stride + 1)], row = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+      for (let x = 0; x < stride; x++) {
+        const a = x >= ch ? px[y * stride + x - ch] : 0, up = y ? px[(y - 1) * stride + x] : 0, c = y && x >= ch ? px[(y - 1) * stride + x - ch] : 0;
+        const p = a + up - c, pr = Math.abs(p - a) <= Math.abs(p - up) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - up) <= Math.abs(p - c) ? up : c;
+        px[y * stride + x] = (row[x] + [0, a, up, (a + up) >> 1, pr][f]) & 255;
+      }
+    }
+    const dark = (x, y) => { const i = y * stride + x * ch; return px[i] < 40 && px[i + 1] < 40 && px[i + 2] < 40 && (ch < 4 || px[i + 3] > 250); };
+    let x0 = w, y0 = h, x1 = -1, y1 = -1, ring = 0, n = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!dark(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) { n++; if (dark(x, y)) ring++; }
+    }
+    return { w, h, ring: ring / n, cover: x1 < 0 ? 0 : Math.max((x1 - x0 + 1) / w, (y1 - y0 + 1) / h), off: x1 < 0 ? 0 : Math.max(Math.abs((x0 + x1) / 2 - w / 2) / w, Math.abs((y0 + y1) / 2 - h / 2) / h) };
+  }
+  let man = null;
+  try { man = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.webmanifest'), 'utf8')); } catch (e) {}
+  ok(man && Array.isArray(man.icons), 'T3: site.webmanifest parses and lists icons');
+  const icons = (man && man.icons) || [];
+  const mask = icons.filter(i => /maskable/.test(i.purpose || '')), any = icons.filter(i => !/maskable/.test(i.purpose || ''));
+  ok(mask.length > 0, 'T3: manifest lists an icon with purpose "maskable"');
+  ok(mask.every(m => !any.some(a => a.src === m.src)), 'T3: the maskable icon is its own file, not the regular icon');
+  ok(/rel="manifest" href="\/site\.webmanifest"/.test(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8')), 'T3: index.html links the manifest');
+  icons.concat([{ src: '/apple-touch-icon.png' }]).forEach(i => {
+    const f = i.src.replace(/^\//, ''), kind = /maskable/.test(i.purpose || '') ? 'maskable' : 'any';
+    const p = fs.existsSync(path.join(__dirname, f)) ? png(f) : null;
+    ok(p && p.ring !== undefined, 'T3: ' + f + ' exists and decodes as an 8-bit PNG');
+    if (!p || p.ring === undefined) return;
+    if (i.sizes) ok(i.sizes === p.w + 'x' + p.h, 'T3: ' + f + ' is ' + i.sizes + ' as declared (' + p.w + 'x' + p.h + ')');
+    const [lo, hi] = kind === 'maskable' ? [0.35, 0.8] : [0.5, 0.82];
+    ok(p.ring >= 0.97, 'T3: ' + f + ' has a black surround (' + (p.ring * 100).toFixed(0) + '% of the edge)');
+    ok(p.cover >= lo && p.cover <= hi, 'T3: ' + f + ' (' + kind + ') artwork covers ' + (p.cover * 100).toFixed(0) + '% (' + lo * 100 + '–' + hi * 100 + '%)');
+    ok(p.off <= 0.05, 'T3: ' + f + ' artwork is centred (off by ' + (p.off * 100).toFixed(1) + '%)');
+  });
+})();
+
 // Hosts that wall off scripted clients. A walled answer from one of these (403 / 429 / timeout) is not a
 // dead link: it is reported as "check by hand" on every --live run (a ::warning:: in GitHub Actions), never
 // skipped silently. A 404 / 410 / 5xx from them still fails. Every entry names the date it was seen and why;
@@ -583,7 +636,7 @@ async function live() {
       ok(new RegExp("id: *'" + anchor.slice(5) + "'").test(src) && /id="hall-' \+ h\.id/.test(src), 'live bridge anchor #' + anchor + ' still exists on ' + origin);
     }
   }
-  for (const f of ['index.html', 'cards.js', 'law.js', 'review-due.json']) {
+  for (const f of ['index.html', 'cards.js', 'law.js', 'review-due.json', 'site.webmanifest', 'icon-512.png', 'icon-maskable-512.png']) {
     const local = crypto.createHash('md5').update(fs.readFileSync(path.join(__dirname, f))).digest('hex');
     let remote = '';
     try { remote = crypto.createHash('md5').update(Buffer.from(await (await fetch('https://openlaw.dawnstudio.app/' + (f === 'index.html' ? '' : f), { cache: 'no-store' })).arrayBuffer())).digest('hex'); } catch (e) {}
