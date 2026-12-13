@@ -528,19 +528,49 @@ ok(L.readState('?utm=%&place=ab&lang=zh', '#ab-will').place === 'ab' && L.readSt
   ok(/querySelectorAll\("details:not\(\.review-log\)"\)/.test(html), 'T17: following a #card link opens that card');
 })();
 
+// Hosts that wall off scripted clients. A walled answer from one of these (403 / 429 / timeout) is not a
+// dead link: it is reported as "check by hand" on every --live run (a ::warning:: in GitHub Actions), never
+// skipped silently. A 404 / 410 / 5xx from them still fails. Every entry names the date it was seen and why;
+// an entry older than MANUAL_MAX_DAYS fails the offline tests, so someone re-probes the host and renews or drops it.
+const MANUAL_HOSTS = [
+  { host: 'www.elegislation.gov.hk', since: '2026-12-06', why: 'blocks scripted clients' },
+  { host: 'laws-lois.justice.gc.ca', since: '2026-12-12', why: 'Cloudflare managed challenge (403, cf-mitigated: challenge) on every scripted fetch' },
+  { host: 'www.hklii.hk', since: '2026-12-12', why: 'some pages hang past 20 s for scripted clients while others answer 200 (throttling)' },
+];
+const MANUAL_MAX_DAYS = 90;
+const manualFor = u => MANUAL_HOSTS.find(m => new URL(u).host === m.host);
+const walled = st => st === 403 || st === 429 || /^ERR /.test(String(st));
+(() => {
+  const hosts = new Set(data.cards.flatMap(c => c.sources.map(s => new URL(s.url).host)));
+  MANUAL_HOSTS.forEach(m => {
+    ok(/^\d{4}-\d{2}-\d{2}$/.test(m.since) && m.why && m.why.length > 10, 'manual-check host ' + m.host + ' has a date and a reason');
+    ok(hosts.has(m.host), 'manual-check host ' + m.host + ' is still a source host (drop stale entries)');
+    ok((new Date() - new Date(m.since)) / 864e5 <= MANUAL_MAX_DAYS, 'manual-check host ' + m.host + ' was re-probed within ' + MANUAL_MAX_DAYS + ' days (since ' + m.since + ') — re-run --live, renew or drop it');
+  });
+  ok(!walled(200) && !walled(404) && !walled(410) && !walled(500) && walled(403) && walled(429) && walled('ERR timeout'), 'only 403 / 429 / network errors count as walled; 404 / 410 / 5xx stay failures');
+  ok(MANUAL_HOSTS.length < hosts.size, 'manual-check hosts are the exception: most source hosts are still checked by script');
+})();
+
 async function live() {
   const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh) OpenLaw-source-check' };
   const urls = [...new Set(data.cards.flatMap(c => c.sources.map(s => s.url)))];
-  // elegislation.gov.hk blocks scripted clients; it is checked by hand.
+  let manual = 0;
   for (const u of urls) {
-    if (/elegislation\.gov\.hk/.test(u)) continue;
+    const m = manualFor(u);
     let st = 0;
     for (let attempt = 0; attempt < 3 && st !== 200; attempt++) { // one network blip is not a dead link; three is
-      if (attempt) await new Promise(r => setTimeout(r, 2000));
+      if (attempt) await new Promise(r => setTimeout(r, 2000 * attempt));
       try { st = (await fetch(u, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20000) })).status; } catch (e) { st = 'ERR ' + e.message; }
+      if (m && walled(st)) break; // a wall does not lift on retry; do not hammer it
+    }
+    if (m && walled(st)) {
+      manual++;
+      console.log((process.env.GITHUB_ACTIONS ? '::warning title=OpenLaw source needs a manual check::' : 'MANUAL CHECK ') + u + ' answered ' + st + ' — ' + m.host + ' ' + m.why + ' (since ' + m.since + '); open it in a browser');
+      continue;
     }
     ok(st === 200, 'live source answers 200: ' + u + ' (' + st + ')');
   }
+  console.log(manual + ' source link(s) walled off from scripts — listed above for a manual check');
   // Bridges to sibling Dawn products: the page answers, and the anchor we link to still exists there.
   const bridges = [...new Set(data.cards.flatMap(c => (c.related || []).map(r => r.href)).filter(h => h[0] !== '#'))];
   for (const b of bridges) {
