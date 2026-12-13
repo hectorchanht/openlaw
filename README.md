@@ -30,6 +30,7 @@ Space started (2026-12-06): a public review log on every card and one list on th
 - Every card has a review log (`reviews`); each review names its date, who checked (`by`), what was checked (`what`), what was NOT verified (`gaps` — "nothing open" is an answer, silence is not), optional corrections (`fixed`), and `against` — sources that must be on the card. The newest review date must equal `checked`: no date without a review behind it.
 - A card citing no section number says in its newest review that the section numbers were not read (D9). A review checked against HKLII names the HKLII version date it read and says the text is HKLII's consolidation, not the verified e-Legislation copy (D9, D11). No third place until every card has two reviews (D7). Cards due within 30 days show as CI warnings (D8).
 - Every card has a child line (`kid`, EN + 繁中): EN ≤ 130 / 繁中 ≤ 50 characters, every figure in it already on the card (D10). A wording-only review (`scope: 'reading'`) names no source, admits the sources were not re-read, and never sets `checked` or counts as a re-check.
+- A card on the list is a preview (T17, conv-463): its place, one line (clamped to 4 lines), child line and a one-line "checked · not legal advice" footer stay on the surface; the law, options, provisions, sources, review log and full disclaimer open in place under "Read the full card" / 「睇全張卡」. A `#card` link opens that card.
 - STATUS states the real card count; the static pre-render (cards and review log) matches the data.
 
 ## Adding a card

@@ -146,7 +146,7 @@
       howChecked: 'How this was checked', reviewN: function (n) { return n === 1 ? '1 review' : n + ' reviews'; },
       by: 'Checked by', against: 'Against', what: 'What was checked', fixed: 'Corrected in this check', gaps: 'Not verified',
       logNone: 'No reviews yet.', colon: ': ', related: 'Related', next: 'Next check due by',
-      kid: 'Said simply', reading: 'Wording check — sources not re-read', ownText: 'This card’s own text' },
+      kid: 'Said simply', full: 'Read the full card', checkedShort: 'Checked', notAdviceShort: 'Not legal advice.', reading: 'Wording check — sources not re-read', ownText: 'This card’s own text' },
     zh: { all: '所有地方', law: '法律點講', options: '你可以點做', mistake: '人哋通常錯喺邊',
       advanced: '真正條文', sources: '自己核實', checked: '已對照官方來源核實',
       notAdvice: '係教育，唔係法律意見。你自己嘅個案 — 尤其涉及限期、金錢或者住屋 — 請搵律師或者上面列出嘅機構。',
@@ -154,7 +154,7 @@
       howChecked: '點樣核實', reviewN: function (n) { return n + ' 次覆核'; },
       by: '核實者', against: '對照', what: '核實咗咩', fixed: '今次更正咗', gaps: '未核實',
       logNone: '暫時未有覆核紀錄。', colon: '：', related: '相關', next: '下次核實限期',
-      kid: '簡單講', reading: '字眼覆核 — 未重新核對來源', ownText: '呢張卡本身嘅內容' }
+      kid: '簡單講', full: '睇全張卡', checkedShort: '核實於', notAdviceShort: '唔係法律意見。', reading: '字眼覆核 — 未重新核對來源', ownText: '呢張卡本身嘅內容' }
   };
 
   function host(u) {
@@ -335,11 +335,14 @@
 
   function renderCard(card, lang, open, situations) {
     var t = card[lang], u = UI[lang], pl = PLACES[card.place];
-    return '<article class="law-card" id="' + esc(card.id) + '" data-place="' + esc(card.place) + '">' +
+    return '<article class="law-card' + (open ? ' is-open' : '') + '" id="' + esc(card.id) + '" data-place="' + esc(card.place) + '">' +
       '<div class="law-top"><span class="place ' + pl.cls + '" data-place-label="' + esc(card.place) + '">' + esc(pl[lang]) + '</span>' +
       '<a class="permalink" href="#' + esc(card.id) + '" aria-label="' + esc(u.link) + '">#</a></div>' +
       '<p class="one-line">' + esc(t.oneLine) + '</p>' +
       (nonEmpty(t.kid) ? '<p class="kid" data-kid><span class="kid-label">' + esc(u.kid) + esc(u.colon) + '</span>' + esc(t.kid) + '</p>' : '') +
+      // T17 (conv-463): the card on the list is a preview — one line, the child line, the checked date and
+      // "not legal advice" stay on the surface; the full card opens in place (a deep link opens it).
+      '<details class="card-full"' + (open ? ' open' : '') + ' data-card-full><summary>' + esc(u.full) + '</summary>' +
       '<h4>' + esc(u.law) + '</h4>' + list(t.law) +
       '<h4>' + esc(u.options) + '</h4>' + list(t.options) +
       '<h4>' + esc(u.mistake) + '</h4><p class="mistake">' + esc(t.mistake) + '</p>' +
@@ -352,6 +355,9 @@
       '<p class="checked">' + esc(u.checked) + ' · <time datetime="' + esc(card.checked) + '">' + esc(card.checked) + '</time>' +
       (situations && reviewDue(card, situations) ? '<span class="next-check"> · ' + esc(u.next) + ' <time datetime="' + esc(reviewDue(card, situations)) + '" data-next-check="' + esc(reviewDue(card, situations)) + '">' + esc(reviewDue(card, situations)) + '</time></span>' : '') + '</p>' +
       '<p class="not-advice">' + esc(u.notAdvice) + '</p>' +
+      '</details>' +
+      // the preview keeps the checked date and "not legal advice" on the surface, in one short line
+      '<p class="card-foot" data-card-foot>' + esc(u.checkedShort) + ' <time datetime="' + esc(card.checked) + '">' + esc(card.checked) + '</time> · ' + esc(u.notAdviceShort) + '</p>' +
       '</article>';
   }
 

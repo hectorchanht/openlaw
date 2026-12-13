@@ -508,6 +508,26 @@ ok(L.readState('?utm=%&place=ab&lang=zh', '#ab-will').place === 'ab' && L.readSt
   ok(inject('no markers', NOW) === 'no markers', 'inject leaves a page without markers alone');
 })();
 
+// --- T17 (conv-463): a card on the list is a preview; the full card opens in place ------------------
+(() => {
+  const surface = h => h.replace(/<details class="card-full"[\s\S]*<\/details>/, '');
+  data.cards.forEach(c => ['en', 'zh'].forEach(l => {
+    const h = L.renderCard(c, l, false, data.situations), u = L.UI[l], s = surface(h);
+    ok(/<details class="card-full" data-card-full><summary>/.test(h) && h.includes('<summary>' + L.esc(u.full) + '</summary>'), 'T17: ' + l + ' ' + c.id + ' has a closed full-card control');
+    ok(!/<h4>|class="sources|class="review-log"|class="not-advice"|data-next-check/.test(s), 'T17: ' + l + ' ' + c.id + ' keeps law, options, sources, review log and the long disclaimer behind the open control');
+    ok(s.includes('class="one-line"') && (!c[l].kid || s.includes('data-kid')), 'T17: ' + l + ' ' + c.id + ' preview shows its one line and its child line');
+    ok(s.includes('data-card-foot') && s.includes('datetime="' + c.checked + '"') && s.includes(L.esc(u.notAdviceShort)), 'T17: ' + l + ' ' + c.id + ' preview still shows its checked date and "not legal advice"');
+    ok(!/card-foot[^"]*preview|class="[^"]*preview/.test(h), 'T17: ' + l + ' ' + c.id + ' uses no "preview" class (it would make design-lint judge the footer instead of the card)');
+  }));
+  const dl = L.renderSituations(P, { place: 'all', card: 'hk-debt' }, 'en');
+  ok(/<article class="law-card is-open" id="hk-debt"/.test(dl) && /id="hk-debt"[\s\S]*?<details class="card-full" open/.test(dl), 'T17: a deep-linked card renders open (full card shown, one line unclamped)');
+  ok((dl.match(/law-card is-open/g) || []).length === 1, 'T17: only the deep-linked card renders open');
+  ok(/\.law-card details:not\(\[open\]\)>:not\(summary\)\{display:none\}/.test(html), 'T17: closed details hide their body with display:none (Chrome still reports text rects otherwise)');
+  ok(/\.law-card:not\(\.is-open\) \.one-line\{[^}]*line-clamp:4[^}]*overflow:hidden/.test(html), 'T17: the preview one line is clamped to 4 lines');
+  ok(/addEventListener\("toggle"[\s\S]{0,200}classList\.toggle\("is-open", d\.open\)/.test(html), 'T17: opening the full card unclamps the one line');
+  ok(/querySelectorAll\("details:not\(\.review-log\)"\)/.test(html), 'T17: following a #card link opens that card');
+})();
+
 async function live() {
   const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh) OpenLaw-source-check' };
   const urls = [...new Set(data.cards.flatMap(c => c.sources.map(s => s.url)))];
