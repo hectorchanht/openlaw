@@ -581,6 +581,131 @@ ok(L.readState('?utm=%&place=ab&lang=zh', '#ab-will').place === 'ab' && L.readSt
   });
 })();
 
+// --- coverage burn 2026-12-14: paths that had no test ----------------------------------------------
+// The page boot script (index.html inline <script>) ran in no test: a syntax error or a broken call there
+// leaves the static pre-render in place, so the page looks fine while the language switch, the place
+// filter and deep links are dead. Here it runs in a vm against a minimal fake DOM with the real law.js + cards.js.
+(() => {
+  const vm = require('vm');
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  ok(inline.length >= 2, 'page: index.html has its inline boot + analytics scripts');
+  inline.forEach((src, i) => ok(!throws(() => new vm.Script(src)), 'page: inline script ' + i + ' compiles (a syntax error kills the page script silently)'));
+  const boot = inline.find(s => /OpenLaw\.prepare\(OPENLAW_CARDS\)/.test(s));
+  ok(!!boot, 'page: the boot script is found');
+  if (!boot) return;
+  function run(search, hash, stored) {
+    const els = {}, docHandlers = {};
+    const el = id => els[id] || (els[id] = { id, innerHTML: '', textContent: '', attrs: {}, handlers: {}, scrolled: false,
+      setAttribute(k, v) { this.attrs[k] = String(v); }, getAttribute(k) { return this.attrs[k]; },
+      addEventListener(t, f) { this.handlers[t] = f; }, querySelectorAll() { return []; }, scrollIntoView() { this.scrolled = true; } });
+    const ids = ['filter', 'cards', 'review-log', 'what', 'road', 'btn-en', 'btn-zh'];
+    const store = { 'openlaw-lang': stored }, urls = [];
+    const ctx = {
+      OpenLaw: L, OPENLAW_CARDS: clone(data),
+      location: { search, hash, pathname: '/' },
+      history: { replaceState(a, b, u) { urls.push(u); } },
+      localStorage: { getItem: k => store[k] || null, setItem(k, v) { store[k] = v; } },
+      document: {
+        documentElement: { lang: '' },
+        querySelectorAll: () => [],
+        getElementById: id => ids.includes(id) || (els.cards && els.cards.innerHTML.includes('id="' + id + '"')) ? el(id) : null
+      },
+      addEventListener(t, f) { docHandlers[t] = f; }
+    };
+    ctx.window = ctx;
+    vm.runInNewContext(boot, ctx);
+    return { els, ctx, urls, store, docHandlers };
+  }
+  const en = run('', '', null);
+  const cardsN = (en.els.cards.innerHTML.match(/<article class="law-card/g) || []).length;
+  ok(cardsN === P.cards.length && cardsN > 0, 'page: boot renders every valid card (' + cardsN + ' of ' + P.cards.length + ')');
+  ok(en.ctx.document.documentElement.lang === 'en' && en.els['btn-en'].attrs['aria-pressed'] === 'true' && en.els['btn-zh'].attrs['aria-pressed'] === 'false', 'page: default language is English, EN button pressed');
+  ok(en.els.filter.innerHTML.includes('data-place-filter="hk"') && en.els['review-log'].innerHTML.includes('review-log-all'), 'page: boot renders the place filter and the review log');
+  ok(en.urls[en.urls.length - 1] === '/', 'page: an English, all-places page keeps a clean URL');
+  // Language: ?lang=zh beats the stored choice; the stored choice is used when the URL says nothing.
+  const zh = run('?lang=zh', '', 'en');
+  ok(zh.ctx.document.documentElement.lang === 'zh-Hant' && zh.els.cards.innerHTML.includes(L.esc(L.UI.zh.full)) && zh.store['openlaw-lang'] === 'zh', 'page: ?lang=zh renders 繁中, sets lang=zh-Hant and remembers it');
+  ok(run('', '', 'zh').ctx.document.documentElement.lang === 'zh-Hant', 'page: a stored 繁中 choice is used when the URL names no language');
+  ok(run('', '', 'fr').ctx.document.documentElement.lang === 'en', 'page: an unknown stored language falls back to English');
+  // Language buttons switch the rendered cards.
+  en.els['btn-zh'].handlers.click();
+  ok(en.els.cards.innerHTML.includes(L.esc(L.UI.zh.full)) && en.urls[en.urls.length - 1] === '/?lang=zh', 'page: the 繁中 button re-renders the cards and writes ?lang=zh');
+  en.els['btn-en'].handlers.click();
+  ok(en.els.cards.innerHTML.includes(L.esc(L.UI.en.full)) && en.urls[en.urls.length - 1] === '/', 'page: the EN button switches back and drops lang from the URL');
+  // Place filter click.
+  let prevented = false;
+  const a = { getAttribute: () => 'ab' };
+  en.els.filter.handlers.click({ target: { closest: () => a }, preventDefault() { prevented = true; } });
+  const abN = (en.els.cards.innerHTML.match(/data-place="ab"/g) || []).length, hkN = (en.els.cards.innerHTML.match(/data-place="hk"/g) || []).length;
+  ok(prevented && abN === P.cards.filter(c => c.place === 'ab').length && hkN === 0, 'page: clicking the Alberta filter shows only Alberta cards');
+  ok(en.urls[en.urls.length - 1] === '/?place=ab' && /data-place-filter="ab" aria-pressed="true"/.test(en.els.filter.innerHTML), 'page: the filter click writes ?place=ab and marks Alberta pressed');
+  ok(!throws(() => en.els.filter.handlers.click({ target: { closest: () => null }, preventDefault() {} })), 'page: a click on the filter bar outside a button is ignored');
+  // Deep link: ?place=hk#hk-debt opens that card and scrolls to it.
+  const dl = run('?place=hk', '#hk-debt', null);
+  ok(/<article class="law-card is-open" id="hk-debt"/.test(dl.els.cards.innerHTML) && dl.els['hk-debt'] && dl.els['hk-debt'].scrolled, 'page: a #card deep link renders that card open and scrolls to it');
+  ok(dl.urls[dl.urls.length - 1] === '/?place=hk#hk-debt', 'page: the deep link keeps its place and hash in the URL');
+  ok(!throws(() => run('?utm=%', '#nope-card', null)), 'page: boot survives a malformed query and a hash for a card that does not exist');
+})();
+(() => { // the boot script without law.js: the pre-rendered cards must not be wiped
+  const vm = require('vm');
+  const boot = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => /OpenLaw\.prepare\(OPENLAW_CARDS\)/.test(s));
+  if (!boot) return;
+  const els = {}, el = id => els[id] || (els[id] = { innerHTML: 'PRERENDERED', textContent: '', setAttribute() {}, getAttribute() {}, addEventListener() {}, querySelectorAll: () => [], scrollIntoView() {} });
+  const ctx = { location: { search: '?place=ab', hash: '', pathname: '/' }, history: { replaceState() {} }, localStorage: { getItem: () => null, setItem() {} },
+    document: { documentElement: {}, querySelectorAll: () => [], getElementById: el }, addEventListener() {} };
+  ctx.window = ctx;
+  let err = null;
+  try { vm.runInNewContext(boot, ctx); } catch (e) { err = e; }
+  ok(!err, 'page: boot without law.js does not throw (' + (err && err.message) + ')');
+  ok(['cards', 'filter', 'review-log'].every(id => el(id).innerHTML === 'PRERENDERED'), 'page: without law.js the static pre-rendered cards, filter and review log are left in place');
+})();
+
+// D10 figures(): every English number word a child line could use must count as a figure, or the
+// "no new figure" rule lets "eighteen" through when the card never says 18.
+(() => {
+  const words = ['thirteen', 'fourteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'seventy', 'eighty'];
+  const missing = words.filter(w => L.figures('within ' + w + ' days', 'en').length === 0);
+  known(missing.length === 0, 'D10: figures() does not count the English number words ' + missing.join(', ') + ' — a child line can state a figure the card never states');
+  const c = clone(data.cards.find(k => k.id === 'hk-deposit')); c.en.kid = 'The landlord must give it back within eighteen days.';
+  known(L.cardProblems(c, data.situations, NOW).some(p => /kid/.test(p)), 'D10: a child line saying "eighteen days" on a card that never says 18 is accepted (hk-deposit)');
+  ok(L.figures('within 99 days', 'en').join() === '99', 'D10: a digit figure in a child line is still caught (control for the known bug above)');
+})();
+
+// D2 section rule: a section cited in words ("section 12") with a Chinese-numeral 繁中 cite (「第十二條」) is not
+// parsed at all, so the card passes D2 (section must have been read) and D9 (its gaps say no section was read).
+(() => {
+  ok(L.sectionsEn('s. 12').join() === '12' && L.sectionsZh('第 12 條').join() === '12', 'D2: the abbreviated forms are parsed (control)');
+  known(L.sectionsEn('section 12 and sections 13, 14').join() === '12,13,14', 'D2: sectionsEn ignores spelled-out "section 12" / "sections 13, 14"');
+  known(L.sectionsZh('第十二條').join() === '12' || L.sectionsZh('第十二條').length > 0, 'D2: sectionsZh ignores a Chinese-numeral cite 「第十二條」');
+  known(L.sectionsZh('第 22(1) 及 23 條').length === 2, 'D2: sectionsZh drops a cite joined with 及 (「第 22(1) 及 23 條」)');
+  const c = clone(data.cards.find(k => k.id === 'hk-deposit'));
+  c.en.advanced.push('Landlord and Tenant (Consolidation) Ordinance, section 12 — made up for this test.');
+  c.zh.advanced.push('《業主與租客(綜合)條例》第十二條 — 本測試虛構。');
+  known(L.cardProblems(c, data.situations, NOW).some(p => /section|s\. 12/.test(p)), 'D2: hk-deposit with an unread "section 12" / 「第十二條」 added passes every rule, while its newest review says no section was read');
+})();
+
+// Bridges: an allowed bridge host with a quote in its path must stay inert in the rendered href.
+(() => {
+  const c = clone(data.cards.find(k => Array.isArray(k.related) && k.related.length));
+  c.related[0].href = 'https://dawnstudio.app/"onmouseover="alert(1)';
+  ok(L.isBridge(c.related[0].href), 'bridge with a quote in its path is still a dawnstudio.app bridge (so escaping must hold)');
+  const h = L.renderCard(c, 'en', false);
+  ok(!h.includes('"onmouseover="') && h.includes('&quot;onmouseover=&quot;'), 'quote in a bridge href is escaped in href and data-related');
+  ok(!L.isBridge('https://evil-dawnstudio.app/') && !L.isBridge('https://dawnstudio.app.evil.example/') && !L.isBridge('http://dawnstudio.app/') && !L.isBridge('#Hk-will'),
+    'bridge refuses look-alike hosts, plain http and a #hash that is not a card id');
+})();
+
+// Reading review (D10) edges the rule set names but no test hit.
+(() => {
+  const base = clone(data.cards.find(k => k.reviews.some(L.isReadingReview)));
+  const mut = f => { const c = clone(base); f(c.reviews.find(L.isReadingReview), c); return L.cardProblems(c, data.situations, NOW); };
+  ok(mut(r => { r.scope = 'wording'; }).some(p => /scope/.test(p)), 'refuses: a review scope other than "reading"');
+  ok(mut(r => { r.date = '2099-01-01'; }).some(p => /future/.test(p)), 'refuses: a reading review dated in the future');
+  ok(mut(r => { r.fixed = { en: 'x' }; }).some(p => /fixed/.test(p)), 'refuses: a reading review whose fixed has no 繁中');
+  ok(mut((r, c) => { c.reviews = c.reviews.filter(L.isReadingReview); }).some(p => /at least one review against its sources/.test(p)), 'refuses: a card whose only review is a reading review');
+  ok(mut(r => { r.date = '2026-12-08'; }).every(p => !/checked .* must equal/.test(p)), 'a reading review newer than checked does not move checked');
+})();
+
 // Hosts that wall off scripted clients. A walled answer from one of these (403 / 429 / timeout) is not a
 // dead link: it is reported as "check by hand" on every --live run (a ::warning:: in GitHub Actions), never
 // skipped silently. A 404 / 410 / 5xx from them still fails. Every entry names the date it was seen and why;
