@@ -706,6 +706,153 @@ ok(L.readState('?utm=%&place=ab&lang=zh', '#ab-will').place === 'ab' && L.readSt
   ok(mut(r => { r.date = '2026-12-08'; }).every(p => !/checked .* must equal/.test(p)), 'a reading review newer than checked does not move checked');
 })();
 
+// --- coverage burn 2026-12-21: paths that had no test ----------------------------------------------
+// Dates: a day that does not exist (30 February) is a typo, not a date. `checked` drives the review window.
+(() => {
+  ok(!L.validDate('2026-02-32') && !L.validDate('2026-00-10') && !L.validDate('2026-12-00'), 'validDate refuses day 32, month 0, day 0 (control)');
+  known(!['2026-02-30', '2026-04-31', '2025-02-29'].some(L.validDate), 'validDate accepts days that do not exist (2026-02-30, 2026-04-31, 2025-02-29) — they roll over to the next month');
+  const c = clone(data.cards.find(k => k.id === 'hk-deposit'));
+  L.sourceReviews(c).forEach(r => { r.date = '2026-11-31'; }); c.checked = '2026-11-31';
+  known(L.cardProblems(c, data.situations, NOW).some(p => /YYYY-MM-DD/.test(p)), 'a card checked on "2026-11-31" passes every rule and is shown with that date');
+})();
+
+// Rule branches no test reached.
+(() => {
+  ok(L.situationProblems({ id: 'Deposit 1' }).some(p => /lowercase/.test(p)) && L.situationProblems(null).length > 0, 'situation id with capitals / digits, or no situation, is a problem');
+  const base = data.cards.find(k => k.reviews.some(L.isReadingReview));
+  const src = f => { const c = clone(base); f(L.newestSourceReview(c), c); return L.cardProblems(c, data.situations, NOW); };
+  const rd = f => { const c = clone(base); f(c.reviews.find(L.isReadingReview)); return L.cardProblems(c, data.situations, NOW); };
+  ok(rd(r => { r.date = '9 Dec 2026'; }).some(p => /date must be/.test(p)), 'refuses: a reading review with a malformed date');
+  ok(rd(r => { r.what = { en: 'x' }; }).some(p => /what was checked/.test(p)), 'refuses: a reading review whose what has no 繁中');
+  ok(rd(r => { delete r.gaps; }).some(p => /sources were not re-read/.test(p)), 'refuses: a reading review with no gaps at all (no crash)');
+  ok(src(r => { delete r.what; }).some(p => /what was checked/.test(p)), 'refuses: a source review with no what (no crash)');
+  ok(src((r, c) => { delete c.sources; }).some(p => /at least one source/.test(p)), 'refuses: a card with no sources list (no crash)');
+  const hk = L.hkliiProblems({ against: ['https://www.hklii.hk/en/legis/ord/232'] });
+  ok(hk.length === 2, 'D9: an HKLII review with neither what nor gaps breaks both HKLII rules, without a crash');
+  ok(L.dueSoon(null).length === 0 && L.dueSoon({ cards: [] }).length === 0, 'D8: dueSoon of no data is empty, not a crash');
+  const all = L.dueSoon(data, NOW, 400);
+  ok(all.length === data.cards.length && all.every((x, i) => !i || all[i - 1].due <= x.due), 'D8: dueSoon takes a longer lead time and stays soonest first');
+  const c = clone(good); L.newestSourceReview(c).against = ['https://www.clic.org.hk/not-on-the-card'];
+  ok(L.renderReviews(c, 'en').includes('>https://www.clic.org.hk/not-on-the-card</a>'), 'review log falls back to the URL when a source has no label');
+})();
+
+// In a browser there is no `module`: law.js and cards.js must set the two globals the page script reads.
+(() => {
+  const vm = require('vm'), ctx = {}; ctx.window = ctx;
+  ['cards.js', 'law.js'].forEach(f => vm.runInNewContext(fs.readFileSync(path.join(__dirname, f), 'utf8'), ctx));
+  ok(ctx.OPENLAW_CARDS && ctx.OPENLAW_CARDS.cards.length === data.cards.length, 'browser: cards.js sets window.OPENLAW_CARDS');
+  ok(ctx.OpenLaw && Object.keys(L).every(k => k in ctx.OpenLaw), 'browser: law.js sets window.OpenLaw with the whole API');
+  ok(ctx.OpenLaw && ctx.OpenLaw.prepare(ctx.OPENLAW_CARDS, NOW).cards.length === data.cards.length, 'browser: the globals work together — every card is valid there too');
+})();
+
+// `node prerender.js` itself (the write step), run on a copy: a stale page and due list become the shipped ones.
+(() => {
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'openlaw-prerender-'));
+  try {
+    ['law.js', 'cards.js', 'prerender.js'].forEach(f => fs.copyFileSync(path.join(__dirname, f), path.join(dir, f)));
+    fs.writeFileSync(path.join(dir, 'index.html'), html.replace(/(<!--cards:start-->)[\s\S]*(<!--cards:end-->)/, '$1STALE$2').replace(/(<!--reviews:start-->)[\s\S]*(<!--reviews:end-->)/, '$1STALE$2'));
+    const r = require('child_process').spawnSync(process.execPath, ['prerender.js'], { cwd: dir, encoding: 'utf8' });
+    ok(r.status === 0 && r.stdout.includes('prerendered ' + data.cards.length + ' cards'), 'prerender CLI exits 0 and reports the card count');
+    ok(fs.readFileSync(path.join(dir, 'index.html'), 'utf8') === html, 'prerender CLI rebuilds index.html byte for byte from stale markers');
+    ok(fs.readFileSync(path.join(dir, 'review-due.json'), 'utf8') === fs.readFileSync(path.join(__dirname, 'review-due.json'), 'utf8'), 'prerender CLI writes review-due.json');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+})();
+
+const inlineScript = re => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => re.test(s));
+
+// Page events the 2026-12-14 boot test did not fire: hashchange, opening a card, blocked storage.
+(() => {
+  const vm = require('vm'), boot = inlineScript(/OpenLaw\.prepare\(OPENLAW_CARDS\)/);
+  if (!boot) return; // already failed above
+  function page(search, hash, opt) {
+    const els = {}, win = {}, o = opt || {};
+    const el = id => els[id] || (els[id] = { id, innerHTML: '', attrs: {}, on: {}, scrolled: false,
+      details: [{ open: false }, { open: false }], asked: null,
+      setAttribute(k, v) { this.attrs[k] = String(v); }, addEventListener(t, f) { this.on[t] = f; },
+      querySelectorAll(q) { this.asked = q; return this.details; }, scrollIntoView() { this.scrolled = true; } });
+    const fixed = ['filter', 'cards', 'review-log', 'what', 'road', 'btn-en', 'btn-zh'];
+    const ctx = { location: { search, hash, pathname: '/' }, history: { replaceState() { if (o.blocked) throw new Error('blocked'); } },
+      localStorage: { getItem() { if (o.blocked) throw new Error('SecurityError'); return null; }, setItem() { if (o.blocked) throw new Error('SecurityError'); } },
+      document: { documentElement: { lang: '' }, querySelectorAll: () => [],
+        getElementById: id => fixed.includes(id) || (els.cards && els.cards.innerHTML.includes('id="' + id + '"')) ? el(id) : null },
+      addEventListener(t, f) { win[t] = f; } };
+    if (!o.noLaw) { ctx.OpenLaw = L; ctx.OPENLAW_CARDS = clone(data); }
+    ctx.window = ctx;
+    vm.runInNewContext(boot, ctx);
+    return { els, win, ctx, el, go(h) { ctx.location.hash = h; win.hashchange(); } };
+  }
+  const p = page('', '');
+  p.go('#hk-debt');
+  ok(p.els['hk-debt'] && p.els['hk-debt'].details.every(d => d.open) && /:not\(\.review-log\)/.test(p.els['hk-debt'].asked), 'page: following a #card link opens that card (not its review log)');
+  p.els['btn-zh'].on.click();
+  ok(/<article class="law-card is-open" id="hk-debt"/.test(p.els.cards.innerHTML), 'page: the followed card stays open after a language switch');
+  ok(!throws(() => p.go('#situations')) && !throws(() => p.go('#no-such-card')), 'page: a hash that is not a card is ignored');
+  // The card's own toggle: only the full-card control moves is-open.
+  const cls = {}, card = { classList: { toggle(k, v) { cls[k] = v; } } };
+  const d = { open: true, matches: q => q === 'details.card-full', closest: q => q === '.law-card' ? card : null };
+  p.els.cards.on.toggle({ target: d });
+  ok(cls['is-open'] === true, 'page: opening the full card marks it is-open (one line unclamped)');
+  d.open = false; p.els.cards.on.toggle({ target: d });
+  ok(cls['is-open'] === false, 'page: closing it clamps the one line again');
+  delete cls['is-open']; p.els.cards.on.toggle({ target: { open: true, matches: () => false, closest: () => card } });
+  ok(!('is-open' in cls), 'page: opening the provisions or the review log does not touch is-open');
+  let b = null; ok(!throws(() => { b = page('?lang=zh', '', { blocked: true }); }) && b.els.cards.innerHTML.includes(L.UI.zh.full), 'page: with storage and history blocked (private mode) the cards still render in 繁中');
+  // A shared link or review-log link whose card the place filter hides.
+  const f = page('?place=hk', '#ab-debt');
+  ok(f.els['review-log'].innerHTML.includes('href="#ab-debt"'), 'page: the review log links Alberta cards whatever the place filter (control)');
+  known(f.els.cards.innerHTML.includes('id="ab-debt"'), 'page: ?place=hk#ab-debt does not show the linked card — the place filter hides it and nothing says so');
+  f.go('#ab-will');
+  known(f.els.cards.innerHTML.includes('id="ab-will"'), 'page: with Hong Kong chosen, an Alberta link in the review log does nothing — the target card is not on the page');
+  const n = page('', '', { noLaw: true });
+  known(!throws(() => n.go('#hk-debt')), 'page: without law.js, following a #card link throws (hashchange uses OpenLaw unguarded), so the static card does not open');
+})();
+
+// Analytics: this page is about police, debt and divorce. What leaves the browser must not say which card was read.
+(() => {
+  const vm = require('vm'), src = inlineScript(/window\.DA = /);
+  ok(!!src, 'analytics: the inline script is found');
+  if (!src) return;
+  function visit(store, nav) {
+    const sent = [], win = {}, doc = {};
+    const ctx = { URL, Date, setInterval: () => 1, clearInterval() {}, innerWidth: 1200,
+      crypto: { randomUUID: () => crypto.randomUUID() },
+      location: { href: 'https://openlaw.dawnstudio.app/?place=hk#hk-police', origin: 'https://openlaw.dawnstudio.app', host: 'openlaw.dawnstudio.app', pathname: '/', search: '?place=hk', hash: '#hk-police' },
+      localStorage: { getItem: k => k in store ? store[k] : null, setItem(k, v) { store[k] = v; }, removeItem(k) { delete store[k]; } },
+      Blob: function (parts) { this.text = parts.join(''); },
+      navigator: Object.assign({ sendBeacon(u, b) { sent.push(...JSON.parse(b.text).batch); return true; } }, nav),
+      fetch() { throw new Error('unexpected fetch'); },
+      document: { documentElement: { lang: 'en' }, visibilityState: 'visible', addEventListener(t, f) { doc[t] = f; } },
+      addEventListener(t, f) { win[t] = f; } };
+    ctx.window = ctx;
+    vm.runInNewContext(src, ctx);
+    return { DA: ctx.DA, sent, win, doc, store };
+  }
+  const v = visit({}, {});
+  const link = { href: 'https://www.clic.org.hk/en/topics/police?q=secret', getAttribute: () => null, parentNode: null, closest: () => link };
+  v.doc.click({ target: link });
+  v.DA.track('probe', { $ip: '1.2.3.4', $set: { name: 'x' }, ok: 1 });
+  v.DA.flush();
+  const names = v.sent.map(e => e.event), wire = JSON.stringify(v.sent);
+  ok(['session_start', 'pageview', 'outbound'].every(e => names.includes(e)), 'analytics: a visit sends session_start, pageview and outbound (' + names.join() + ')');
+  ok(!/hk-police|place=hk|secret|topics/.test(wire), 'analytics: no event says which card or place was open, or which page of a source was followed');
+  ok(v.sent.length > 0 && v.sent.every(e => e.properties.$ip === '0.0.0.0' && e.properties.$geoip_disable === true && e.properties.$process_person_profile === false), 'analytics: every event masks the IP and makes no person profile');
+  const probe = v.sent.find(e => e.event === 'probe');
+  ok(probe && probe.properties.ok === 1 && !('$set' in probe.properties), 'analytics: $-prefixed props from a caller are dropped');
+  v.win.error({ message: 'Uncaught Error: bad "my name" me@example.com 12345678', filename: 'https://openlaw.dawnstudio.app/law.js?token=abc', lineno: 3, colno: 4 });
+  const err = v.sent.find(e => e.event === 'error');
+  ok(err && !/my name|me@example|12345678|token/.test(JSON.stringify(err)) && err.properties.source === '/law.js', 'analytics: an error report carries no quoted text, e-mail, long number or URL query');
+  v.win.pagehide();
+  ok(v.sent.some(e => e.event === 'session_end'), 'analytics: leaving the page sends session_end');
+  [['Do-Not-Track', {}, { doNotTrack: '1' }], ['a stored opt-out', { 'dawn-analytics-off': '1' }, {}]].forEach(([name, store, nav]) => {
+    const q = visit(store, nav); q.DA.track('x'); q.DA.flush();
+    ok(q.sent.length === 0 && !('dawn-anon-id' in q.store), 'analytics: ' + name + ' sends nothing and stores no ID');
+  });
+  const o = visit({}, {}); o.DA.setOptOut(true); const at = o.sent.length; o.DA.track('x'); o.DA.flush();
+  ok(o.sent.length === at && !('dawn-anon-id' in o.store) && o.store['dawn-analytics-off'] === '1', 'analytics: opting out stops sending and deletes the ID');
+  const outside = html.replace(/<script>[\s\S]*?<\/script>/g, '') + inlineScript(/OpenLaw\.prepare\(OPENLAW_CARDS\)/);
+  known(/setOptOut|data-analytics-opt/.test(outside), 'analytics: the page comment promises an "opt-out in footer/settings", but no control on the page calls DA.setOptOut (only Do-Not-Track works)');
+})();
+
 // Hosts that wall off scripted clients. A walled answer from one of these (403 / 429 / timeout) is not a
 // dead link: it is reported as "check by hand" on every --live run (a ::warning:: in GitHub Actions), never
 // skipped silently. A 404 / 410 / 5xx from them still fails. Every entry names the date it was seen and why;
