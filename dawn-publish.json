@@ -1,0 +1,8 @@
+{
+  "host": "openlaw.dawnstudio.app",
+  "functions": [],
+  "private": [
+    "prerender.js"
+  ],
+  "public": {}
+}
