@@ -1,38 +1,40 @@
 # OpenLaw
 
-**The law everyone needs, in the plainest language.**
+**[繁體中文](README.md) | [English](README.en.md)**
 
-OpenLaw opens the law that touches ordinary life: plain language, ages 3 to 90, free to read, organised by the moment you need it — not by statute book. Education, not legal advice.
+**人人需要的法律，用最淺白的語言說明。**
 
-**Live:** https://openlaw.dawnstudio.app/
+OpenLaw 打開與日常生活相關的法律：語言淺白，適合 3 至 90 歲，免費閱讀，按你需要它的時刻編排，而非按法典編排。這是教育，不是法律意見。
 
-Founding brief: `~/openlaw-idea-2026-11-21.md` in the Dawn workspace (filed 2026-11-21). Single static page, no trackers, EN / 繁中 toggle.
+**線上版：** https://openlaw.dawnstudio.app/
 
-## Status
-Seed content pack live (2026-12-06): 6 situation cards — withheld rental deposit, being let go at work, making a will — each for Hong Kong and Alberta.
-Space started (2026-12-06): a public review log on every card and one list on the page (`#reviews`) — when each card was checked, by whom, against which of its sources, what was corrected, and what was NOT verified. All checks so far are AI-assisted, not lawyer-reviewed, and the log says so. Grilling done (2026-12-07) — decisions in `DECISIONS.md`: depth before breadth (Hong Kong + Alberta first); section numbers only where a review read them; tenancy + employment re-checked every 180 days, wills every 365; lawyer review still open. Situation pack 2 live (2026-12-08): a family member dies, being questioned by police — Hong Kong + Alberta, 10 cards in all; death cards bridge to the will cards and OpenHealth (`related`). Situation pack 3 live (2026-12-08): marriage or divorce, a sales dispute — 14 cards in all; the brief's seven life events are covered in both places (`DECISIONS.md` D6). Grilling round 2 done (2026-12-08, D7–D9): depth again (a reading layer for ages 3 to 90 next, then Hong Kong section numbers via HKLII); no third place until every card has had its first re-check; each card shows its next-check date, published at `/review-due.json`. Reading layer live (2026-12-09, D10): every card has one plain line a child can follow (`kid`, EN + 繁中, "Said simply"); it restates only the card, and its wording check is logged without moving `checked` (it did not re-read the sources). Hong Kong section numbers live (2026-12-09, D11): the police and marriage-or-divorce cards cite sections read in HKLII's dated ordinance text, after a full source re-check (CLIC re-read too) that moved both cards' `checked` to 2026-12-09 and corrected two lines (custody "as soon as practicable"; divorce also ends the ex's role as executor). Situation pack 4 live (2026-12-09, D12): a debt collector is chasing me, and I have been sued (court papers arrived) — Hong Kong + Alberta, 18 cards in all, picked for reach, cost of a mistake and a free official route; Hong Kong sections read on HKLII, Alberta on the King's Printer text; re-checked every 180 days. A car accident was held back: Alberta's Care-First insurance system starts 2027-01-01. Next: a car accident in Hong Kong + Alberta, once Care-First is in force.
+創立簡報：Dawn workspace 內的 `~/openlaw-idea-2026-11-21.md`（2026-11-21 存檔）。單一靜態頁面，沒有追蹤器，可切換 EN / 繁中。
 
-## Files
-- `cards.js` — the content: situations and cards (EN / 繁中). Plain data, no build.
-- `law.js` — card core: validates every card, renders it, reads/writes URL state (`?place=hk|ab`, `?lang=zh`, `#<card-id>`).
-- `prerender.js` — `node prerender.js` writes the cards and the review log into `index.html` so they show before any script runs.
-- `review-due.json` — written by `prerender.js`: when each card's review window closes (D8), for schedulers to read.
-- `scripts/make-icons.mjs` — `node scripts/make-icons.mjs` re-renders the app icons from the favicon mark (artwork ~66% on black, maskable ~58%; design lint T3). `test.js` decodes the PNGs and fails a full-bleed icon or a missing maskable entry.
-- `DECISIONS.md` — product decisions (grilling): what, why, which code enforces it.
-- `test.js` — `node test.js` (offline seams) · `node test.js --live` (also every source link answers 200). CI runs `--live` on every push and daily.
+## 狀態
+種子內容包已上線（2026-12-06）：6 張情境卡：租屋按金被扣、被公司解僱、訂立遺囑，各有香港及亞伯達省版本。
+空間已開始（2026-12-06）：每張卡均有公開的覆核紀錄，頁面上另有一份總表（`#reviews`）：每張卡何時核對、由誰核對、對照哪些來源、更正了甚麼，以及哪些**未經**核實。至今所有核對均由 AI 輔助，未經律師覆核，紀錄亦如實註明。Grilling 已完成（2026-12-07），決定記於 `DECISIONS.md`：先深後廣（先做香港 + 亞伯達省）；只在覆核時確曾讀過之處列出條文編號；租務 + 僱傭每 180 日重新核對，遺囑每 365 日；律師覆核仍未解決。情境包 2 已上線（2026-12-08）：家人離世、被警方問話；香港 + 亞伯達省，合共 10 張卡；離世卡連接至遺囑卡及 OpenHealth（`related`）。情境包 3 已上線（2026-12-08）：結婚或離婚、買賣糾紛；合共 14 張卡；簡報所列的七件人生大事，兩地均已涵蓋（`DECISIONS.md` D6）。Grilling 第 2 輪已完成（2026-12-08，D7–D9）：再次以深度為先（下一步是適合 3 至 90 歲的閱讀層，然後經 HKLII 加入香港條文編號）；每張卡完成首次重新核對之前，不增加第三個地方；每張卡顯示下次核對日期，並於 `/review-due.json` 公布。閱讀層已上線（2026-12-09，D10）：每張卡都有一句孩子也能明白的淺白說明（`kid`，EN + 繁中，"Said simply"）；它只重述卡上內容，其措辭檢查會記入紀錄，但不會更動 `checked`（因為沒有重讀來源）。香港條文編號已上線（2026-12-09，D11）：警方卡及結婚或離婚卡引用的條文，讀自 HKLII 註明日期的條例文本；此前已完整重新核對來源（亦重讀 CLIC），兩張卡的 `checked` 因而更新至 2026-12-09，並更正了兩句（羈押「在切實可行範圍內盡快」；離婚亦會終止前配偶的遺囑執行人身分）。情境包 4 已上線（2026-12-09，D12）：被收數公司追債、被人起訴（收到法庭文件）；香港 + 亞伯達省，合共 18 張卡；按影響範圍、犯錯代價及有否免費官方途徑挑選；香港條文讀自 HKLII，亞伯達省則讀自 King's Printer 文本；每 180 日重新核對。交通意外卡暫緩：亞伯達省的 Care-First 保險制度於 2027-01-01 開始。下一步：Care-First 生效後，推出香港 + 亞伯達省的交通意外卡。
 
-## Rules the tests enforce
-- Every card names its place (`hk` / `ab`) and shows it — a card without a place is a defect and is not shown.
-- Every source is https on an official or public-legal-information host (`OFFICIAL_HOSTS` in `law.js`).
-- A card's optional `related` links go only to another card on the page (`#id`) or a sibling Dawn product (`*.dawnstudio.app`) — a bridge, never a source.
-- Every field exists in EN and 繁中; every card shows "education, not legal advice" and its `checked` date.
-- A card not re-checked within its situation's `reviewDays` fails the build — 180 for tenancy, employment, a death in the family, a sales dispute, a debt collector and being sued, 365 (the default and maximum) for wills, police questioning and marriage or divorce (review cadence is part of the product).
-- A section number in the provisions layer must have been read by the newest review (named in its `what` or `fixed`), and EN and 繁中 must cite the same sections; otherwise cite the Part or ordinance.
-- Every card has a review log (`reviews`); each review names its date, who checked (`by`), what was checked (`what`), what was NOT verified (`gaps` — "nothing open" is an answer, silence is not), optional corrections (`fixed`), and `against` — sources that must be on the card. The newest review date must equal `checked`: no date without a review behind it.
-- A card citing no section number says in its newest review that the section numbers were not read (D9). A review checked against HKLII names the HKLII version date it read and says the text is HKLII's consolidation, not the verified e-Legislation copy (D9, D11). No third place until every card has two reviews (D7). Cards due within 30 days show as CI warnings (D8).
-- Every card has a child line (`kid`, EN + 繁中): EN ≤ 130 / 繁中 ≤ 50 characters, every figure in it already on the card (D10). A wording-only review (`scope: 'reading'`) names no source, admits the sources were not re-read, and never sets `checked` or counts as a re-check.
-- A card on the list is a preview (T17, conv-463): its place, one line (clamped to 4 lines), child line and a one-line "checked · not legal advice" footer stay on the surface; the law, options, provisions, sources, review log and full disclaimer open in place under "Read the full card" / 「睇全張卡」. A `#card` link opens that card.
-- STATUS states the real card count; the static pre-render (cards and review log) matches the data.
+## 檔案
+- `cards.js`：內容，即情境與卡片（EN / 繁中）。純資料，無須 build。
+- `law.js`：卡片核心：驗證每張卡、render 卡片、讀寫 URL 狀態（`?place=hk|ab`、`?lang=zh`、`#<card-id>`）。
+- `prerender.js`：`node prerender.js` 把卡片及覆核紀錄寫入 `index.html`，令它們在任何 script 執行之前已經顯示。
+- `review-due.json`：由 `prerender.js` 寫入：每張卡的覆核期限何時屆滿（D8），供排程程式讀取。
+- `scripts/make-icons.mjs`：`node scripts/make-icons.mjs` 以 favicon 標記重新 render app 圖示（黑底，圖案約佔 ~66%，maskable 約 ~58%；design lint T3）。`test.js` 會解碼 PNG，遇上滿版圖示或欠缺 maskable 項目即告失敗。
+- `DECISIONS.md`：產品決定（grilling）：內容、原因，以及由哪段程式碼執行。
+- `test.js`：`node test.js`（離線 seam）· `node test.js --live`（另加每個來源連結均回應 200）。CI 於每次 push 及每日執行 `--live`。
 
-## Adding a card
-Add it to `cards.js` with facts checked against the official sources you list, write its child line (`kid`, EN + 繁中), add a review entry to its `reviews` dated today (and set `checked` to the same date), then `node prerender.js && node test.js --live`, update STATUS, commit, push. Cloudflare Pages deploys `main` on push.
+## 由測試執行的規則
+- 每張卡都註明其地方（`hk` / `ab`）並顯示出來；沒有地方的卡屬於缺陷，不會顯示。
+- 每個來源都是 https，並位於官方或公共法律資訊 host（`law.js` 內的 `OFFICIAL_HOSTS`）。
+- 卡片可選的 `related` 連結只可通往頁面上另一張卡（`#id`）或同系 Dawn 產品（`*.dawnstudio.app`）；它是橋樑，絕非來源。
+- 每個欄位均有 EN 及繁中；每張卡都顯示 "education, not legal advice" 及其 `checked` 日期。
+- 卡片若未在其情境的 `reviewDays` 之內重新核對，build 即告失敗：租務、僱傭、家人離世、買賣糾紛、追債及被人起訴為 180 日；遺囑、警方問話及結婚或離婚為 365 日（預設值兼上限）（覆核週期是產品的一部分）。
+- 條文層內的條文編號，必須由最新一次覆核讀過（在其 `what` 或 `fixed` 中列明），而且 EN 與繁中必須引用相同條文；否則改為引用該 Part 或條例。
+- 每張卡都有覆核紀錄（`reviews`）；每次覆核均列明日期、核對者（`by`）、核對了甚麼（`what`）、哪些**未經**核實（`gaps`；「沒有未決事項」是答案，沉默則不是）、可選的更正（`fixed`），以及 `against`，即必須列於卡上的來源。最新覆核日期必須等於 `checked`：沒有覆核支持，就沒有日期。
+- 沒有引用條文編號的卡，須在最新覆核中說明未有讀過條文編號（D9）。對照 HKLII 的覆核，須列出所讀的 HKLII 版本日期，並說明該文本是 HKLII 的綜合版本，而非經核證的電子版香港法例文本（D9、D11）。每張卡有兩次覆核之前，不增加第三個地方（D7）。30 日內到期的卡會顯示為 CI 警告（D8）。
+- 每張卡都有一句給孩子的說明（`kid`，EN + 繁中）：EN ≤ 130 / 繁中 ≤ 50 字元，當中每個數字均已見於卡上（D10）。只檢查措辭的覆核（`scope: 'reading'`）不列任何來源，承認沒有重讀來源，並且絕不設定 `checked`，亦不算作重新核對。
+- 列表上的卡片是預覽（T17，conv-463）：其地方、一句話（最多顯示 4 行）、給孩子的說明，以及一行「已核對 · 非法律意見」頁腳留在表面；法律、選項、條文、來源、覆核紀錄及完整免責聲明，則在 "Read the full card" / 「睇全張卡」之下原位展開。`#card` 連結會打開該卡。
+- 狀態須列出真實的卡片數目；靜態 pre-render（卡片及覆核紀錄）須與資料一致。
+
+## 新增卡片
+把卡片加入 `cards.js`，內容須對照你所列的官方來源核實；撰寫給孩子的說明（`kid`，EN + 繁中）；在其 `reviews` 加入一項今日日期的覆核（並把 `checked` 設為同一日期）；然後執行 `node prerender.js && node test.js --live`，更新狀態，commit，push。Cloudflare Pages 於每次 push 部署 `main`。
