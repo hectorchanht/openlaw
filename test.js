@@ -9,7 +9,8 @@ const data = require('./cards.js');
 const { staticCards, staticLog } = require('./prerender.js');
 
 let failed = 0, passed = 0;
-function ok(cond, name) { if (cond) passed++; else { failed++; console.error('FAIL ' + name); } }
+const failedNames = [];
+function ok(cond, name) { if (cond) passed++; else { failed++; failedNames.push(name); console.error('FAIL ' + name); } }
 const clone = o => JSON.parse(JSON.stringify(o));
 const NOW = new Date('2026-12-08T12:00:00Z');
 const good = data.cards[0];
@@ -747,6 +748,7 @@ ok(L.readState('?utm=%&place=ab&lang=zh', '#ab-will').place === 'ab' && L.readSt
 
 // `node prerender.js` itself (the write step), run on a copy: a stale page and due list become the shipped ones.
 (() => {
+  if (process.env.OPENLAW_NESTED) return; // the parent run already did this; see selfGate()
   const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'openlaw-prerender-'));
   try {
     ['law.js', 'cards.js', 'prerender.js'].forEach(f => fs.copyFileSync(path.join(__dirname, f), path.join(dir, f)));
@@ -909,6 +911,7 @@ async function publishGate() {
 // scripts/dawn-chrome.mjs is a CI gate: it must fail when the shared component cannot be fetched or never ran.
 // `fetch` is stubbed by a preload, so nothing leaves the machine.
 (() => {
+  if (process.env.OPENLAW_NESTED) return; // the parent run already did this; see selfGate()
   const run = (status, component, cmd) => {
     const pre = 'globalThis.fetch=async()=>new Response(' + JSON.stringify(component) + ',{status:' + status + '});';
     return require('child_process').spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(pre), path.join(__dirname, 'scripts', 'dawn-chrome.mjs')].concat(cmd || []), { encoding: 'utf8' });
@@ -958,6 +961,180 @@ async function iconMaker() {
   const og = fs.readFileSync(path.join(__dirname, 'og.png'));
   ok(og.readUInt32BE(16) === 1200 && og.readUInt32BE(20) === 630, 'SEO: og.png is really 1200x630, as its meta tags say');
 })();
+
+// --- coverage burn 2026-12-29: found by breaking law.js one operator at a time and seeing which breaks stayed green ---
+// A refused() case only proves that SOME rule refused the card. Several rules were hidden behind a neighbour (an unofficial
+// source also broke "against"), so deleting them left the suite green. These name the rule they expect.
+(() => {
+  const probs = f => { const c = clone(good); f(c); return L.cardProblems(c, data.situations, NOW); };
+  const names = (f, re, name) => ok(!throws(() => probs(f)) && probs(f).some(p => re.test(p)), 'rule: ' + name);
+  const swap = url => c => { const was = c.sources[0].url; c.sources[0].url = url; c.reviews.forEach(r => { if (r.against) r.against = r.against.map(u => u === was ? url : u); }); };
+  ['https://some-blog.example/law', 'http://www.clic.org.hk/x', 'https://gov.hk.evil.example/x'].forEach(u =>
+    names(swap(u), /source 0 is not an official https source/, 'an unofficial source is refused even when the review names it too (' + u + ')'));
+  names(c => { c.id = 'hk_deposit'; }, /id must look like place-topic/, 'a badly formed id is refused for its form');
+  names(c => { c.checked = '2027-06-01'; }, /checked date is in the future/, 'a future checked date is refused as such');
+  names(c => { c.reviews.push(null); }, /not an object/, 'a review that is not an object is refused beside a good one');
+  names(c => { c.zh = 'text'; }, /zh text missing/, '繁中 given as a bare string is refused');
+  names(c => { delete c.zh.advanced; }, /zh\.advanced must be a non-empty list/, 'a missing 繁中 provisions list is refused without a crash');
+  names(c => { c.related = [{ href: '#hk-will', zh: 'x' }]; }, /related 0 needs en \+ zh/, 'a related link without English is refused');
+  ok(!L.isBridge(undefined) && !L.isBridge(5), 'rule: a bridge without an href is refused');
+  ok([30, 365].every(n => L.situationProblems({ id: 'x', reviewDays: n }).length === 0), 'rule: review windows of exactly 30 and 365 days are allowed');
+  const two = { situations: [{ id: 'x', reviewDays: 30 }], cards: ['hk-b', 'hk-a'].map(id => ({ id, situation: 'x', checked: '2026-12-01' })) };
+  ok(L.dueSoon(two, new Date('2026-12-21T00:00:00Z'), 10).map(x => x.id).join() === 'hk-a,hk-b', 'D8: a card due in exactly the lead time is listed; same-day cards are in id order');
+  ok(L.dueSoon(two, new Date('2026-12-20T23:59:59Z'), 10).length === 0, 'D8: a second earlier it is not listed yet');
+})();
+
+// D10 child line, on small made-up cards so that one rule at a time decides.
+(() => {
+  const text = o => Object.assign({ oneLine: 'Base line.', law: ['a'], options: ['b'], mistake: 'c', advanced: ['d'], kid: 'Short.' }, o);
+  const kid = (en, zh) => L.kidProblems({ en: text(en), zh: text(zh) });
+  ok(kid({}).length === 0, 'D10: a plain short child line passes (control)');
+  ok(kid({ kid: ' ' + 'a'.repeat(L.KID_MAX.en) + ' ' }, { kid: '字'.repeat(L.KID_MAX.zh) }).length === 0, 'D10: a child line of exactly the limit passes, outer spaces not counted');
+  ok(kid({ kid: 'a'.repeat(L.KID_MAX.en + 1) }).length === 1 && kid({}, { kid: '字'.repeat(L.KID_MAX.zh + 1) }).length === 1, 'D10: one character over the limit is refused, in either language');
+  ok(kid({ kid: ' Base line. ' }).some(p => /more simply/.test(p)) && kid({ oneLine: ' Short. ' }).some(p => /more simply/.test(p)), 'D10: a child line that only repeats the one line is refused, spaces ignored');
+  ok(kid({ kid: 'Two weeks.' }).some(p => /"two"/.test(p)), 'D10: a capitalised number word is a figure too');
+  [['oneLine', 'In 77 days.'], ['law', ['In 77 days.']], ['options', ['In 77 days.']], ['mistake', 'In 77 days.'], ['advanced', ['In 77 days.']]].forEach(([f, v]) =>
+    ok(kid({ kid: 'Wait 77 days.', [f]: v }).length === 0, 'D10: a figure that is only in ' + f + ' may be used in the child line'));
+  ok(kid({ kid: 'Wait 77 days.' }, { law: ['77 日'] }).some(p => /"77"/.test(p)), 'D10: a figure that only the other language states is still refused');
+})();
+
+// Card text is data: markup in any field must come out inert, in every place that prints it.
+(() => {
+  const RAW = '<i data-x="1">&';
+  const taint = v => typeof v === 'string' ? v + RAW : Array.isArray(v) ? v.map(taint) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, taint(x)])) : v;
+  const c = clone(data.cards.find(k => k.reviews.some(L.isReadingReview) && k.reviews.some(r => r.fixed) && k.related));
+  ok(!!c, 'escaping: a shipped card has a reading review, a correction and related links to test with');
+  if (!c) return;
+  c.en = taint(c.en); c.zh = taint(c.zh); c.id += RAW;
+  ['sources', 'related'].forEach(f => c[f].forEach(x => { x.en += RAW; x.zh += RAW; }));
+  c.reviews.forEach(r => ['by', 'what', 'fixed', 'gaps'].forEach(f => { if (r[f]) r[f] = taint(r[f]); }));
+  const sit = Object.assign(clone(data.situations.find(s => s.id === c.situation)), {}); sit.en += RAW; sit.zh += RAW;
+  ['en', 'zh'].forEach(l => {
+    const page = L.renderSituations({ situations: [sit], cards: [c] }, { place: 'all', card: null }, l), log = L.renderReviewLog({ situations: [sit], cards: [c] }, l);
+    ok(!page.includes('<i data-x') && !log.includes('<i data-x'), 'escaping: ' + l + ' cards and review log print no markup from card text');
+    const n = s => s.split('&lt;i data-x=&quot;1&quot;&gt;&amp;').length - 1, t = c[l];
+    ok(n(page) >= 3 + t.law.length + t.options.length + t.advanced.length + c.sources.length + c.related.length && n(log) >= 3 * c.reviews.length, 'escaping: ' + l + ' the marked text was really printed, escaped (' + n(page) + ' + ' + n(log) + ' times)');
+  });
+})();
+
+// A wrong number in one language is the costliest silent error here: a reader of that language gets another deadline or
+// sum than the reviewed one. Digits must match line by line. The listed lines differ only in wording ("2 witnesses" /
+// 「兩個」, "24/7" / 「24 小時」, a month name); each was read on 2026-12-29. Any other difference, or a change in these, fails.
+(() => {
+  const wording = { 'hk-fired.advanced.1': '|9', 'ab-will.law.1': '2|', 'ab-will.law.3': '|2', 'hk-death.law.1': '|2', 'hk-police.advanced.2': '11,2|', 'ab-police.oneLine.0': '7|' };
+  const nums = t => [...new Set((String(t).match(/\d[\d,.]*\d|\d/g) || []).map(x => x.replace(/,/g, '')))];
+  const diff = (a, b) => { const x = nums(a), y = nums(b); return x.filter(v => !y.includes(v)).join() + '|' + y.filter(v => !x.includes(v)).join(); };
+  const seen = [];
+  const check = c => ['oneLine', 'kid', 'law', 'options', 'mistake', 'advanced'].flatMap(f => {
+    const en = [].concat(c.en[f]), zh = [].concat(c.zh[f]);
+    if (en.length !== zh.length) return [c.id + '.' + f + ': ' + en.length + ' EN lines, ' + zh.length + ' 繁中'];
+    return en.flatMap((x, i) => { const k = c.id + '.' + f + '.' + i, d = diff(x, zh[i]); if (d === (wording[k] || '|')) { if (wording[k]) seen.push(k); return []; } return [k + ' (' + d + ')']; });
+  });
+  data.cards.forEach(c => { const bad = check(c); ok(!bad.length, 'EN / 繁中 state the same numbers, line by line: ' + c.id + ' ' + bad.join('; ')); });
+  ok(seen.length === Object.keys(wording).length, 'EN / 繁中 numbers: every listed wording difference still exists (drop stale entries)');
+  const c = clone(data.cards.find(k => k.id === 'hk-sale')), i = c.zh.law.findIndex(x => /75,000/.test(x));
+  if (i < 0) { c.zh.oneLine += ' 1'; } else c.zh.law[i] = c.zh.law[i].replace('75,000', '57,000');
+  ok(check(c).length > 0, 'EN / 繁中 numbers: a changed sum in 繁中 only is caught (control)');
+})();
+
+// Analytics on this page: the click hook, the transport fallback and the error limits.
+(() => {
+  const vm = require('vm'), src = inlineScript(/window\.DA = /);
+  if (!src) return; // already failed above
+  function visit(store, nav) {
+    const beacon = [], posted = [], win = {}, doc = {};
+    const ctx = { URL, Date, setInterval: () => 1, clearInterval() {}, innerWidth: 1200, crypto: { randomUUID: () => crypto.randomUUID() },
+      location: { href: 'https://openlaw.dawnstudio.app/', origin: 'https://openlaw.dawnstudio.app', host: 'openlaw.dawnstudio.app', pathname: '/' },
+      localStorage: { getItem: k => k in store ? store[k] : null, setItem(k, v) { store[k] = v; }, removeItem(k) { delete store[k]; } },
+      Blob: function (parts) { this.text = parts.join(''); }, navigator: nav || { sendBeacon(u, b) { beacon.push(...JSON.parse(b.text).batch); return true; } },
+      fetch(u, o) { posted.push(...JSON.parse(o.body).batch); return Promise.reject(new Error('offline')); },
+      document: { documentElement: { lang: 'en' }, visibilityState: 'visible', addEventListener(t, f) { doc[t] = f; } }, addEventListener(t, f) { win[t] = f; } };
+    ctx.window = ctx;
+    vm.runInNewContext(src, ctx);
+    return { DA: ctx.DA, beacon, posted, win, doc, store };
+  }
+  const count = (list, e) => list.filter(x => x.event === e).length;
+  const v = visit({});
+  const own = { href: 'https://openlaw.dawnstudio.app/#hk-will', getAttribute: () => null, parentNode: null, closest() { return this; } };
+  const cta = { getAttribute: () => 'start', parentNode: null, closest: () => null };
+  v.doc.click({ target: own }); v.doc.click({ target: { getAttribute: () => null, parentNode: cta, closest: () => null } }); v.DA.flush();
+  ok(count(v.beacon, 'outbound') === 0, 'analytics: following a card link on this site is not reported');
+  ok(v.beacon.filter(e => e.event === 'cta_click').map(e => e.properties.cta_id).join() === 'start', 'analytics: a click inside a data-cta element is one cta_click');
+  for (let i = 0; i < 9; i++) { v.win.error({ message: 'same', filename: '', lineno: 1 }); v.win.error({ message: 'other ' + i, filename: '', lineno: 1 }); }
+  v.win.unhandledrejection({ reason: 'late' });
+  ok(count(v.beacon, 'error') === 5, 'analytics: at most 5 error events per page load, the same error once (' + count(v.beacon, 'error') + ')');
+  const w = visit({}); w.win.unhandledrejection({ reason: 'token for me@example.com' });
+  ok(count(w.beacon, 'error') === 1 && !JSON.stringify(w.beacon).includes('me@example'), 'analytics: an unhandled rejection is reported once, without the e-mail in it');
+  const before = v.store['dawn-anon-id'], next = v.DA.resetId();
+  ok(before && next && next !== before && v.store['dawn-anon-id'] === next, 'analytics: resetId replaces the stored anonymous ID');
+  [['no sendBeacon', {}], ['a refused sendBeacon', { sendBeacon: () => false }], ['a throwing sendBeacon', { sendBeacon() { throw new Error('x'); } }]].forEach(([name, nav]) => {
+    const p = visit({}, nav); p.DA.flush();
+    ok(count(p.posted, 'pageview') === 1, 'analytics: with ' + name + ' the events go out by fetch, and a failed fetch does not throw');
+  });
+  const r = visit({ 'dawn-anon-id': 'old', 'dawn-last-visit': String(Date.now() - 3 * 86400000) }); r.DA.flush();
+  ok(r.beacon.filter(e => e.event === 'return_visit').map(e => e.properties.days_since_last).join() === '3', 'analytics: a second visit reports the days since the last one');
+})();
+
+// The not-found page must help without its remote script, and the monitors must stay wired: a deleted schedule or a
+// dropped flag makes no noise of its own.
+(() => {
+  const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), bare = read('404.html').replace(/<script[\s\S]*?<\/script>/g, '');
+  ok(/<h1>[^<]*找不到/.test(bare) && /<a href="\/">/.test(bare), '404: without its script the page still says so in both languages and links home');
+  const wf = f => read('.github/workflows/' + f).replace(/^\s*#.*$/gm, '');
+  const daily = y => /^  schedule:\s*\n\s+- cron: '\d+ \d+ \* \* \*'/m.test(y);
+  ok(daily(wf('test.yml')) && /^  push:/m.test(wf('test.yml')) && /run: node test\.js .*--live/.test(wf('test.yml')) && /run: node scripts\/dawn-chrome\.mjs check/.test(wf('test.yml')), 'monitor: test.yml runs the live source check and the chrome check on push and daily');
+  ok(daily(wf('smoke.yml')) && /run: python3 \.smoke\/check-site\.py\s*$/m.test(wf('smoke.yml')), 'monitor: smoke.yml checks the live site on push and daily');
+  ok(/dawn-publish\.mjs" check \./.test(wf('dawn-publish.yml')) && /dawn-publish\.mjs" live \./.test(wf('dawn-publish.yml')), 'monitor: dawn-publish.yml checks the allowlist and the live 404s');
+  ok(!/continue-on-error|\|\| true/.test(['test.yml', 'smoke.yml', 'dawn-publish.yml'].map(wf).join('\n')), 'monitor: no workflow step swallows its failure');
+})();
+
+// This file's own gates. `--live` and the due-date alarm decide whether CI goes red, and nothing tested them: here the
+// whole file runs again in child processes with a stubbed network or a shifted clock. Nothing leaves the machine.
+async function selfGate() {
+  if (process.env.OPENLAW_NESTED) return;
+  const { execFile } = require('child_process');
+  const pre = `
+    const fs = await import('node:fs'), o = JSON.parse(process.env.OPENLAW_NESTED), root = ${JSON.stringify(__dirname + '/')}, hits = {};
+    const wait = globalThis.setTimeout; globalThis.setTimeout = (f, ms, ...a) => wait(f, ms >= 2000 ? 0 : ms, ...a);
+    if (o.now) { const D = Date, off = D.parse(o.now) - D.now(); globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; }
+    globalThis.fetch = async url => {
+      const u = String(url), n = hits[u] = (hits[u] || 0) + 1, seq = (o.answers || {})[u];
+      if (seq) { const st = seq[Math.min(n, seq.length) - 1]; console.log('ASKED ' + n + ' ' + u); return new Response('x', { status: st }); }
+      if (u.startsWith('https://openlaw.dawnstudio.app/')) return new Response(o.stale ? 'an older deploy' : fs.readFileSync(root + (u.slice(31) || 'index.html')));
+      if (u.endsWith('/cards.js')) return new Response(o.noHalls ? '' : o.halls);
+      return new Response('ok');
+    };`;
+  const urls = [...new Set(data.cards.flatMap(c => c.sources.map(s => s.url)))], open_ = urls.filter(u => !manualFor(u)), walls = urls.filter(manualFor);
+  const anchors = [...new Set(data.cards.flatMap(c => (c.related || []).map(r => r.href)).filter(h => /#hall-/.test(h)).map(h => h.split('#hall-')[1]))];
+  const halls = anchors.map(a => "{ id: '" + a + "' }").join() + ` 'id="hall-' + h.id + '"'`;
+  const run = (args, o, env) => new Promise(res => execFile(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(pre), __filename].concat(args),
+    { encoding: 'utf8', maxBuffer: 1 << 26, env: Object.assign({}, process.env, { GITHUB_ACTIONS: '' }, env, { OPENLAW_NESTED: JSON.stringify(Object.assign({ halls }, o)) }) },
+    (e, out, err) => res({ code: e ? e.code : 0, out, fails: err.split('\n').filter(l => l.startsWith('FAIL ')) })));
+  const [dead, flaky] = open_, [wall, wallGone] = walls;
+  const [clean, mixed, stale, staleCI, soon, late] = await Promise.all([
+    run(['--live', '--deployed'], {}),
+    run(['--live'], { noHalls: true, answers: { [dead]: [404], [flaky]: [500, 500, 200], [wall]: [403], [wallGone]: [404] } }, { GITHUB_ACTIONS: 'true' }),
+    run(['--live', '--deployed'], { stale: true }),
+    run(['--live'], { stale: true }),
+    run([], { now: '2027-05-10T12:00:00Z' }, { GITHUB_ACTIONS: 'true' }),
+    run([], { now: '2027-06-05T12:00:00Z' }),
+  ]);
+  // Not counted: the 90-day re-probe alarm (its own test), and what this run has already reported itself.
+  const own = r => r.fails.filter(l => !/manual-check host .* was re-probed/.test(l) && !failedNames.includes(l.slice(5)));
+  ok(own(clean).length === 0 && / passed, /.test(clean.out), 'live gate: all sources up and the deploy current = no failure ' + own(clean).slice(0, 2).join('; '));
+  ok(mixed.code === 1 && mixed.fails.some(l => l.includes(dead + ' (404)')), 'live gate: a dead source link turns the run red and is named');
+  ok(mixed.out.includes('ASKED 3 ' + flaky) && !mixed.fails.some(l => l.includes(flaky)), 'live gate: two failed tries then an answer is not a dead link');
+  ok(mixed.out.includes('::warning title=OpenLaw source needs a manual check::' + wall + ' answered 403') && !mixed.fails.some(l => l.includes(wall)) && !mixed.out.includes('ASKED 2 ' + wall), 'live gate: a walled link is asked once and announced for a manual check, not failed');
+  ok(mixed.fails.some(l => l.includes(wallGone + ' (404)')), 'live gate: a 404 from a walled host is still a dead link');
+  ok(anchors.length > 0 && mixed.code === 1 && anchors.every(a => mixed.fails.some(l => l.includes('live bridge anchor #hall-' + a))), 'live gate: a bridge anchor that is gone from OpenHealth turns the run red');
+  ok(stale.code === 1 && ['index.html', 'cards.js', 'law.js', 'review-due.json'].every(f => stale.fails.some(l => l.includes('live ' + f + ' md5'))), 'live gate: --deployed fails when the site serves older files');
+  const args = (/run: node test\.js(.*)/.exec(fs.readFileSync(path.join(__dirname, '.github/workflows/test.yml'), 'utf8')) || [])[1] || '';
+  known(/--deployed/.test(args) || own(staleCI).length > 0, 'live gate: CI runs `node test.js' + args + '` without --deployed, so a site stuck on an old deploy passes every check');
+  const due = d => L.dueSoon(data, new Date(d)).map(x => x.id);
+  ok(due('2027-05-10T12:00:00Z').length > 0 && due('2027-05-10T12:00:00Z').every(id => soon.out.includes('::warning title=OpenLaw re-check due::' + id + ' ')) && own(soon).length === 0, 'D8 alarm: cards due within 30 days are announced as CI warnings, without failing ' + own(soon).slice(0, 2).join('; '));
+  ok(late.code === 1 && own(late).length > 0, 'D3 alarm: a card past its review window turns the run red');
+  known(own(late).some(l => /hk-deposit/.test(l) && /overdue/.test(l)), 'D3 alarm: the red run for an overdue card does not say which card is overdue; it says: ' + (own(late)[0] || 'nothing').slice(0, 110));
+}
 
 // Hosts that wall off scripted clients. A walled answer from one of these (403 / 429 / timeout) is not a
 // dead link: it is reported as "check by hand" on every --live run (a ::warning:: in GitHub Actions), never
@@ -1028,6 +1205,7 @@ async function live() {
   L.dueSoon(data, new Date()).forEach(x => console.log((process.env.GITHUB_ACTIONS ? '::warning title=OpenLaw re-check due::' : 'RE-CHECK DUE ') + x.id + ' — review window closes ' + x.due + ' (re-check against its sources, add a review, set checked)'));
   await publishGate();
   await iconMaker();
+  await selfGate();
   if (process.argv.includes('--live')) await live();
   console.log(passed + ' passed, ' + failed + ' failed' + (known_ ? ', ' + known_ + ' known bug(s)' : ''));
   process.exit(failed ? 1 : 0);
