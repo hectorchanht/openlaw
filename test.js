@@ -853,6 +853,112 @@ const inlineScript = re => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].m
   known(/setOptOut|data-analytics-opt/.test(outside), 'analytics: the page comment promises an "opt-out in footer/settings", but no control on the page calls DA.setOptOut (only Do-Not-Track works)');
 })();
 
+// --- coverage burn 2026-12-28: paths that had no test ----------------------------------------------
+// The publish gate (functions/_middleware.js + _routes.json) decides what the public can read. Too open and repo-only
+// files are served; too closed and the site loses its scripts or its icons. CI checks the live answer after a push;
+// this runs the function itself, offline. It is an ES module with JSON imports, so it is loaded here with those two
+// imports handed in and `export` dropped.
+async function publishGate() {
+  const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
+  const routes = JSON.parse(read('_routes.json')), config = JSON.parse(read('dawn-publish.json'));
+  const src = read('functions/_middleware.js').replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  const load = cfg => new Function('routes', 'config', src + '\nreturn { isPublic, publish, onRequest };')(routes, cfg);
+  const gate = load(config), HOST = 'https://openlaw.dawnstudio.app';
+  async function ask(p, method, g) {
+    let nexted = 0; const asked = [];
+    const res = await (g || gate).onRequest({ request: new Request(HOST + p, { method: method || 'GET' }), next: () => { nexted++; return new Response('SITE'); },
+      env: { ASSETS: { fetch: async u => { asked.push(String(u)); return new Response('NOT-FOUND-PAGE'); } } } });
+    return { nexted, asked, status: res.status, headers: res.headers, body: await res.text() };
+  }
+
+  // Repo-only files, and the other spellings Pages would resolve to them.
+  const repoOnly = ['/test.js', '/prerender.js', '/prerender', '/README.md', '/README.en.md', '/DECISIONS.md', '/DECISIONS', '/_routes.json', '/dawn-publish.json',
+    '/functions/_middleware.js', '/scripts/make-icons.mjs', '/scripts/dawn-chrome.mjs', '/.smoke/check-site.py', '/.smoke/RESULTS.md', '/.github/workflows/test.yml', '/.git/config', '/.env',
+    '/%74est.js', '/test%2Ejs', '//test.js', '/x/../test.js', '/law.js/../test.js', '/TEST.js', '/no-such-page', '/law.js.bak', '/cards'];
+  for (const p of repoOnly) {
+    const r = await ask(p);
+    ok(r.nexted === 0 && r.status === 404 && r.body === 'NOT-FOUND-PAGE', 'publish gate: ' + p + ' answers 404 with the not-found page (' + r.status + ')');
+  }
+  const nf = await ask('/test.js?x=1');
+  ok(nf.asked.join() === HOST + '/404', 'publish gate: the 404 body is the site\'s own /404 page, without the caller\'s query');
+  ok(/^text\/html/.test(nf.headers.get('content-type')) && nf.headers.get('cache-control') === 'no-store' && nf.headers.get('x-content-type-options') === 'nosniff', 'publish gate: the 404 is HTML, not cached, nosniff');
+  const head = await ask('/test.js', 'HEAD');
+  ok(head.status === 404 && head.body === '' && head.nexted === 0, 'publish gate: HEAD on a repo-only file is a 404 with no body');
+
+  // Published paths and their Pages spellings go through.
+  for (const p of routes.exclude.concat(['/index.html', '/404.html', '/404/', '/?place=hk&lang=zh', '/law.js?v=2'])) {
+    const r = await ask(p);
+    ok(r.nexted === 1 && r.body === 'SITE' && r.asked.length === 0, 'publish gate: ' + p + ' is served');
+  }
+  const api = load({ functions: ['/api/*', '/hook'] });
+  ok((await ask('/api/x', 'POST', api)).nexted === 1 && (await ask('/hook', 'POST', api)).nexted === 1 && (await ask('/apis', 'GET', api)).nexted === 0 && (await ask('/hooks', 'GET', api)).nexted === 0,
+    'publish gate: a declared function route passes, a look-alike path does not');
+
+  // The allowlist itself: every path not on it runs the gate, every entry is a real file, everything the site uses is on it.
+  ok(routes.version === 1 && routes.include.join() === '/*', '_routes.json sends every path not on the allowlist through the gate');
+  ok(routes.exclude.length + routes.include.length <= 100 && !routes.exclude.some(r => r.includes('*')), '_routes.json stays within the Pages limit of 100 rules and publishes no wildcard');
+  const file = p => p === '/' ? 'index.html' : p === '/404' ? '404.html' : p.slice(1);
+  routes.exclude.forEach(p => ok(fs.existsSync(path.join(__dirname, file(p))), '_routes.json: ' + p + ' is a file in the repo'));
+  const noScript = html.replace(/<script>[\s\S]*?<\/script>/g, '');
+  const used = [...noScript.matchAll(/(?:href|src)="(\/(?!\/)[^"#?]*)/g)].map(m => m[1])
+    .concat([...html.matchAll(/content="https:\/\/openlaw\.dawnstudio\.app(\/[^"]*)"/g)].map(m => m[1]))
+    .concat(JSON.parse(read('site.webmanifest')).icons.map(i => i.src), '/robots.txt', '/sitemap.xml', '/review-due.json');
+  [...new Set(used)].forEach(p => ok(routes.exclude.includes(p), 'the page, the manifest or a crawler uses ' + p + ', so it is on the allowlist'));
+}
+
+// scripts/dawn-chrome.mjs is a CI gate: it must fail when the shared component cannot be fetched or never ran.
+// `fetch` is stubbed by a preload, so nothing leaves the machine.
+(() => {
+  const run = (status, component, cmd) => {
+    const pre = 'globalThis.fetch=async()=>new Response(' + JSON.stringify(component) + ',{status:' + status + '});';
+    return require('child_process').spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(pre), path.join(__dirname, 'scripts', 'dawn-chrome.mjs')].concat(cmd || []), { encoding: 'utf8' });
+  };
+  const good_ = run(200, 'console.log("dawn-chrome: OK (v1)", process.argv[2], process.argv[3])');
+  ok(good_.status === 0 && good_.stdout.includes('check ' + __dirname), 'dawn-chrome gate: passes when the component says OK; the default command is check, on this repo');
+  const down = run(500, 'x');
+  ok(down.status === 1 && /HTTP 500/.test(down.stderr), 'dawn-chrome gate: fails when the component cannot be fetched');
+  ok(run(200, '').status === 1, 'dawn-chrome gate: fails when the component exits 0 without saying OK (no silent pass)');
+  const drift = run(200, 'console.error("drift"); process.exit(3)');
+  ok(drift.status === 3 && /drift/.test(drift.stderr), 'dawn-chrome gate: a component failure keeps its exit code and message');
+  ok(run(200, 'process.kill(process.pid, "SIGKILL")').status === 1, 'dawn-chrome gate: a component that is killed is a failure');
+  ok(run(200, 'if (process.argv[2] !== "sync") process.exit(9)', 'sync').status === 0, 'dawn-chrome gate: sync is passed on and needs no OK line');
+})();
+
+// scripts/make-icons.mjs: importing it draws nothing, and what it would write matches what the manifest declares.
+async function iconMaker() {
+  const M = await import(require('url').pathToFileURL(path.join(__dirname, 'scripts', 'make-icons.mjs')).href);
+  const man = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.webmanifest'), 'utf8'));
+  man.icons.forEach(i => { const o = M.OUT.find(x => '/' + x[0] === i.src); ok(o && i.sizes === o[1] + 'x' + o[1], 'icon maker: writes ' + i.src + ' at its declared size ' + i.sizes); });
+  M.OUT.forEach(([name, , scale]) => {
+    const m = /translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)/.exec(M.iconSvg(scale));
+    ok(m && Math.abs(+m[1] + 32 * scale - 32) < 0.01 && Math.abs(+m[2] + 30.5 * scale - 32) < 0.01, 'icon maker: ' + name + ' puts the mark on the centre of the icon');
+    ok(!/maskable/.test(name) || scale <= 0.6, 'icon maker: ' + name + ' keeps the mark inside the launcher safe zone');
+  });
+}
+
+// Page text: every data-i18n slot has words in both languages. A missing key is skipped by setLang without an error,
+// so the slot would stay blank or stay in the other language.
+(() => {
+  const keys = [...new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1]))];
+  ok(keys.length > 10, 'page text: data-i18n slots found (' + keys.length + ')');
+  keys.forEach(k => ok(['en', 'zh'].every(l => typeof I[l][k] === 'string' && I[l][k].trim()), 'page text: "' + k + '" has EN and 繁中 text'));
+  ok(Object.keys(I.en).sort().join() === Object.keys(I.zh).sort().join(), 'page text: EN and 繁中 have the same keys');
+  ok(I.en.what.length === I.zh.what.length && ['en', 'zh'].every(l => I[l].what.every(x => x.length === 2 && x.every(Boolean))), 'page text: "What it is" has the same cards in both languages, each with title and body');
+  ok(!/[這这]个|视频|信息|默认|网络/.test(JSON.stringify(I.zh)), 'page text: 繁中 copy has no Simplified terms');
+})();
+
+// Search engines: one address everywhere, the page may be indexed, the not-found page may not.
+(() => {
+  const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), HOME = 'https://openlaw.dawnstudio.app/';
+  const canon = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m => m[1]);
+  ok(canon.join() === HOME && html.includes('<meta property="og:url" content="' + HOME + '">'), 'SEO: one canonical URL, the same as og:url (' + canon.join() + ')');
+  ok([...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).includes(HOME), 'SEO: the sitemap lists the canonical URL');
+  ok(read('robots.txt').includes('Sitemap: ' + HOME + 'sitemap.xml') && !/^Disallow:\s*\/\s*$/m.test(read('robots.txt')), 'SEO: robots.txt names the sitemap and does not block the site');
+  ok(!/<meta name="robots"[^>]*noindex/i.test(html) && /<meta name="robots" content="noindex">/.test(read('404.html')), 'SEO: the page is indexable, the 404 page is not');
+  const og = fs.readFileSync(path.join(__dirname, 'og.png'));
+  ok(og.readUInt32BE(16) === 1200 && og.readUInt32BE(20) === 630, 'SEO: og.png is really 1200x630, as its meta tags say');
+})();
+
 // Hosts that wall off scripted clients. A walled answer from one of these (403 / 429 / timeout) is not a
 // dead link: it is reported as "check by hand" on every --live run (a ::warning:: in GitHub Actions), never
 // skipped silently. A 404 / 410 / 5xx from them still fails. Every entry names the date it was seen and why;
@@ -920,6 +1026,8 @@ async function live() {
   // D8: a card whose window closes within 30 days is announced on every run; in GitHub Actions as a
   // ::warning:: annotation (the daily scheduled run). Not a failure — the card is still valid until its window closes.
   L.dueSoon(data, new Date()).forEach(x => console.log((process.env.GITHUB_ACTIONS ? '::warning title=OpenLaw re-check due::' : 'RE-CHECK DUE ') + x.id + ' — review window closes ' + x.due + ' (re-check against its sources, add a review, set checked)'));
+  await publishGate();
+  await iconMaker();
   if (process.argv.includes('--live')) await live();
   console.log(passed + ' passed, ' + failed + ' failed' + (known_ ? ', ' + known_ + ' known bug(s)' : ''));
   process.exit(failed ? 1 : 0);
