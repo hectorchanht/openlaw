@@ -1,0 +1,22 @@
+---
+created: 2026-12-29
+class: drift
+source: .planning/audits/drift-2026-12-29.md (finding 1)
+severity: high
+repo: hectorchanht/openlaw
+---
+
+# CI `test` has been red since 2026-12-21: kings-printer.alberta.ca now blocks scripts
+
+## Evidence
+- Every `test` run from `b1c0cb4` (2026-12-21 23:18 UTC) to `8218ce1` (2026-12-29) failed: 14 in a row, 7 pushes and 7 daily runs. The failing step is `node test.js --live`. Last green: `19c0582`
+- `node test.js --live` here on 2026-12-29: 1314 passed, 10 failed. A separate probe of all 98 source links found the same 10: every `kings-printer.alberta.ca` PDF answers 403 with a Cloudflare block page
+- These are 8 of the 9 Alberta cards (all but ab-police). The links were not opened in a browser, so whether readers can open them is unconfirmed
+- The host is not in `MANUAL_HOSTS` (`test.js:966-970`). CI log text was not readable without a login, so "same cause in CI" is inferred from the local result
+- Repeated pitfall: the same thing happened on 2026-12-12 with justice.gc.ca and was handled in `ccf4d76`
+
+## Next step
+Open the 10 PDFs in a browser. If they load, add the host to `MANUAL_HOSTS` with today's date and reason; if not, find another official link.
+
+## Done when
+- The `test` workflow is green on main, and each of the 10 links has been opened once by a person or browser.
