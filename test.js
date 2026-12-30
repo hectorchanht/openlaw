@@ -761,6 +761,20 @@ ok(L.readState('?utm=%&place=ab&lang=zh', '#ab-will').place === 'ab' && L.readSt
 })();
 
 const inlineScript = re => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => re.test(s));
+// Runs the analytics script for one fake visitor: { DA, win, doc, store }, with the page's own listeners in win and doc.
+function visitor(src, store, { href, search, hash, navigator, fetch }) {
+  const win = {}, doc = {}, host = 'openlaw.dawnstudio.app';
+  const ctx = { URL, Date, setInterval: () => 1, clearInterval() {}, innerWidth: 1200, navigator, fetch,
+    crypto: { randomUUID: () => crypto.randomUUID() },
+    location: { href, origin: 'https://' + host, host, pathname: '/', search, hash },
+    localStorage: { getItem: k => k in store ? store[k] : null, setItem(k, v) { store[k] = v; }, removeItem(k) { delete store[k]; } },
+    Blob: function (parts) { this.text = parts.join(''); },
+    document: { documentElement: { lang: 'en' }, visibilityState: 'visible', addEventListener(t, f) { doc[t] = f; } },
+    addEventListener(t, f) { win[t] = f; } };
+  ctx.window = ctx;
+  require('vm').runInNewContext(src, ctx);
+  return { DA: ctx.DA, win, doc, store };
+}
 
 // Page events the 2026-12-14 boot test did not fire: hashchange, opening a card, blocked storage.
 (() => {
@@ -815,19 +829,11 @@ const inlineScript = re => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].m
   ok(!!src, 'analytics: the inline script is found');
   if (!src) return;
   function visit(store, nav) {
-    const sent = [], win = {}, doc = {};
-    const ctx = { URL, Date, setInterval: () => 1, clearInterval() {}, innerWidth: 1200,
-      crypto: { randomUUID: () => crypto.randomUUID() },
-      location: { href: 'https://openlaw.dawnstudio.app/?place=hk#hk-police', origin: 'https://openlaw.dawnstudio.app', host: 'openlaw.dawnstudio.app', pathname: '/', search: '?place=hk', hash: '#hk-police' },
-      localStorage: { getItem: k => k in store ? store[k] : null, setItem(k, v) { store[k] = v; }, removeItem(k) { delete store[k]; } },
-      Blob: function (parts) { this.text = parts.join(''); },
+    const sent = [];
+    return Object.assign(visitor(src, store, {
+      href: 'https://openlaw.dawnstudio.app/?place=hk#hk-police', search: '?place=hk', hash: '#hk-police',
       navigator: Object.assign({ sendBeacon(u, b) { sent.push(...JSON.parse(b.text).batch); return true; } }, nav),
-      fetch() { throw new Error('unexpected fetch'); },
-      document: { documentElement: { lang: 'en' }, visibilityState: 'visible', addEventListener(t, f) { doc[t] = f; } },
-      addEventListener(t, f) { win[t] = f; } };
-    ctx.window = ctx;
-    vm.runInNewContext(src, ctx);
-    return { DA: ctx.DA, sent, win, doc, store };
+      fetch() { throw new Error('unexpected fetch'); } }), { sent });
   }
   const v = visit({}, {});
   const link = { href: 'https://www.clic.org.hk/en/topics/police?q=secret', getAttribute: () => null, parentNode: null, closest: () => link };
@@ -1042,16 +1048,11 @@ async function iconMaker() {
   const vm = require('vm'), src = inlineScript(/window\.DA = /);
   if (!src) return; // already failed above
   function visit(store, nav) {
-    const beacon = [], posted = [], win = {}, doc = {};
-    const ctx = { URL, Date, setInterval: () => 1, clearInterval() {}, innerWidth: 1200, crypto: { randomUUID: () => crypto.randomUUID() },
-      location: { href: 'https://openlaw.dawnstudio.app/', origin: 'https://openlaw.dawnstudio.app', host: 'openlaw.dawnstudio.app', pathname: '/' },
-      localStorage: { getItem: k => k in store ? store[k] : null, setItem(k, v) { store[k] = v; }, removeItem(k) { delete store[k]; } },
-      Blob: function (parts) { this.text = parts.join(''); }, navigator: nav || { sendBeacon(u, b) { beacon.push(...JSON.parse(b.text).batch); return true; } },
-      fetch(u, o) { posted.push(...JSON.parse(o.body).batch); return Promise.reject(new Error('offline')); },
-      document: { documentElement: { lang: 'en' }, visibilityState: 'visible', addEventListener(t, f) { doc[t] = f; } }, addEventListener(t, f) { win[t] = f; } };
-    ctx.window = ctx;
-    vm.runInNewContext(src, ctx);
-    return { DA: ctx.DA, beacon, posted, win, doc, store };
+    const beacon = [], posted = [];
+    return Object.assign(visitor(src, store, {
+      href: 'https://openlaw.dawnstudio.app/',
+      navigator: nav || { sendBeacon(u, b) { beacon.push(...JSON.parse(b.text).batch); return true; } },
+      fetch(u, o) { posted.push(...JSON.parse(o.body).batch); return Promise.reject(new Error('offline')); } }), { beacon, posted });
   }
   const count = (list, e) => list.filter(x => x.event === e).length;
   const v = visit({});
