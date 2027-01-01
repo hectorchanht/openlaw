@@ -21,6 +21,7 @@
     "/review-due.json",
     "/robots.txt",
     "/site.webmanifest",
-    "/sitemap.xml"
+    "/sitemap.xml",
+    "/sw.js"
   ]
 }

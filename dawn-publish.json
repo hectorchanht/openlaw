@@ -4,5 +4,6 @@
   "private": [
     "prerender.js"
   ],
-  "public": {}
+  "public": {},
+  "offline": true
 }
