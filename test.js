@@ -1177,6 +1177,7 @@ async function selfGate() {
   ok(mixed.out.includes('ASKED 3 ' + flaky) && !mixed.fails.some(l => l.includes(flaky)), 'live gate: two failed tries then an answer is not a dead link');
   ok(mixed.out.includes('::warning title=OpenLaw source needs a manual check::' + wall + ' answered 403') && !mixed.fails.some(l => l.includes(wall)) && !mixed.out.includes('ASKED 2 ' + wall), 'live gate: a walled link is asked once and announced for a manual check, not failed');
   ok(mixed.fails.some(l => l.includes(wallGone + ' (404)')), 'live gate: a 404 from a walled host is still a dead link');
+  ok(mixed.out.includes('::error title=OpenLaw test failed::live source answers 200: ' + dead), 'live gate: in CI a dead link is named in an ::error:: annotation');
   ok(anchors.length > 0 && mixed.code === 1 && anchors.every(a => mixed.fails.some(l => l.includes('live bridge anchor #hall-' + a))), 'live gate: a bridge anchor that is gone from OpenHealth turns the run red');
   ok(stale.code === 1 && ['index.html', 'cards.js', 'law.js', 'review-due.json'].every(f => stale.fails.some(l => l.includes('live ' + f + ' md5'))), 'live gate: --deployed fails when the site serves older files');
   const args = (/run: node test\.js(.*)/.exec(fs.readFileSync(path.join(__dirname, '.github/workflows/test.yml'), 'utf8')) || [])[1] || '';
@@ -1259,6 +1260,8 @@ async function live() {
   await iconMaker();
   await selfGate();
   if (process.argv.includes('--live')) await live();
+  // In CI a red run names what failed in public annotations: the log itself needs a login to read.
+  if (process.env.GITHUB_ACTIONS) failedNames.slice(0, 10).forEach(n => console.log('::error title=OpenLaw test failed::' + n));
   console.log(passed + ' passed, ' + failed + ' failed' + (known_ ? ', ' + known_ + ' known bug(s)' : ''));
   process.exit(failed ? 1 : 0);
 })();
