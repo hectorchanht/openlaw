@@ -14,7 +14,7 @@
   'use strict';
 
   var DATA = {
-    updated: '2026-12-09',
+    updated: '2027-01-01',
     situations: [
       // reviewDays: tenancy + employment limits move often → 180; wills → 365 (DECISIONS.md D3)
       { id: 'deposit', en: 'My landlord kept my deposit', zh: '業主唔還按金', reviewDays: 180 },
@@ -30,7 +30,9 @@
       // pack 4 (DECISIONS.md D12): debt collectors = rules in a regulation amended in 2026 (Alberta) and bank-code guidance (Hong Kong),
       // limitation periods; court papers = money limits (HK$75,000; $100,000) and filing deadlines → both 180
       { id: 'debt', en: 'A debt collector is chasing me', zh: '收數公司追我還錢', reviewDays: 180 },
-      { id: 'sued', en: 'I have been sued — court papers arrived', zh: '我俾人告 — 收到法庭文件', reviewDays: 180 }
+      { id: 'sued', en: 'I have been sued — court papers arrived', zh: '我俾人告 — 收到法庭文件', reviewDays: 180 },
+      // pack 5 (DECISIONS.md D13): money limits (HK$75,000; Alberta $6,000 reporting threshold, reviewed yearly) and a brand-new Alberta system → 180
+      { id: 'accident', en: 'I was in a car accident', zh: '我遇到交通意外', reviewDays: 180 }
     ],
     cards: [
       // ---------------------------------------------------------------- deposit
@@ -1815,6 +1817,209 @@
         related: [
           { href: '#ab-debt', en: 'Before court: when a debt collector is chasing you (Alberta)', zh: '上法院之前：收數公司追數（Alberta）' },
           { href: '#ab-sale', en: 'Same court, the other side: a sales dispute (Alberta)', zh: '同一個法院，反過嚟做原告：買賣糾紛（Alberta）' }
+        ]
+      },
+      // ---------------------------------------------------------------- accident: a car accident (pack 5)
+      {
+        id: 'hk-accident', situation: 'accident', place: 'hk', checked: '2027-01-01',
+        reviews: [
+          {
+            date: '2027-01-01',
+            by: {
+              en: 'Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer',
+              zh: 'Dawn Studio — AI 輔助核實；未經律師覆核'
+            },
+            against: [
+              'https://www.hklii.hk/en/legis/ord/374',
+              'https://www.hklii.hk/en/legis/ord/272',
+              'https://www.hklii.hk/en/legis/ord/347',
+              'https://www.swd.gov.hk/en/pubsvc/socsecu/trafficacc/',
+              'https://www.clic.org.hk/en/topics/personalInjuries/10_Traffic_Accident_Victims_Assistance_Scheme',
+              'https://www.clic.org.hk/en/topics/personalInjuries/11_The_Motor_Insurers_Bureau',
+              'https://www.clic.org.hk/en/topics/personalInjuries/6_Is_there_time_limit_for_filing_a_personal_injury_claim',
+              'https://www.clic.org.hk/en/topics/personalInjuries/9_Law_Society_Free_Personal_Injury_Helpline',
+              'https://www.clic.org.hk/en/topics/personalInjuries/12_Do_not_engage_recovery_agents_to_handle_your_claims',
+              'https://www.judiciary.hk/en/court_services_facilities/sc.html'
+            ],
+            what: {
+              en: 'Sections read in HKLII\'s dated consolidated text — HKLII versions: Cap. 374 of 2026-12-27, Cap. 272 of 2025-08-24, Cap. 347 of 2020-07-09. Road Traffic Ordinance s. 56(1) (the driver must stop if anyone other than the driver is hurt, or another vehicle, a listed animal or other property is damaged), s. 56(2) (give name and address, the owner\'s name and address and the registration number to a police officer or anyone with reasonable grounds to ask), s. 56(2A) (damage only and particulars not given: report in person to the police as soon as reasonably practicable, within 24 hours), s. 56(3) (anyone injured, including the driver: report in person within 24 hours, unless the driver\'s injuries prevent it), s. 56(5) and s. 56(6) (penalties) and s. 57(1) (after a death, serious injury or serious damage, moving a vehicle or changing evidence without police authority is an offence; s. 57(2) saving life, fire or another emergency is a defence). Motor Vehicles Insurance (Third Party Risks) Ordinance s. 4(1) (no use of a motor vehicle on a road without third-party insurance), s. 6(1) (the policy covers death and bodily injury) and s. 10(1) (the insurer must pay a judgment for that liability even if it could cancel the policy). Limitation Ordinance s. 27(4) (personal injury: 3 years from the accident or, if later, the date of knowledge), s. 30(1) (the court may override that limit) and s. 4(1) (6 years for other claims in tort). Social Welfare Department: who can apply for Traffic Accident Victims Assistance, the 6-month limit, the police report, 7 days of hospital or sick leave, property not covered. CLIC: no means test and fault does not matter; repayment out of later compensation; the Motor Insurers\' Bureau; the Law Society helpline; recovery agents. Judiciary: Small Claims Tribunal limit $75,000, damage to property included.',
+              zh: '喺 HKLII 有日期嘅綜合文本逐條讀 — HKLII 版本：第 374 章 2026-12-27、第 272 章 2025-08-24、第 347 章 2020-07-09。《道路交通條例》第 56(1) 條（司機以外有人受傷，或者其他車輛、指明動物或財物受損，司機必須停車）、第 56(2) 條（向警員或有合理理由要求嘅人提供姓名地址、車主姓名地址同車牌號碼）、第 56(2A) 條（只有財物損毀而冇提供資料：要喺合理切實可行範圍內盡快、最遲 24 小時內親身報警）、第 56(3) 條（有人受傷，包括司機自己：24 小時內親身報警，除非司機傷到報唔到）、第 56(5) 條同第 56(6) 條（罰則）、第 57(1) 條（有人死亡、重傷或者嚴重損毀之後，未經警員准許移動車輛或改動證據屬犯罪；第 57(2) 條：救人、救火或其他緊急情況可以作為免責辯護）。《汽車保險（第三者風險）條例》第 4(1) 條（冇第三者保險唔可以喺道路用車）、第 6(1) 條（保單承保死亡同身體受傷）、第 10(1) 條（就算保險公司有權取消保單，都要支付呢類法律責任嘅判決）。《時效條例》第 27(4) 條（人身傷害：由意外日期或（如較遲）知悉日期起計 3 年）、第 30(1) 條（法院可以凌駕呢個時限）、第 4(1) 條（其他侵權申索 6 年）。社會福利署：交通意外傷亡援助嘅申請資格、6 個月限期、要已報警、7 日住院或病假、唔包財物。社區法網：無須經濟審查、不論過失；之後攞到賠償要退還；香港汽車保險局；律師會熱線；索償代理。司法機構：小額錢債審裁處上限 $75,000，包括財物損毀。'
+            },
+            gaps: {
+              en: 'The sections were read in HKLII\'s consolidation of each ordinance (the versions above), not the verified copy on e-Legislation (elegislation.gov.hk does not answer scripts). The Traffic Accident Victims (Assistance Fund) Ordinance (Cap. 229) was not read; the card uses the Social Welfare Department\'s page (an older Police page says 3 days of sick leave; the Department\'s says 7). The Motor Insurers\' Bureau\'s own rules and deadlines, and the prescribed minimum insurance amount, were not read. Work injuries (employees\' compensation), fatal-accident claims and accidents on private roads are not covered. No case law read.',
+              zh: '條文係喺 HKLII 嘅綜合文本讀（版本如上），唔係電子版香港法例嘅經核證版本（elegislation.gov.hk 唔回應程式讀取）。《交通意外傷亡者（援助基金）條例》（第 229 章）未讀；卡上根據社會福利署網頁（警務處一個舊網頁寫 3 日病假；社署寫 7 日）。香港汽車保險局自己嘅規則同限期，以及法定最低保額，未讀。工傷（僱員補償）、致命意外申索同私家路上嘅意外，呢張卡冇涵蓋。未讀案例。'
+            }
+          }
+        ],
+        en: {
+          oneLine: 'Stop, help, and give your details. If anyone is hurt, the driver must report to the police in person within 24 hours. An injured person has 3 years to sue, but only 6 months to apply for the government’s accident assistance.',
+          kid: 'If a car crash hurts someone, the driver must stop and tell the police within 24 hours. Hurt people can ask for help with money.',
+          law: [
+            'The driver must stop if someone else is hurt, or if another vehicle, other property, or an animal such as a dog, cat or horse is damaged or hurt. Driving off is a crime.',
+            'The driver must give their name and address, the owner’s name and address and the registration number to a police officer, or to anyone with good reason to ask.',
+            'If anyone is hurt, including the driver, the driver must report in person at the nearest police station or to a police officer as soon as they reasonably can, and within 24 hours, unless their own injuries prevent it. If there is only damage, the same 24-hour rule applies when the driver did not give their details.',
+            'After a death, a serious injury or serious damage, do not move the vehicles or touch the evidence without a police officer’s permission, except to save life, put out a fire or deal with another emergency.',
+            'Every vehicle used on a road must be insured for death or injury to other people. That compulsory cover is not for damage to your car.',
+            'An injured person generally has 3 years to sue, from the accident or from when they knew of the injury and who caused it, if later. A claim for damage only is generally 6 years.'
+          ],
+          options: [
+            'Call 999 if anyone is hurt. Take photos, and write down the other driver’s details, the registration number, witnesses and the police report number.',
+            'Tell your insurer soon; your policy may set its own short deadline. See a doctor, and keep sick-leave papers and receipts.',
+            'Hurt? Apply to the Social Welfare Department for Traffic Accident Victims Assistance within 6 months. There is no means test and it does not matter who was at fault. The accident must have been reported to the police, and the injury must have led to at least 7 days in hospital or on sick leave (or permanent disability or death). Enquiries: 2834 7472.',
+            'If the other driver had no insurance or cannot be traced, ask the Motor Insurers’ Bureau of Hong Kong (2866 9681). It deals with injury and death, not damage.',
+            'Free legal help: the Law Society’s helpline for people hurt in accidents gives up to 45 minutes with a solicitor by phone (8200 8002).',
+            'Damage to your car up to HK$75,000: you can claim against the other side at the Small Claims Tribunal, where no lawyers are allowed.'
+          ],
+          mistake: 'Settling on the spot and not telling the police when someone is hurt. The 24-hour report is still required, and without a police report the injured person cannot get Traffic Accident Victims Assistance. Also avoid “recovery agents” who take a share of your compensation: their contracts are generally unenforceable.',
+          advanced: [
+            'Road Traffic Ordinance (Cap. 374) — s. 56(1) (duty to stop); s. 56(2) (particulars to give); s. 56(2A) (damage only: report within 24 hours if particulars were not given); s. 56(3) (injury: report within 24 hours); s. 57(1) (do not disturb the scene of a serious accident).',
+            'Motor Vehicles Insurance (Third Party Risks) Ordinance (Cap. 272) — s. 4(1) (insurance is compulsory); s. 6(1) (it covers death and bodily injury); s. 10(1) (the insurer must pay a judgment).',
+            'Limitation Ordinance (Cap. 347) — s. 27(4) (3 years for personal injury); s. 30(1) (the court may allow a late claim); s. 4(1) (6 years for other claims).',
+            'Traffic Accident Victims (Assistance Fund) Ordinance (Cap. 229) — the assistance scheme, as described by the Social Welfare Department.'
+          ]
+        },
+        zh: {
+          oneLine: '停車、救人、交換資料。有人受傷，司機要喺 24 小時內親身報警。傷者有 3 年時間起訴，但申請政府嘅交通意外傷亡援助只有 6 個月。',
+          kid: '撞車有人受傷，司機要停車，並喺 24 小時內話俾警察知。受傷嘅人可以申請援助金。',
+          law: [
+            '有其他人受傷，或者其他車輛、財物受損，或者狗、貓、馬等動物受傷，司機必須停車。不顧而去屬刑事罪行。',
+            '司機要向警員，或者任何有合理理由要求嘅人，提供自己姓名地址、車主姓名地址同車牌號碼。',
+            '有人受傷（包括司機自己），司機要盡快親身去最近嘅警署或向警員報告，最遲 24 小時內，除非自己傷到報唔到。只有財物損毀而司機冇提供資料，同樣要喺 24 小時內報警。',
+            '有人死亡、重傷或者嚴重損毀之後，未經警員准許，唔好移動車輛或者掂證據；救人、救火或者應付其他緊急情況除外。',
+            '喺道路上用嘅車，一定要有保險承保其他人嘅傷亡。呢份強制保險唔包你架車嘅損毀。',
+            '傷者一般有 3 年時間起訴，由意外當日，或者知道傷勢同邊個造成嗰日（以較遲者為準）起計。只涉及財物損毀嘅申索一般係 6 年。'
+          ],
+          options: [
+            '有人受傷就打 999。影相，記低對方司機資料、車牌、證人同警方報案編號。',
+            '盡快通知你嘅保險公司；保單可能有自己嘅短限期。睇醫生，留低病假紙同收據。',
+            '受咗傷？6 個月內向社會福利署申請交通意外傷亡援助。無須經濟審查，亦不論邊個有錯。意外要已經報警，而且傷勢導致最少 7 日住院或病假（或者永久傷殘、死亡）。查詢：2834 7472。',
+            '對方司機冇保險或者搵唔到人：聯絡香港汽車保險局（2866 9681）。佢處理傷亡，唔處理財物損毀。',
+            '免費法律協助：律師會嘅意外傷者熱線，由律師提供最多 45 分鐘電話諮詢（8200 8002）。',
+            '架車損毀，HK$75,000 或以下：可以喺小額錢債審裁處向對方申索，嗰度唔准律師代表出庭。'
+          ],
+          mistake: '有人受傷，卻當場私了、冇報警。24 小時內報警嘅責任仍然存在，而且冇報警，傷者就攞唔到交通意外傷亡援助。亦要避開抽佣嘅「索償代理」：呢類合約一般唔可以強制執行。',
+          advanced: [
+            '《道路交通條例》（第 374 章）— 第 56(1) 條（停車責任）；第 56(2) 條（要提供嘅資料）；第 56(2A) 條（只有財物損毀：冇提供資料就要 24 小時內報警）；第 56(3) 條（有人受傷：24 小時內報警）；第 57(1) 條（嚴重意外唔好干擾現場）。',
+            '《汽車保險（第三者風險）條例》（第 272 章）— 第 4(1) 條（強制保險）；第 6(1) 條（承保死亡同身體受傷）；第 10(1) 條（保險公司要支付判決）。',
+            '《時效條例》（第 347 章）— 第 27(4) 條（人身傷害 3 年）；第 30(1) 條（法院可以准許逾期申索）；第 4(1) 條（其他申索 6 年）。',
+            '《交通意外傷亡者（援助基金）條例》（第 229 章）— 援助計劃，按社會福利署說明。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.hklii.hk/en/legis/ord/374', en: 'Road Traffic Ordinance (Cap. 374) — HKLII', zh: '《道路交通條例》（第 374 章）— HKLII' },
+          { url: 'https://www.hklii.hk/en/legis/ord/272', en: 'Motor Vehicles Insurance (Third Party Risks) Ordinance (Cap. 272) — HKLII', zh: '《汽車保險（第三者風險）條例》（第 272 章）— HKLII' },
+          { url: 'https://www.hklii.hk/en/legis/ord/347', en: 'Limitation Ordinance (Cap. 347) — HKLII', zh: '《時效條例》（第 347 章）— HKLII' },
+          { url: 'https://www.swd.gov.hk/en/pubsvc/socsecu/trafficacc/', en: 'Social Welfare Department — Traffic Accident Victims Assistance Scheme', zh: '社會福利署 — 交通意外傷亡援助計劃' },
+          { url: 'https://www.clic.org.hk/en/topics/personalInjuries/10_Traffic_Accident_Victims_Assistance_Scheme', en: 'CLIC (HKU) — Traffic Accident Victims Assistance Scheme', zh: '社區法網（港大）— 交通意外傷亡援助計劃' },
+          { url: 'https://www.clic.org.hk/en/topics/personalInjuries/11_The_Motor_Insurers_Bureau', en: 'CLIC — the Motor Insurers’ Bureau', zh: '社區法網 — 香港汽車保險局' },
+          { url: 'https://www.clic.org.hk/en/topics/personalInjuries/6_Is_there_time_limit_for_filing_a_personal_injury_claim', en: 'CLIC — time limit for personal injury claims', zh: '社區法網 — 人身傷害申索時限' },
+          { url: 'https://www.clic.org.hk/en/topics/personalInjuries/9_Law_Society_Free_Personal_Injury_Helpline', en: 'CLIC — the Law Society’s free helpline', zh: '社區法網 — 律師會免費熱線' },
+          { url: 'https://www.clic.org.hk/en/topics/personalInjuries/12_Do_not_engage_recovery_agents_to_handle_your_claims', en: 'CLIC — do not use recovery agents', zh: '社區法網 — 唔好用索償代理' },
+          { url: 'https://www.judiciary.hk/en/court_services_facilities/sc.html', en: 'Judiciary — Small Claims Tribunal', zh: '司法機構 — 小額錢債審裁處' }
+        ],
+        related: [
+          { href: '#hk-death', en: 'If someone died: what to do when a family member dies (Hong Kong)', zh: '有人離世：屋企人過咗身點算（香港）' },
+          { href: '#hk-sued', en: 'If court papers arrive: what to do when you are sued (Hong Kong)', zh: '收到法庭文件：俾人告點算（香港）' }
+        ]
+      },
+      {
+        id: 'ab-accident', situation: 'accident', place: 'ab', checked: '2027-01-01',
+        reviews: [
+          {
+            date: '2027-01-01',
+            by: {
+              en: 'Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer',
+              zh: 'Dawn Studio — AI 輔助核實；未經律師覆核'
+            },
+            against: [
+              'https://www.alberta.ca/automobile-collisions-insurance',
+              'https://www.alberta.ca/automobile-insurance-reform',
+              'https://www.alberta.ca/care-first-for-drivers',
+              'https://www.alberta.ca/proclamations',
+              'https://open.alberta.ca/publications/your-guide-to-care-first',
+              'https://open.alberta.ca/publications/care-first-guidebook-for-insurance-professionals',
+              'https://open.alberta.ca/publications/superintendent-of-insurance-bulletins-and-notices',
+              'https://docs.assembly.ab.ca/LADDAR_files/docs/bills/bill/legislature_31/session_1/20230530_bill-047.pdf',
+              'https://docs.assembly.ab.ca/LADDAR_files/docs/bills/bill/legislature_31/session_2/20251023_bill-041.pdf'
+            ],
+            what: {
+              en: 'Alberta.ca proclamations page: the Automobile Insurance Act (SA 2025 cA-47) was proclaimed in force on 2027-01-01. Act text read in the Legislative Assembly\'s bills — Bill 47 (2025, which created it) and Bill 41 (Financial Statutes Amendment Act, 2026 (No. 2), SA 2026 c19, royal assent 2026-12-03, which amends it): s. 2(1) (the benefit, lawsuit and appeal Parts apply to an accident on or after the day the section comes into force), s. 2.22(1) (2 years to start an action against your own insurer, from the loss for damage to an automobile), s. 4 (no action for bodily injury or death in an accident, with listed exceptions), s. 80 (action for pain and suffering and punitive damages against a driver convicted of a prescribed offence, and listed third parties), s. 81(1) (action for listed money losses above the benefit maximums) and s. 86 (appeal to the Tribunal; no insurer review needed first). Alberta.ca collisions page: what to do at the scene; when to report to the police; the damage threshold rises from $5,000 to $6,000 on 2027-01-01. Alberta.ca Care-First pages and the December 2026 guide: benefits whoever caused the accident; no overall limit on medical care; a first assessment within 12 weeks needs no approval; work accidents may fall under workers\' compensation; Consumer Support 780-643-2237. December 2026 guidebook for insurance professionals: decisions in writing with reasons; review by a different person if asked within 60 days; the review decision within 10 business days. Superintendent of Insurance Notice 11-2026 (December 2026): a regulation sets time limits for benefits claims.',
+              zh: 'Alberta 政府 proclamations 網頁：Automobile Insurance Act（SA 2025 cA-47）已公布於 2027-01-01 生效。法例文字喺立法會法案讀 — Bill 47（2025 年，訂立本法）同 Bill 41（Financial Statutes Amendment Act, 2026 (No. 2)，SA 2026 c19，2026-12-03 御准，修訂本法）：s. 2(1)（福利、訴訟同上訴各部適用於條文生效當日或之後嘅意外）、s. 2.22(1)（起訴自己保險公司限期 2 年，汽車損毀由損失當日起計）、s. 4（唔可以就意外傷亡起訴，有列明例外）、s. 80（可以向被裁定犯訂明罪行嘅司機同列明第三方追討痛苦賠償同懲罰性賠償）、s. 81(1)（可以追討超出福利上限嘅列明金錢損失）、s. 86（向審裁處上訴；唔使先要求保險公司覆核）。Alberta 政府撞車網頁：現場點做；幾時要報警；損毀門檻於 2027-01-01 由 $5,000 升至 $6,000。Alberta 政府 Care-First 網頁同 2026 年 12 月指南：不論邊個造成意外都有福利；醫療護理冇整體上限；12 週內首次評估唔使批准；工作期間嘅意外可能屬工傷補償；Consumer Support 780-643-2237。2026 年 12 月保險從業員指引：決定要書面並附理由；60 日內要求覆核，要由另一個人覆核；10 個工作天內作出覆核決定。Superintendent of Insurance Notice 11-2026（2026 年 12 月）：規例訂明申領福利嘅限期。'
+            },
+            gaps: {
+              en: 'The consolidated, in-force text of the Automobile Insurance Act, its regulations and the Traffic Safety Act on kings-printer.alberta.ca could not be read: the site blocks scripts. So: (1) the Act was read in the two bills, and the Act was also changed in between (Bill 41 quotes wording that differs from Bill 47), so section details may differ; (2) the regulations were not read — they set the time limit for a benefits claim, the deadline to appeal to the Tribunal, and which offences allow a lawsuit — so the card gives no number for these and tells you to ask; (3) the duties to stop and report are cited at Act level, from alberta.ca. Alberta.ca\'s own page still says $5,000 in its list but announces $6,000 from 2027-01-01; the card uses the announcement. The Limitations Act was not re-read. Uninsured drivers, accidents outside Alberta, e-scooters and power bicycles, and accidents before 2027 are not covered. No case law read.',
+              zh: 'kings-printer.alberta.ca 上面 Automobile Insurance Act、其規例同 Traffic Safety Act 嘅現行綜合文本未能讀到：網站封鎖程式。所以：(1) 本法只喺兩份法案讀，中間仲有其他修訂（Bill 41 引用嘅字眼同 Bill 47 有出入），條文細節可能有分別；(2) 規例未讀 — 申領福利嘅限期、向審裁處上訴嘅限期、邊啲罪行容許起訴，都由規例訂明 — 所以卡上唔寫數字，叫你自己問清楚；(3) 停車同報警責任只引用到法例層面，根據 Alberta 政府網頁。該網頁清單仍寫 $5,000，但公布 2027-01-01 起為 $6,000；卡上用公布嘅數字。Limitations Act 今次未重讀。冇保險嘅司機、Alberta 以外嘅意外、電動滑板車同電動單車、2027 年之前嘅意外，呢張卡冇涵蓋。未讀案例。'
+            }
+          }
+        ],
+        en: {
+          oneLine: 'Stop, help, and swap details. For accidents from January 1, 2027, car insurance pays for your care and lost income whoever caused the crash, and in most cases you cannot sue the other driver for your injuries. Tell your insurer as soon as you can.',
+          kid: 'After a car crash, stop and check if anyone is hurt. Car insurance helps pay to make you better, no matter who caused it.',
+          law: [
+            'Every driver must stop and exchange contact and insurance information. Leaving can bring demerit points or a criminal charge.',
+            'Report to the police if anyone is hurt, a driver has no licence, registration or insurance, a vehicle cannot be driven, or the total damage is $6,000 or more (it was $5,000 before January 1, 2027). Damage to a traffic sign, signal or other public property must be reported at once, whatever the amount.',
+            'The new system, Care-First, covers accidents on or after January 1, 2027. It pays for care and treatment, income replacement, help with daily activities and more, whoever caused the accident. Medical care has no overall dollar limit, but it must be reasonable and necessary.',
+            'In return, you generally cannot sue for injury or death. Exceptions include a driver convicted of certain serious offences (such as impaired or dangerous driving), some third parties such as a vehicle maker, and certain money losses above the benefit maximums.',
+            'Your insurer must give its decisions in writing, with reasons. You can ask it for a review within 60 days, or go to the Alberta Automobile Care-First Tribunal without a review first.',
+            'An accident before January 1, 2027 stays under the old rules, where you could sue in more cases.'
+          ],
+          options: [
+            'Call 911 if anyone is seriously hurt or you suspect a driver is impaired. Take photos, and write down names, licence plates, insurance details and the police file number.',
+            'Do not admit fault, sign a statement or accept money at the scene.',
+            'Call your own insurer as soon as you can and get a claim number. Ask in writing what deadline applies to your claim; the regulations set one.',
+            'See a doctor, nurse practitioner, physiotherapist or chiropractor early. The first assessment needs no approval from the insurer within 12 weeks of the accident.',
+            'Hurt while working? It may be a workers’ compensation claim instead. Ask your employer or the Workers’ Compensation Board.',
+            'Free help: Alberta’s Consumer Support explains Care-First (780-643-2237; toll-free in Alberta, dial 310-0000 first). If you disagree with a decision, check the letter for the Tribunal’s deadline at once.'
+          ],
+          mistake: 'Waiting to sue the other driver, as people did before 2027. For a new accident your care and income come from insurance benefits, so the thing to do is open a claim early. If your insurer will not pay for damage to your car, you generally have 2 years from the damage to sue it.',
+          advanced: [
+            'Automobile Insurance Act (SA 2025, c. A-47), in force January 1, 2027 — s. 2(1) (applies to accidents from that day); s. 4 (no lawsuits for injury or death, with exceptions); s. 80 (lawsuits for pain and suffering against convicted drivers and listed third parties); s. 81(1) (lawsuits for listed losses above the maximums); s. 86 (appeals to the Tribunal).',
+            'Automobile Insurance Act — s. 2.22(1) (2 years to sue your own insurer).',
+            'Financial Statutes Amendment Act, 2026 (No. 2) (SA 2026, c. 19) — the amendments that came with Care-First.',
+            'Traffic Safety Act and its rules-of-the-road regulation — the duties to stop, exchange information and report, as described on alberta.ca.'
+          ]
+        },
+        zh: {
+          oneLine: '停車、救人、交換資料。2027 年 1 月 1 日起嘅意外，無論邊個造成，汽車保險都會支付你嘅護理同收入損失，而多數情況下你唔可以就受傷起訴對方司機。盡快通知你嘅保險公司。',
+          kid: '撞車之後要停車，睇下有冇人受傷。無論係邊個造成，汽車保險都會幫手俾錢醫好你。',
+          law: [
+            '每個司機都要停車，並交換聯絡同保險資料。不顧而去，可以被扣分或者刑事檢控。',
+            '以下情況要報警：有人受傷；有司機冇駕駛執照、車輛登記或保險；有車開唔到；或者總損毀達 $6,000 或以上（2027 年 1 月 1 日之前係 $5,000）。撞壞交通標誌、燈號或其他公共財物，無論幾多錢都要即刻報警。',
+            '新制度叫 Care-First，適用於 2027 年 1 月 1 日或之後嘅意外。無論邊個造成意外，都會支付護理同治療、收入補償、日常生活協助等等。醫療護理冇整體金額上限，但必須合理同有需要。',
+            '相對地，你一般唔可以就傷亡起訴。例外包括：司機被裁定犯某啲嚴重罪行（例如受影響下駕駛或危險駕駛）、某啲第三方（例如汽車製造商），同埋超出福利上限嘅某啲金錢損失。',
+            '保險公司嘅決定要以書面作出並附理由。你可以喺 60 日內要求佢覆核，亦可以唔經覆核，直接去 Alberta Automobile Care-First Tribunal（審裁處）。',
+            '2027 年 1 月 1 日之前嘅意外仍然跟舊規則，可以起訴嘅情況較多。'
+          ],
+          options: [
+            '有人重傷，或者懷疑有司機受酒精或藥物影響，打 911。影相，記低姓名、車牌、保險資料同警方檔案編號。',
+            '喺現場唔好認錯、唔好簽聲明、唔好收錢了事。',
+            '盡快打俾自己嘅保險公司，攞申索編號。以書面問清楚你嘅申索有咩限期；規例有訂明。',
+            '盡早睇醫生、執業護士、物理治療師或脊醫。意外後 12 週內嘅首次評估，唔使保險公司批准。',
+            '返工期間受傷？可能要改為申請工傷補償。問僱主或者 Workers’ Compensation Board。',
+            '免費協助：Alberta 政府 Consumer Support 解答 Care-First 問題（780-643-2237；喺 Alberta 免費致電，先撥 310-0000）。唔同意決定，即刻睇清楚信上審裁處嘅限期。'
+          ],
+          mistake: '好似 2027 年之前咁，等住起訴對方司機。新意外嘅護理同收入由保險福利支付，所以最緊要係盡早開立申索。如果保險公司唔肯賠你架車嘅損毀，你一般有 2 年時間（由損毀當日起計）起訴佢。',
+          advanced: [
+            'Automobile Insurance Act（SA 2025, c. A-47），2027 年 1 月 1 日生效 — 第 2(1) 條（適用於當日起嘅意外）；第 4 條（唔可以就傷亡起訴，有例外）；第 80 條（可以向被定罪司機同列明第三方追討痛苦賠償）；第 81(1) 條（可以追討超出上限嘅列明損失）；第 86 條（向審裁處上訴）。',
+            'Automobile Insurance Act 第 2.22(1) 條 — 起訴自己保險公司嘅限期係 2 年。',
+            'Financial Statutes Amendment Act, 2026 (No. 2)（SA 2026, c. 19）— 配合 Care-First 嘅修訂。',
+            'Traffic Safety Act 同其道路規則規例 — 停車、交換資料同報警嘅責任，按 Alberta 政府網頁說明。'
+          ]
+        },
+        sources: [
+          { url: 'https://www.alberta.ca/automobile-collisions-insurance', en: 'Alberta.ca — automobile collisions and insurance', zh: 'Alberta 政府 — 汽車碰撞及保險' },
+          { url: 'https://www.alberta.ca/automobile-insurance-reform', en: 'Alberta.ca — Care-First auto insurance', zh: 'Alberta 政府 — Care-First 汽車保險' },
+          { url: 'https://www.alberta.ca/care-first-for-drivers', en: 'Alberta.ca — Care-First for drivers (when you can still sue)', zh: 'Alberta 政府 — Care-First 司機須知（幾時仍可起訴）' },
+          { url: 'https://open.alberta.ca/publications/your-guide-to-care-first', en: 'Government of Alberta — Your Guide to Care-First (December 2026)', zh: 'Alberta 政府 — Care-First 指南（2026 年 12 月）' },
+          { url: 'https://open.alberta.ca/publications/care-first-guidebook-for-insurance-professionals', en: 'Government of Alberta — Care-First guidebook for insurance professionals', zh: 'Alberta 政府 — Care-First 保險從業員指引' },
+          { url: 'https://open.alberta.ca/publications/superintendent-of-insurance-bulletins-and-notices', en: 'Superintendent of Insurance — notices (11-2026: new Care-First regulations)', zh: 'Superintendent of Insurance — 通告（11-2026：Care-First 新規例）' },
+          { url: 'https://www.alberta.ca/proclamations', en: 'Alberta.ca — proclamations (the Act in force January 1, 2027)', zh: 'Alberta 政府 — 生效公告（本法 2027 年 1 月 1 日生效）' },
+          { url: 'https://docs.assembly.ab.ca/LADDAR_files/docs/bills/bill/legislature_31/session_1/20230530_bill-047.pdf', en: 'Legislative Assembly of Alberta — Bill 47, Automobile Insurance Act (2025)', zh: 'Alberta 立法會 — Bill 47，Automobile Insurance Act（2025）' },
+          { url: 'https://docs.assembly.ab.ca/LADDAR_files/docs/bills/bill/legislature_31/session_2/20251023_bill-041.pdf', en: 'Legislative Assembly of Alberta — Bill 41 (2026), which amends it', zh: 'Alberta 立法會 — Bill 41（2026），修訂本法' }
+        ],
+        related: [
+          { href: '#ab-death', en: 'If someone died: what to do when a family member dies (Alberta)', zh: '有人離世：屋企人過咗身點算（Alberta）' },
+          { href: '#ab-sued', en: 'If court papers arrive: what to do when you are sued (Alberta)', zh: '收到法庭文件：俾人告點算（Alberta）' }
         ]
       }
     ]

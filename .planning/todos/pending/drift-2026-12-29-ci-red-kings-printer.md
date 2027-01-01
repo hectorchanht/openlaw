@@ -20,3 +20,7 @@ Open the 10 PDFs in a browser. If they load, add the host to `MANUAL_HOSTS` with
 
 ## Done when
 - The `test` workflow is green on main, and each of the 10 links has been opened once by a person or browser.
+
+## Update 2027-01-01 (step 10, D13)
+- `kings-printer.alberta.ca` was added to `MANUAL_HOSTS`: its 403s are now a "check by hand" warning on every run, not a failure. A 404 / 410 / 5xx still fails.
+- Still open: nobody has opened the 10 PDFs in a browser, so whether readers can open them is unconfirmed. Do that, or replace the links.

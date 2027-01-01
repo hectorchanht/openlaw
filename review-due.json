@@ -111,6 +111,24 @@
       "url": "https://openlaw.dawnstudio.app/#hk-sued"
     },
     {
+      "id": "ab-accident",
+      "place": "ab",
+      "situation": "accident",
+      "checked": "2027-01-01",
+      "reviewDays": 180,
+      "due": "2027-06-30",
+      "url": "https://openlaw.dawnstudio.app/#ab-accident"
+    },
+    {
+      "id": "hk-accident",
+      "place": "hk",
+      "situation": "accident",
+      "checked": "2027-01-01",
+      "reviewDays": 180,
+      "due": "2027-06-30",
+      "url": "https://openlaw.dawnstudio.app/#hk-accident"
+    },
+    {
       "id": "ab-will",
       "place": "ab",
       "situation": "will",

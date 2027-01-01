@@ -26,8 +26,9 @@
 
   // Hosts a source may live on. Subdomains count too.
   // justice.gc.ca = Government of Canada (Charter, Criminal Code); legalaid.ab.ca = Legal Aid Alberta (added step 4, DECISIONS.md D5).
+  // assembly.ab.ca = Legislative Assembly of Alberta: bills as printed by the legislature (added step 10, D13).
   var OFFICIAL_HOSTS = ['gov.hk', 'judiciary.hk', 'clic.org.hk', 'hklii.hk',
-    'alberta.ca', 'albertacourts.ca', 'canlii.org', 'cplea.ca', 'justice.gc.ca', 'legalaid.ab.ca'];
+    'alberta.ca', 'albertacourts.ca', 'canlii.org', 'cplea.ca', 'justice.gc.ca', 'legalaid.ab.ca', 'assembly.ab.ca'];
 
   // Bridges (`related`): links to another card on this page (#id) or to a sibling Dawn product.
   // Never a source — sources stay official; a bridge says "this connects to", not "this proves".
@@ -65,9 +66,9 @@
 
   // Section numbers cited in the "actual provisions" layer (EN "s. 46(2)", 繁中 "第 46(2) 條" / "第 55(2)、56 條").
   // Plural "ss. 99 and 100" / "ss. 21, 22(1) & 23" counts every number in the list, so a plural cite
-  // cannot slip a section past the D2 rule.
+  // cannot slip a section past the D2 rule. Decimal and lettered numbers count whole: "s. 2.22(1)", "s. 56(2A)" (D13).
   function sectionsEn(text) {
-    var N = '\\d+[A-Z]?(?:\\(\\d+\\))?', out = [], m;
+    var N = '\\d+(?:\\.\\d+)?[A-Z]?(?:\\(\\d+[A-Z]?\\))?', out = [], m;
     var re = new RegExp('\\b(ss?)\\.\\s*(' + N + '(?:\\s*(?:,|and|&|–|-)\\s*' + N + ')*)', 'g');
     while ((m = re.exec(text))) {
       if (m[1] === 's') { out.push(new RegExp('^' + N).exec(m[2])[0]); re.lastIndex = m.index + 2; continue; }
@@ -76,7 +77,7 @@
     return out;
   }
   function sectionsZh(text) {
-    var out = [], re = /第\s*([0-9A-Z()、\s]+?)\s*條/g, m;
+    var out = [], re = /第\s*([0-9A-Z().、\s]+?)\s*條/g, m;
     while ((m = re.exec(text))) m[1].split('、').forEach(function (x) { x = x.trim(); if (x) out.push(x); });
     return out;
   }
