@@ -141,7 +141,7 @@ const P0 = L.prepare(data, NOW);
 // --- grilling round 2 (step 6, DECISIONS.md D7–D9) ------------------------------------
 // D7: no third place until every shipped card has been through one re-check (two reviews in its log).
 // D10: only reviews against the sources count — a reading (wording-only) review is not a re-check.
-ok(Object.keys(L.PLACES).length <= 2 || data.cards.every(c => L.sourceReviews(c).length >= 2),
+ok(Object.keys(L.PLACES).length <= 2 || data.cards.every(c => new Set(L.sourceReviews(c).map(r => r.date)).size >= 2), // a second review on the same day (D14) is not a re-check
   'D7: a third place waits until every Hong Kong + Alberta card has had its first re-check (2 source reviews)');
 // D8: due date = checked + window; derived, never stored; shown on the card; published as review-due.json.
 ok(L.reviewDue(data.cards.find(c => c.id === 'hk-deposit'), data.situations) === '2027-06-04', 'D8: hk-deposit due 2027-06-04 (2026-12-06 + 180)');
@@ -293,11 +293,11 @@ const bornBeforeD10 = c => L.sourceReviews(c).some(r => r.date < '2026-12-09');
   ok(days.accident === 180, 'D13: review window — accident 180 (money limits, a brand-new Alberta system)');
   ok(data.cards.filter(c => c.situation === 'accident').map(c => c.place).sort().join() === 'ab,hk', 'D13: the accident situation exists in exactly Hong Kong + Alberta');
   const SECTIONS10 = { 'hk-accident': ['10(1)', '27(4)', '30(1)', '4(1)', '56(1)', '56(2)', '56(2A)', '56(3)', '57(1)', '6(1)'],
-    'ab-accident': ['2(1)', '2.22(1)', '4', '80', '81(1)', '86'] };
+    'ab-accident': ['2(1)', '2.22(1)', '4', '54(1)', '73(1)', '80', '81(1)', '85(2)', '86'] }; // + 54(1), 73(1), 85(2) in D14
   Object.keys(SECTIONS10).forEach(id => {
     const c = card(id);
     ok(L.cardProblems(c, data.situations, NOW10).length === 0 && L.prepare({ situations: data.situations, cards: [c] }, NOW10).cards.length === 1, 'D13: ' + id + ' passes every rule and is shown');
-    ok(c.checked === '2027-01-01' && L.sourceReviews(c).length === 1 && !c.reviews.some(L.isReadingReview) && L.reviewDue(c, data.situations) === '2027-06-30', 'D13: ' + id + ' has one source review dated 2027-01-01, next check due 2027-06-30');
+    ok(c.checked === '2027-01-01' && L.sourceReviews(c).every(r => r.date === '2027-01-01') && L.sourceReviews(c).length === (id === 'ab-accident' ? 2 : 1) && !c.reviews.some(L.isReadingReview) && L.reviewDue(c, data.situations) === '2027-06-30', 'D13: ' + id + ' source review(s) dated 2027-01-01 (two for ab-accident, D14), next check due 2027-06-30');
     ok(/not yet reviewed by a lawyer/.test(L.newestSourceReview(c).by.en) && /未經律師覆核/.test(L.newestSourceReview(c).by.zh), 'D13: ' + id + ' review says it is not lawyer-reviewed');
     const want = SECTIONS10[id].join('|'), set = a => [...new Set(a)].sort().join('|');
     const en = set(L.sectionsEn(c.en.advanced.join(' '))), zh = set(L.sectionsZh(c.zh.advanced.join(' ')));
@@ -330,6 +330,27 @@ const bornBeforeD10 = c => L.sourceReviews(c).some(r => r.date < '2026-12-09');
   const d = clone(ab); d.en.advanced.push('s. 2.99(1)'); d.zh.advanced.push('第 2.99(1) 條');
   ok(L.cardProblems(d, data.situations, NOW10).some(p => /s\. 2\.99\(1\)/.test(p)), 'D2 refuses: an unread decimal section number');
   ok(Object.keys(L.PLACES).join() === 'hk,ab', 'D13 / D7: pack 5 adds a situation, not a place');
+})();
+
+// --- step 11: the Care-First Tribunal deadline on ab-accident (DECISIONS.md D14) ----------
+(() => {
+  const NOW11 = new Date('2027-01-01T12:00:00Z');
+  const ab = data.cards.find(c => c.id === 'ab-accident'), r = L.newestSourceReview(ab);
+  const txt = l => ab[l].law.concat(ab[l].options).join(' ');
+  ok(/Second review, the same day/.test(r.what.en) && r === ab.reviews[0], 'D14: the later of two same-day reviews is the one the section gate reads');
+  ok(/60 days from the day you receive the decision to appeal/.test(txt('en')) && /由收到決定當日起計，你有 60 日時間向 .*審裁處）上訴/.test(txt('zh')), 'D14: ab-accident prints the 60-day Tribunal deadline and when it starts (EN + 繁中)');
+  ok(/count 60 days from that first letter, even if you also ask for a review/.test(txt('en')) && /由第一封信起計 60 日，就算你同時要求覆核/.test(txt('zh')), 'D14: ab-accident does not let a reader think a review stops the clock (EN + 繁中)');
+  ok(['780-415-4538', '$75', '$100'].every(x => txt('en').includes(x) && txt('zh').includes(x)) && /If you are late, appeal anyway/.test(txt('en')) && /遲咗都要照上訴/.test(txt('zh')), 'D14: ab-accident gives the Tribunal phone, the fee and the late-appeal route (EN + 繁中)');
+  ok(/being charged is not enough/.test(txt('en')) && /只係被檢控並不足夠/.test(txt('zh')), 'D14: ab-accident says a charge alone does not open a lawsuit (EN + 繁中)');
+  // The claim deadline was not read in an official text: the card must say so and print no number for it.
+  ok(/We could not confirm it/.test(txt('en')) && /未能確認係幾耐/.test(txt('zh')) && /NOT confirmed/.test(r.gaps.en) && /未能確認/.test(r.gaps.zh), 'D14: ab-accident says the claim deadline is not confirmed (EN + 繁中)');
+  const claim = l => txt(l).split(/(?<=[.。])\s*/).filter(s => l === 'en' ? /claim benefits|deadline applies/.test(s) : /申領福利|申索有咩限期/.test(s)).join(' ');
+  ok(claim('en') && claim('zh') && !/\d/.test(claim('en') + claim('zh')), 'D14: no number stands beside the unconfirmed claim deadline');
+  const urls = ab.sources.map(s => s.url).join(' ');
+  ok(/spf-no-1-owners-automobile-policy\.pdf/.test(urls) && /ACT-Tribunal-Rules\.pdf/.test(urls), 'D14: both official texts behind the 60 days are linked on the card');
+  ok(L.isOfficialSource('https://carefirsttribunal.ca/how-it-works/') && !L.isOfficialSource('https://getcarefirst.ca/x') && !L.isOfficialSource('https://carefirsttribunal.ca.example.com/x'), 'D14: the Tribunal is an official host; a look-alike or a private guide is not');
+  const old = clone(ab); old.reviews.shift();
+  ok(L.cardProblems(old, data.situations, NOW11).some(p => /s\. 73\(1\) but the newest review did not read it/.test(p)), 'D14 refuses: the new sections without the review that read them');
 })();
 
 // --- step 7: the reading layer for ages 3 to 90 (DECISIONS.md D10) -----------------------
@@ -447,9 +468,9 @@ ok(/^Reading layer for ages 3 to 90 — done 2026-12-09/.test(I.en.road[6]) && /
 ok(/^Hong Kong section numbers — done 2026-12-09/.test(I.en.road[7]) && /^香港條文編號 — 2026-12-09 完成/.test(I.zh.road[7]), 'ROADMAP item 8 (HK section numbers via HKLII, D7 item 2) marked done');
 ok(/^Situation pack 4 — done 2026-12-09/.test(I.en.road[8]) && /^第四批處境 — 2026-12-09 完成/.test(I.zh.road[8]), 'ROADMAP item 9 (situation pack 4, D12) marked done');
 ok(/^Situation pack 5 — done 2027-01-01/.test(I.en.road[9]) && /^第五批處境 — 2027-01-01 完成/.test(I.zh.road[9]), 'ROADMAP item 10 (situation pack 5, D13) marked done');
-ok(/^Next — read Alberta’s Care-First regulations/.test(I.en.road[10]) && /^下一步 — 讀 Alberta Care-First 規例/.test(I.zh.road[10]), 'ROADMAP names the next step (Care-First regulations, then the first re-checks)');
+ok(/^Next — confirm the Care-First claim deadline/.test(I.en.road[10]) && /^下一步 — 喺規例原文確認 Care-First 申索限期/.test(I.zh.road[10]), 'ROADMAP names the next step (the Care-First claim deadline, then the first re-checks)');
 ok(/Situation pack 5 went live on 2027-01-01/.test(I.en.statusBody) && I.zh.statusBody.includes('第五批處境已於 2027-01-01 上線') && /a car accident/.test(I.en.status) && I.zh.status.includes('交通意外'), 'STATUS records situation pack 5 (D13) as live');
-ok(/Next: read Alberta’s Care-First regulations/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：讀 Alberta Care-First 規例') && !/Next: a car accident/.test(I.en.statusBody + I.en.status) && !/下一步：交通意外/.test(I.zh.status), 'STATUS names the next step, no longer "a car accident"');
+ok(/Next: confirm the Care-First claim deadline/.test(I.en.statusBody) && I.zh.statusBody.includes('下一步：喺規例原文確認 Care-First 申索限期') && /gained the 60-day deadline/.test(I.en.statusBody) && I.zh.statusBody.includes('60 日限期') && !/Next: a car accident/.test(I.en.statusBody + I.en.status) && !/下一步：交通意外/.test(I.zh.status), 'STATUS names the next step, no longer "a car accident"');
 ok(/Situation pack 4 went live on 2026-12-09/.test(I.en.statusBody) && I.zh.statusBody.includes('第四批處境已於 2026-12-09 上線') && /debt collector/.test(I.en.status) && I.zh.status.includes('收數公司'), 'STATUS records situation pack 4 (D12) as live');
 ok(/section numbers went live on 2026-12-09/.test(I.en.statusBody) && I.zh.statusBody.includes('香港條文編號已於 2026-12-09 上線') && !/Next: Hong Kong section numbers/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：經 HKLII 補香港'), 'STATUS records HK section numbers as live, no longer next');
 ok(/cite sections/.test(I.en.status) && I.zh.status.includes('已引到條號'), 'STATUS pill names the HK section numbers');
@@ -458,7 +479,7 @@ ok(!/Next: a second round of grilling/.test(I.en.statusBody) && !I.zh.statusBody
 ok(/review-due\.json/.test(I.en.statusBody) && I.zh.statusBody.includes('review-due.json'), 'STATUS body points at the published due dates');
 ok(!/Next: marriage or divorce/.test(I.en.statusBody) && !I.zh.statusBody.includes('下一步：結婚或離婚'), 'STATUS no longer lists pack 3 as only "next"');
 const dec = fs.readFileSync(path.join(__dirname, 'DECISIONS.md'), 'utf8');
-['D1', 'D2', 'D3', 'D4', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
+['D1', 'D2', 'D3', 'D4', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14'].forEach(d => ok(new RegExp('^## ' + d + ' ', 'm').test(dec), 'DECISIONS.md records ' + d));
 ok(/Space[\s\S]*started on 2026-12-06/.test(I.en.statusBody) && I.zh.statusBody.includes('2026-12-06 起步'), 'STATUS body says the Space has started');
 ok(/^Space\b.*started 2026-12-06/.test(I.en.road[1]) && /^Space\b.*起步/.test(I.zh.road[1]), 'ROADMAP item 2 (Space) marked started');
 ok(!/Next: the Space/.test(I.en.statusBody), 'STATUS no longer lists the Space as only "next"');

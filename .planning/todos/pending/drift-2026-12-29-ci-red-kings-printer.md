@@ -24,3 +24,7 @@ Open the 10 PDFs in a browser. If they load, add the host to `MANUAL_HOSTS` with
 ## Update 2027-01-01 (step 10, D13)
 - `kings-printer.alberta.ca` was added to `MANUAL_HOSTS`: its 403s are now a "check by hand" warning on every run, not a failure. A 404 / 410 / 5xx still fails.
 - Still open: nobody has opened the 10 PDFs in a browser, so whether readers can open them is unconfirmed. Do that, or replace the links.
+
+## Update 2027-01-01 (step 11, D14)
+- Re-probed by script: still 403 (canlii.org too). The block was not worked around, and no browser was used, so the 10 PDFs are still unopened.
+- Open them in the same sitting as the Automobile Insurance Administration Regulation (claim deadline), which step 11 also left unread.

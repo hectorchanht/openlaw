@@ -28,7 +28,7 @@
   // justice.gc.ca = Government of Canada (Charter, Criminal Code); legalaid.ab.ca = Legal Aid Alberta (added step 4, DECISIONS.md D5).
   // assembly.ab.ca = Legislative Assembly of Alberta: bills as printed by the legislature (added step 10, D13).
   var OFFICIAL_HOSTS = ['gov.hk', 'judiciary.hk', 'clic.org.hk', 'hklii.hk',
-    'alberta.ca', 'albertacourts.ca', 'canlii.org', 'cplea.ca', 'justice.gc.ca', 'legalaid.ab.ca', 'assembly.ab.ca'];
+    'alberta.ca', 'albertacourts.ca', 'canlii.org', 'cplea.ca', 'justice.gc.ca', 'legalaid.ab.ca', 'assembly.ab.ca', 'carefirsttribunal.ca'];
 
   // Bridges (`related`): links to another card on this page (#id) or to a sibling Dawn product.
   // Never a source — sources stay official; a bridge says "this connects to", not "this proves".

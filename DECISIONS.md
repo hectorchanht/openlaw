@@ -115,6 +115,18 @@ One record per product decision. Each says what was decided, why (from the base 
 - **Enforced by:** `test.js` "step 10 / D13 …".
 - **Dawn Platform Sync:** no new shared state or sibling bridge; due dates derived from `cards.js`, published in `review-due.json`.
 
+## D14 — The Care-First deadlines (step 11, 2027-01-01): one confirmed, one not
+- **Question:** step 10 left two deadlines off `ab-accident` because the regulations could not be read. Can they be printed now?
+- **Tribunal appeal — yes, 60 days from receiving the decision.** The regulation itself is still unread, but two official texts state it and both point to it: the Alberta standard owner's policy (S.P.F. No. 1, approved by the Superintendent of Insurance, effective 2027-01-01; Section B item (10)) and the Tribunal's own Rules (Rule 19(2), effective 2027-01-01). The same Rules give the late-appeal route (Rule 19(5), Act s. 85(2)) and the fee (Rule 28).
+- **Benefits claim — no.** The number is in the Automobile Insurance Administration Regulation. Every official page, guide, notice and policy form we could open says a limit exists and none prints it. One private guide (getcarefirst.ca) says 2 years from the accident. It is not an official source, so the card prints no number, says the limit is not confirmed, and tells the reader to ask in writing now. The log names the 2 years as unchecked.
+- **Not used:** the Government's draft Exclusions and Tort Bar Exceptions Regulation (October 2025, open.alberta.ca) is marked "not law". The kinds of offence come from the Government's practical guide of 2026-12-17, part 4.6.
+- **The blocks were respected:** kings-printer.alberta.ca and canlii.org answer scripts 403. No cached copy, proxy or disguised browser was used. Reading the regulation needs a person, or a browser session Hector allows.
+- **Conflict left open:** the Tribunal's website says to let a review finish before appealing; its Rules and Act s. 86(5) say no review is needed. What a review does to the first 60 days is not clear, so the card counts from the first letter, the safe reading.
+- **Source host:** `carefirsttribunal.ca`, the Tribunal's own site, linked from alberta.ca, added to `OFFICIAL_HOSTS`.
+- **D7 gate tightened:** a third place needs two source reviews on different dates. Two reviews on one day are not a re-check. `checked` and the due date (2027-06-30) do not move.
+- **Enforced by:** `test.js` "step 11 / D14 …".
+- **Dawn Platform Sync:** no new shared state or sibling bridge.
+
 ## D4 — Path to a human legal reviewer — OPEN (Hector's call)
 - **Question:** "not yet reviewed by a lawyer" — does it need a path to review by a qualified lawyer?
 - **Options:** (a) keep the honest label, no lawyer review yet — no cost; (b) pay a Hong Kong solicitor and an Alberta lawyer to review each card — real money per card per review cycle; (c) seek a pro-bono or law-school-clinic partner (e.g. Hong Kong university law clinics, Alberta's public legal education bodies) — no fee, but outreach is a message sent on Hector's behalf.

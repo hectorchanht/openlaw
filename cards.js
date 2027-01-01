@@ -1926,6 +1926,38 @@
         id: 'ab-accident', situation: 'accident', place: 'ab', checked: '2027-01-01',
         reviews: [
           {
+            "date": "2027-01-01",
+            "by": {
+              "en": "Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer",
+              "zh": "Dawn Studio — AI 輔助核實；未經律師覆核"
+            },
+            "against": [
+              "https://www.alberta.ca/automobile-collisions-insurance",
+              "https://www.alberta.ca/care-first-for-drivers",
+              "https://www.alberta.ca/proclamations",
+              "https://open.alberta.ca/publications/your-guide-to-care-first",
+              "https://open.alberta.ca/publications/superintendent-of-insurance-bulletins-and-notices",
+              "https://www.alberta.ca/system/files/tbf-superintendent-of-insurance-spf-no-1-owners-automobile-policy.pdf",
+              "https://carefirsttribunal.ca/wp-content/uploads/2026/11/ACT-Tribunal-Rules.pdf",
+              "https://carefirsttribunal.ca/how-it-works/",
+              "https://open.alberta.ca/publications/care-first-practical-guide-for-brokers-and-agents",
+              "https://docs.assembly.ab.ca/LADDAR_files/docs/bills/bill/legislature_31/session_1/20230530_bill-047.pdf",
+              "https://docs.assembly.ab.ca/LADDAR_files/docs/bills/bill/legislature_31/session_2/20251023_bill-041.pdf"
+            ],
+            "what": {
+              "en": "Second review, the same day, to find the deadlines. Tribunal appeal — two official texts agree: the Alberta Standard Owner's Automobile Policy (S.P.F. No. 1, approved by the Superintendent of Insurance, effective 2027-01-01), Section B item (10): a notice of appeal must be served within 60 days from the date the claimant received the insurer's decision; and the Tribunal's own Rules (effective 2027-01-01), Rule 19(2): 60 calendar days after receiving the decision, with no insurer review needed first; Rule 19(5): a late appeal may be accepted for satisfactory reasons; Rule 28: $75 online, $100 on paper; Rule 29: waiver for hardship. Insurer review: 60 calendar days after receiving the decision (same policy, item (8)). Lawsuits: the Government of Alberta's practical guide for brokers and agents (2026-12-17), part 4.6, says the other driver must be convicted or found guilty — a charge is not enough — of a specified driving offence under the Criminal Code, or under the Traffic Safety Act (only impaired-related offences and failing to stop for a peace officer). Act text re-read in Bill 47 and Bill 41: s. 2(1), s. 2.22(1), s. 4, s. 54(1) (a claim must be submitted within the prescribed period), s. 73(1) (60 calendar days to ask for a review), s. 80, s. 81(1), s. 85(2) (the Tribunal may accept a late appeal) and s. 86. Alberta.ca collisions, drivers and proclamations pages re-read: the $6,000 threshold and the in-force date stand.",
+              "zh": "同日第二次覆核，目的係搵限期。向審裁處上訴 — 兩份官方文件一致：Alberta 標準車主汽車保單（S.P.F. No. 1，Superintendent of Insurance 批准，2027-01-01 生效）Section B 第 (10) 項：上訴通知要喺收到保險公司決定當日起 60 日內送達；審裁處自己嘅 Rules（2027-01-01 生效）Rule 19(2)：收到決定後 60 個曆日內，唔使先要求保險公司覆核；Rule 19(5)：有令人信納嘅理由，可以接納逾期上訴；Rule 28：網上 $75，紙本 $100；Rule 29：有經濟困難可申請豁免。保險公司覆核：收到決定後 60 個曆日內（同一保單第 (8) 項）。訴訟：Alberta 政府俾經紀同代理人嘅實務指南（2026-12-17）第 4.6 部講明，對方司機要被定罪或裁定有罪（只係被檢控並不足夠），罪行係 Criminal Code 嘅指明駕駛罪行，或者 Traffic Safety Act 之下嘅罪行（只限受影響駕駛相關罪行，同埋冇按執法人員指示停車）。法例文字喺 Bill 47 同 Bill 41 重讀：s. 2(1)、s. 2.22(1)、s. 4、s. 54(1)（申索要喺訂明限期內提交）、s. 73(1)（60 個曆日內要求覆核）、s. 80、s. 81(1)、s. 85(2)（審裁處可以接納逾期上訴）、s. 86。Alberta 政府撞車、司機須知同生效公告網頁已重讀：$6,000 門檻同生效日期不變。"
+            },
+            "fixed": {
+              "en": "Added the 60-day Tribunal deadline, the appeal fee and the Tribunal's contact. The lawsuit line now says a conviction or finding of guilt is needed and which kinds of offence count.",
+              "zh": "加入審裁處 60 日上訴限期、上訴費用同聯絡方法。訴訟一句而家講明要定罪或裁定有罪，同埋邊類罪行先計。"
+            },
+            "gaps": {
+              "en": "The time limit for making a benefits claim is NOT confirmed. It is in the Automobile Insurance Administration Regulation, and the regulations were not read: kings-printer.alberta.ca blocks scripts, and CanLII refused too. No government page or policy form we could open prints the number. A non-government guide says 2 years from the accident; we have not checked that against the regulation, so the card does not rely on it. Also not read: the consolidated Automobile Insurance Act (read only in the two bills; wording changed in between), the Tribunal Regulation itself (the 60 days come from the policy form and the Tribunal's Rules, which both point to it), the Exclusions and Tort Bar Exceptions Regulation (the full list of offences), and the Traffic Safety Act and its rules-of-the-road regulation (the duties to stop and report come from alberta.ca). Whether asking for an insurer review changes the 60 days for the first decision is not clear from what we read, so the card says to count from the first letter. Alberta.ca's own list still says $5,000 for a police report but announces $6,000 from 2027-01-01; the card uses the announcement. The Limitations Act was not re-read. Uninsured drivers, accidents outside Alberta, e-scooters and power bicycles, and accidents before 2027 are not covered. No case law read.",
+              "zh": "申領福利嘅限期未能確認。限期喺 Automobile Insurance Administration Regulation 入面，而規例未讀：kings-printer.alberta.ca 封鎖程式，CanLII 亦拒絕。我哋開到嘅政府網頁同保單都冇寫呢個數字。有一份非政府指南話係意外後 2 年；我哋未對照規例核實，所以卡上唔會當佢係準。另外未讀：Automobile Insurance Act 綜合文本（只喺兩份法案讀，中間字眼有改動）、審裁處規例本身（60 日係根據保單同審裁處 Rules，兩者都指向該規例）、Exclusions and Tort Bar Exceptions Regulation（罪行完整清單）、Traffic Safety Act 同其道路規則規例（停車同報警責任根據 Alberta 政府網頁）。要求保險公司覆核會唔會改變第一個決定嘅 60 日，已讀嘅文件講得唔清楚，所以卡上叫你由第一封信起計。Alberta 政府網頁清單仍寫 $5,000 要報警，但公布 2027-01-01 起為 $6,000；卡上用公布嘅數字。Limitations Act 今次未重讀。冇保險嘅司機、Alberta 以外嘅意外、電動滑板車同電動單車、2027 年之前嘅意外，呢張卡冇涵蓋。未讀案例。"
+            }
+          },
+          {
             date: '2027-01-01',
             by: {
               en: 'Dawn Studio — AI-assisted fact-check; not yet reviewed by a lawyer',
@@ -1959,22 +1991,24 @@
             'Every driver must stop and exchange contact and insurance information. Leaving can bring demerit points or a criminal charge.',
             'Report to the police if anyone is hurt, a driver has no licence, registration or insurance, a vehicle cannot be driven, or the total damage is $6,000 or more (it was $5,000 before January 1, 2027). Damage to a traffic sign, signal or other public property must be reported at once, whatever the amount.',
             'The new system, Care-First, covers accidents on or after January 1, 2027. It pays for care and treatment, income replacement, help with daily activities and more, whoever caused the accident. Medical care has no overall dollar limit, but it must be reasonable and necessary.',
-            'In return, you generally cannot sue for injury or death. Exceptions include a driver convicted of certain serious offences (such as impaired or dangerous driving), some third parties such as a vehicle maker, and certain money losses above the benefit maximums.',
-            'Your insurer must give its decisions in writing, with reasons. You can ask it for a review within 60 days, or go to the Alberta Automobile Care-First Tribunal without a review first.',
+            'In return, you generally cannot sue for injury or death. Exceptions include a driver found guilty of certain serious offences (such as impaired or dangerous driving, or fleeing the police) — being charged is not enough — some third parties such as a vehicle maker, and certain money losses above the benefit maximums.',
+            'Your insurer must give its decisions in writing, with reasons. If you disagree, you have 60 days from the day you receive the decision to appeal to the Alberta Automobile Care-First Tribunal. You can ask the insurer for a review within 60 days too, but you do not need one first.',
             'An accident before January 1, 2027 stays under the old rules, where you could sue in more cases.'
           ],
           options: [
             'Call 911 if anyone is seriously hurt or you suspect a driver is impaired. Take photos, and write down names, licence plates, insurance details and the police file number.',
             'Do not admit fault, sign a statement or accept money at the scene.',
-            'Call your own insurer as soon as you can and get a claim number. Ask in writing what deadline applies to your claim; the regulations set one.',
+            'Call your own insurer as soon as you can and get a claim number. The regulations set a deadline to claim benefits. We could not confirm it, so ask in writing what deadline applies to your claim, and do not wait.',
             'See a doctor, nurse practitioner, physiotherapist or chiropractor early. The first assessment needs no approval from the insurer within 12 weeks of the accident.',
             'Hurt while working? It may be a workers’ compensation claim instead. Ask your employer or the Workers’ Compensation Board.',
-            'Free help: Alberta’s Consumer Support explains Care-First (780-643-2237; toll-free in Alberta, dial 310-0000 first). If you disagree with a decision, check the letter for the Tribunal’s deadline at once.'
+            'Free help: Alberta’s Consumer Support explains Care-First (780-643-2237; toll-free in Alberta, dial 310-0000 first).',
+            'Disagree with a decision? Write down the day you received it and count 60 days from that first letter, even if you also ask for a review. The Tribunal (780-415-4538, carefirsttribunal.ca) charges $75 online or $100 on paper, and can waive it if you cannot afford it. If you are late, appeal anyway and explain why; it may accept a good reason.'
           ],
           mistake: 'Waiting to sue the other driver, as people did before 2027. For a new accident your care and income come from insurance benefits, so the thing to do is open a claim early. If your insurer will not pay for damage to your car, you generally have 2 years from the damage to sue it.',
           advanced: [
-            'Automobile Insurance Act (SA 2025, c. A-47), in force January 1, 2027 — s. 2(1) (applies to accidents from that day); s. 4 (no lawsuits for injury or death, with exceptions); s. 80 (lawsuits for pain and suffering against convicted drivers and listed third parties); s. 81(1) (lawsuits for listed losses above the maximums); s. 86 (appeals to the Tribunal).',
-            'Automobile Insurance Act — s. 2.22(1) (2 years to sue your own insurer).',
+            'Automobile Insurance Act (SA 2025, c. A-47), in force January 1, 2027 — s. 2(1) (applies to accidents from that day); s. 4 (no lawsuits for injury or death, with exceptions); s. 80 (lawsuits for pain and suffering against convicted drivers and listed third parties); s. 81(1) (lawsuits for listed losses above the maximums).',
+            'Automobile Insurance Act — s. 54(1) (a claim must be made within the period set by regulation); s. 73(1) (60 days to ask the insurer for a review); s. 86 (appeals to the Tribunal); s. 85(2) (the Tribunal may accept a late appeal); s. 2.22(1) (2 years to sue your own insurer).',
+            'Alberta Automobile Care-First Tribunal Regulation — sets the 60-day appeal period, as stated in the standard automobile policy (S.P.F. No. 1, Section B) and the Tribunal’s Rules (Rule 19).',
             'Financial Statutes Amendment Act, 2026 (No. 2) (SA 2026, c. 19) — the amendments that came with Care-First.',
             'Traffic Safety Act and its rules-of-the-road regulation — the duties to stop, exchange information and report, as described on alberta.ca.'
           ]
@@ -1986,22 +2020,24 @@
             '每個司機都要停車，並交換聯絡同保險資料。不顧而去，可以被扣分或者刑事檢控。',
             '以下情況要報警：有人受傷；有司機冇駕駛執照、車輛登記或保險；有車開唔到；或者總損毀達 $6,000 或以上（2027 年 1 月 1 日之前係 $5,000）。撞壞交通標誌、燈號或其他公共財物，無論幾多錢都要即刻報警。',
             '新制度叫 Care-First，適用於 2027 年 1 月 1 日或之後嘅意外。無論邊個造成意外，都會支付護理同治療、收入補償、日常生活協助等等。醫療護理冇整體金額上限，但必須合理同有需要。',
-            '相對地，你一般唔可以就傷亡起訴。例外包括：司機被裁定犯某啲嚴重罪行（例如受影響下駕駛或危險駕駛）、某啲第三方（例如汽車製造商），同埋超出福利上限嘅某啲金錢損失。',
-            '保險公司嘅決定要以書面作出並附理由。你可以喺 60 日內要求佢覆核，亦可以唔經覆核，直接去 Alberta Automobile Care-First Tribunal（審裁處）。',
+            '相對地，你一般唔可以就傷亡起訴。例外包括：司機被裁定犯某啲嚴重罪行（例如受影響下駕駛、危險駕駛或逃避警察；只係被檢控並不足夠）、某啲第三方（例如汽車製造商），同埋超出福利上限嘅某啲金錢損失。',
+            '保險公司嘅決定要以書面作出並附理由。唔同意嘅話，由收到決定當日起計，你有 60 日時間向 Alberta Automobile Care-First Tribunal（審裁處）上訴。你亦可以喺 60 日內要求保險公司覆核，但唔使先覆核先至上訴。',
             '2027 年 1 月 1 日之前嘅意外仍然跟舊規則，可以起訴嘅情況較多。'
           ],
           options: [
             '有人重傷，或者懷疑有司機受酒精或藥物影響，打 911。影相，記低姓名、車牌、保險資料同警方檔案編號。',
             '喺現場唔好認錯、唔好簽聲明、唔好收錢了事。',
-            '盡快打俾自己嘅保險公司，攞申索編號。以書面問清楚你嘅申索有咩限期；規例有訂明。',
+            '盡快打俾自己嘅保險公司，攞申索編號。規例訂明咗申領福利嘅限期，但我哋未能確認係幾耐，所以要以書面問清楚你嘅申索有咩限期，唔好等。',
             '盡早睇醫生、執業護士、物理治療師或脊醫。意外後 12 週內嘅首次評估，唔使保險公司批准。',
             '返工期間受傷？可能要改為申請工傷補償。問僱主或者 Workers’ Compensation Board。',
-            '免費協助：Alberta 政府 Consumer Support 解答 Care-First 問題（780-643-2237；喺 Alberta 免費致電，先撥 310-0000）。唔同意決定，即刻睇清楚信上審裁處嘅限期。'
+            '免費協助：Alberta 政府 Consumer Support 解答 Care-First 問題（780-643-2237；喺 Alberta 免費致電，先撥 310-0000）。',
+            '唔同意決定？記低邊日收到，由第一封信起計 60 日，就算你同時要求覆核都係咁計。審裁處（780-415-4538，carefirsttribunal.ca）網上上訴收 $75，紙本 $100，負擔唔起可以申請豁免。遲咗都要照上訴並解釋原因；理由充分，審裁處可能接納。'
           ],
           mistake: '好似 2027 年之前咁，等住起訴對方司機。新意外嘅護理同收入由保險福利支付，所以最緊要係盡早開立申索。如果保險公司唔肯賠你架車嘅損毀，你一般有 2 年時間（由損毀當日起計）起訴佢。',
           advanced: [
-            'Automobile Insurance Act（SA 2025, c. A-47），2027 年 1 月 1 日生效 — 第 2(1) 條（適用於當日起嘅意外）；第 4 條（唔可以就傷亡起訴，有例外）；第 80 條（可以向被定罪司機同列明第三方追討痛苦賠償）；第 81(1) 條（可以追討超出上限嘅列明損失）；第 86 條（向審裁處上訴）。',
-            'Automobile Insurance Act 第 2.22(1) 條 — 起訴自己保險公司嘅限期係 2 年。',
+            'Automobile Insurance Act（SA 2025, c. A-47），2027 年 1 月 1 日生效 — 第 2(1) 條（適用於當日起嘅意外）；第 4 條（唔可以就傷亡起訴，有例外）；第 80 條（可以向被定罪司機同列明第三方追討痛苦賠償）；第 81(1) 條（可以追討超出上限嘅列明損失）。',
+            'Automobile Insurance Act — 第 54(1) 條（申索要喺規例訂明嘅限期內提出）；第 73(1) 條（60 日內要求保險公司覆核）；第 86 條（向審裁處上訴）；第 85(2) 條（審裁處可以接納逾期上訴）；第 2.22(1) 條（起訴自己保險公司嘅限期係 2 年）。',
+            'Alberta Automobile Care-First Tribunal Regulation — 訂明 60 日上訴期，按標準汽車保單（S.P.F. No. 1，Section B）同審裁處 Rules（Rule 19）所述。',
             'Financial Statutes Amendment Act, 2026 (No. 2)（SA 2026, c. 19）— 配合 Care-First 嘅修訂。',
             'Traffic Safety Act 同其道路規則規例 — 停車、交換資料同報警嘅責任，按 Alberta 政府網頁說明。'
           ]
@@ -2013,6 +2049,10 @@
           { url: 'https://open.alberta.ca/publications/your-guide-to-care-first', en: 'Government of Alberta — Your Guide to Care-First (December 2026)', zh: 'Alberta 政府 — Care-First 指南（2026 年 12 月）' },
           { url: 'https://open.alberta.ca/publications/care-first-guidebook-for-insurance-professionals', en: 'Government of Alberta — Care-First guidebook for insurance professionals', zh: 'Alberta 政府 — Care-First 保險從業員指引' },
           { url: 'https://open.alberta.ca/publications/superintendent-of-insurance-bulletins-and-notices', en: 'Superintendent of Insurance — notices (11-2026: new Care-First regulations)', zh: 'Superintendent of Insurance — 通告（11-2026：Care-First 新規例）' },
+          { url: 'https://www.alberta.ca/system/files/tbf-superintendent-of-insurance-spf-no-1-owners-automobile-policy.pdf', en: 'Superintendent of Insurance — standard automobile policy, in force January 1, 2027 (60 days to appeal)', zh: 'Superintendent of Insurance — 標準汽車保單，2027 年 1 月 1 日生效（60 日上訴期）' },
+          { url: 'https://carefirsttribunal.ca/wp-content/uploads/2026/11/ACT-Tribunal-Rules.pdf', en: 'Alberta Automobile Care-First Tribunal — Rules (Rule 19: 60 days; Rule 28: fee)', zh: 'Alberta Automobile Care-First Tribunal — Rules（Rule 19：60 日；Rule 28：費用）' },
+          { url: 'https://carefirsttribunal.ca/how-it-works/', en: 'Alberta Automobile Care-First Tribunal — how an appeal works', zh: 'Alberta Automobile Care-First Tribunal — 上訴程序' },
+          { url: 'https://open.alberta.ca/publications/care-first-practical-guide-for-brokers-and-agents', en: 'Government of Alberta — Care-First practical guide (December 2026; when you can sue)', zh: 'Alberta 政府 — Care-First 實務指南（2026 年 12 月；幾時可以起訴）' },
           { url: 'https://www.alberta.ca/proclamations', en: 'Alberta.ca — proclamations (the Act in force January 1, 2027)', zh: 'Alberta 政府 — 生效公告（本法 2027 年 1 月 1 日生效）' },
           { url: 'https://docs.assembly.ab.ca/LADDAR_files/docs/bills/bill/legislature_31/session_1/20230530_bill-047.pdf', en: 'Legislative Assembly of Alberta — Bill 47, Automobile Insurance Act (2025)', zh: 'Alberta 立法會 — Bill 47，Automobile Insurance Act（2025）' },
           { url: 'https://docs.assembly.ab.ca/LADDAR_files/docs/bills/bill/legislature_31/session_2/20251023_bill-041.pdf', en: 'Legislative Assembly of Alberta — Bill 41 (2026), which amends it', zh: 'Alberta 立法會 — Bill 41（2026），修訂本法' }
