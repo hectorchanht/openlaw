@@ -1008,12 +1008,9 @@ async function publishGate() {
 async function iconMaker() {
   const M = await import(require('url').pathToFileURL(path.join(__dirname, 'scripts', 'make-icons.mjs')).href);
   const man = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.webmanifest'), 'utf8'));
-  man.icons.forEach(i => { const o = M.OUT.find(x => '/' + x[0] === i.src); ok(o && i.sizes === o[1] + 'x' + o[1], 'icon maker: writes ' + i.src + ' at its declared size ' + i.sizes); });
-  M.OUT.forEach(([name, , scale]) => {
-    const m = /translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)/.exec(M.iconSvg(scale));
-    ok(m && Math.abs(+m[1] + 32 * scale - 32) < 0.01 && Math.abs(+m[2] + 30.5 * scale - 32) < 0.01, 'icon maker: ' + name + ' puts the mark on the centre of the icon');
-    ok(!/maskable/.test(name) || scale <= 0.6, 'icon maker: ' + name + ' keeps the mark inside the launcher safe zone');
-  });
+  man.icons.forEach(i => { const o = M.ICONS.find(x => '/' + x.file === i.src); ok(o && i.sizes === o.size + 'x' + o.size, 'icon maker: writes ' + i.src + ' at its declared size ' + i.sizes); });
+  const r = require('child_process').spawnSync(process.execPath, ['--test', path.join(__dirname, 'test/icons.test.mjs')], { encoding: 'utf8' });
+  ok(r.status === 0, 'icon maker: every icon file is the drawing in scripts/make-icons.mjs, inside the circle crop' + (r.status ? '\n' + r.stdout : ''));
 }
 
 // Page text: every data-i18n slot has words in both languages. A missing key is skipped by setLang without an error,
