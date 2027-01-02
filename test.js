@@ -1168,7 +1168,7 @@ async function selfGate() {
     if (o.now) { const D = Date, off = D.parse(o.now) - D.now(); globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; }
     globalThis.fetch = async url => {
       const u = String(url), n = hits[u] = (hits[u] || 0) + 1, seq = (o.answers || {})[u];
-      if (seq) { const st = seq[Math.min(n, seq.length) - 1]; console.log('ASKED ' + n + ' ' + u); return new Response('x', { status: st }); }
+      if (seq) { const st = seq[Math.min(n, seq.length) - 1]; console.log('ASKED ' + n + ' ' + u); if (typeof st === 'string') throw new TypeError('fetch failed', { cause: { code: st } }); return new Response('x', { status: st }); }
       if (u.startsWith('https://openlaw.dawnstudio.app/')) return new Response(o.stale ? 'an older deploy' : fs.readFileSync(root + (u.slice(31) || 'index.html')));
       if (u.endsWith('/cards.js')) return new Response(o.noHalls ? '' : o.halls);
       return new Response('ok');
@@ -1179,8 +1179,13 @@ async function selfGate() {
   const run = (args, o, env) => new Promise(res => execFile(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(pre), __filename].concat(args),
     { encoding: 'utf8', maxBuffer: 1 << 26, env: Object.assign({}, process.env, { GITHUB_ACTIONS: '' }, env, { OPENLAW_NESTED: JSON.stringify(Object.assign({ halls }, o)) }) },
     (e, out, err) => res({ code: e ? e.code : 0, out, fails: err.split('\n').filter(l => l.startsWith('FAIL ')) })));
-  const [dead, flaky] = open_, [wall, wallGone] = walls;
-  const [clean, mixed, stale, staleCI, soon, late] = await Promise.all([
+  const [dead, flaky, refused, silent] = open_, [wall, wallGone] = walls;
+  const on = h => urls.filter(u => new URL(u).host === h), oa = on('open.alberta.ca'), ac = on('www.albertacourts.ca');
+  // As the runner saw it on 2027-01-02 (run 53245024405): open.alberta.ca refuses every page, one Alberta Courts page does not answer.
+  const govDown = Object.assign(Object.fromEntries(oa.map(u => [u, [403]])), { [ac[0]]: ['ECONNRESET'] });
+  const [gov, gone, clean, mixed, stale, staleCI, soon, late] = await Promise.all([
+    run(['--live'], { answers: govDown }, { GITHUB_ACTIONS: 'true' }),
+    run(['--live'], { answers: { [oa[0]]: [404], [ac[0]]: [404], [ac[1]]: ['ENOTFOUND'], [refused]: [403], [silent]: ['ECONNRESET'] } }),
     run(['--live', '--deployed'], {}),
     run(['--live'], { noHalls: true, answers: { [dead]: [404], [flaky]: [500, 500, 200], [wall]: [403], [wallGone]: [404] } }, { GITHUB_ACTIONS: 'true' }),
     run(['--live', '--deployed'], { stale: true }),
@@ -1193,7 +1198,12 @@ async function selfGate() {
   ok(own(clean).length === 0 && / passed, /.test(clean.out), 'live gate: all sources up and the deploy current = no failure ' + own(clean).slice(0, 2).join('; '));
   ok(mixed.code === 1 && mixed.fails.some(l => l.includes(dead + ' (404)')), 'live gate: a dead source link turns the run red and is named');
   ok(mixed.out.includes('ASKED 3 ' + flaky) && !mixed.fails.some(l => l.includes(flaky)), 'live gate: two failed tries then an answer is not a dead link');
-  ok(mixed.out.includes('::warning title=OpenLaw source needs a manual check::' + wall + ' answered 403') && !mixed.fails.some(l => l.includes(wall)) && !mixed.out.includes('ASKED 2 ' + wall), 'live gate: a walled link is asked once and announced for a manual check, not failed');
+  const manualLines = r => r.out.split('\n').filter(l => l.startsWith('::warning title=OpenLaw source needs a manual check::'));
+  ok(own(gov).length === 0 && oa.length > 1 && oa.every(u => manualLines(gov).some(l => l.includes(u + ' answered 403'))) && manualLines(gov).some(l => l.includes(ac[0] + ' answered ERR fetch failed ECONNRESET')), 'live gate: open.alberta.ca refusing the runner and a silent Alberta Courts page are announced, not failed ' + own(gov).slice(0, 2).join('; '));
+  ok(manualLines(gov).length === 2, 'live gate: one warning per host, so GitHub (10 per step) never drops one unseen (' + manualLines(gov).length + ')');
+  [[oa[0], '404'], [ac[0], '404'], [ac[1], 'ERR fetch failed ENOTFOUND'], [refused, '403'], [silent, 'ERR fetch failed ECONNRESET']].forEach(([u, st]) =>
+    ok(gone.fails.some(l => l.includes(u + ' (' + st + ')')), 'live gate: still red: ' + u + ' (' + st + ')'));
+  ok(manualLines(mixed).some(l => l.includes(wall + ' answered 403')) && !mixed.fails.some(l => l.includes(wall)) && !mixed.out.includes('ASKED 2 ' + wall), 'live gate: a walled link is asked once and announced for a manual check, not failed');
   ok(mixed.fails.some(l => l.includes(wallGone + ' (404)')), 'live gate: a 404 from a walled host is still a dead link');
   ok(mixed.out.includes('::error title=OpenLaw test failed::live source answers 200: ' + dead), 'live gate: in CI a dead link is named in an ::error:: annotation');
   ok(anchors.length > 0 && mixed.code === 1 && anchors.every(a => mixed.fails.some(l => l.includes('live bridge anchor #hall-' + a))), 'live gate: a bridge anchor that is gone from OpenHealth turns the run red');
@@ -1207,18 +1217,20 @@ async function selfGate() {
 }
 
 // Hosts that wall off scripted clients. A walled answer from one of these (403 / 429 / timeout) is not a
-// dead link: it is reported as "check by hand" on every --live run (a ::warning:: in GitHub Actions), never
-// skipped silently. A 404 / 410 / 5xx from them still fails. Every entry names the date it was seen and why;
+// dead link: it is reported as "check by hand" on every --live run (one ::warning:: per host in GitHub Actions),
+// never skipped silently. A 404 / 410 / 5xx, or a domain that no longer exists, still fails. Every entry names the date it was seen and why;
 // an entry older than MANUAL_MAX_DAYS fails the offline tests, so someone re-probes the host and renews or drops it.
 const MANUAL_HOSTS = [
   { host: 'www.elegislation.gov.hk', since: '2026-12-06', why: 'blocks scripted clients' },
   { host: 'laws-lois.justice.gc.ca', since: '2026-12-12', why: 'Cloudflare managed challenge (403, cf-mitigated: challenge) on every scripted fetch' },
   { host: 'kings-printer.alberta.ca', since: '2026-12-21', why: 'Cloudflare block page (403) on every scripted fetch; not yet confirmed in a browser that readers can open the PDFs (.planning/todos/pending/drift-2026-12-29-ci-red-kings-printer.md)' },
+  { host: 'open.alberta.ca', since: '2027-01-02', why: 'Cloudflare refuses some GitHub runners (403 on all 4 pages in one try of run 53245024405, 200 in the next); 200 from elsewhere' },
+  { host: 'www.albertacourts.ca', since: '2027-01-02', why: 'sometimes gives a GitHub runner no answer on one page (runs 53245024405, 53249694698) while its other pages answer 200' },
   { host: 'www.hklii.hk', since: '2026-12-12', why: 'some pages hang past 20 s for scripted clients while others answer 200 (throttling)' },
 ];
 const MANUAL_MAX_DAYS = 90;
 const manualFor = u => MANUAL_HOSTS.find(m => new URL(u).host === m.host);
-const walled = st => st === 403 || st === 429 || /^ERR /.test(String(st));
+const walled = st => st === 403 || st === 429 || (/^ERR /.test(String(st)) && !/ENOTFOUND/.test(st));
 (() => {
   const hosts = new Set(data.cards.flatMap(c => c.sources.map(s => new URL(s.url).host)));
   MANUAL_HOSTS.forEach(m => {
@@ -1226,30 +1238,31 @@ const walled = st => st === 403 || st === 429 || /^ERR /.test(String(st));
     ok(hosts.has(m.host), 'manual-check host ' + m.host + ' is still a source host (drop stale entries)');
     ok((new Date() - new Date(m.since)) / 864e5 <= MANUAL_MAX_DAYS, 'manual-check host ' + m.host + ' was re-probed within ' + MANUAL_MAX_DAYS + ' days (since ' + m.since + ') — re-run --live, renew or drop it');
   });
-  ok(!walled(200) && !walled(404) && !walled(410) && !walled(500) && walled(403) && walled(429) && walled('ERR timeout'), 'only 403 / 429 / network errors count as walled; 404 / 410 / 5xx stay failures');
+  ok(!walled(200) && !walled(404) && !walled(410) && !walled(500) && !walled('ERR fetch failed ENOTFOUND') && walled(403) && walled(429) && walled('ERR timeout') && walled('ERR fetch failed ECONNRESET'), 'only 403 / 429 / network errors count as walled; 404 / 410 / 5xx and a domain that is gone stay failures');
   ok(MANUAL_HOSTS.length < hosts.size, 'manual-check hosts are the exception: most source hosts are still checked by script');
 })();
 
 async function live() {
   const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh) OpenLaw-source-check' };
   const urls = [...new Set(data.cards.flatMap(c => c.sources.map(s => s.url)))];
-  let manual = 0;
+  const manual = new Map(); // host entry → its links that were refused or gave no answer
   for (const u of urls) {
     const m = manualFor(u);
     let st = 0;
     for (let attempt = 0; attempt < 3 && st !== 200; attempt++) { // one network blip is not a dead link; three is
       if (attempt) await new Promise(r => setTimeout(r, 2000 * attempt));
-      try { st = (await fetch(u, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20000) })).status; } catch (e) { st = 'ERR ' + e.message; }
+      try { st = (await fetch(u, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20000) })).status; } catch (e) { st = 'ERR ' + e.message + (e.cause && e.cause.code ? ' ' + e.cause.code : ''); }
       if (m && walled(st)) break; // a wall does not lift on retry; do not hammer it
     }
     if (m && walled(st)) {
-      manual++;
-      console.log((process.env.GITHUB_ACTIONS ? '::warning title=OpenLaw source needs a manual check::' : 'MANUAL CHECK ') + u + ' answered ' + st + ' — ' + m.host + ' ' + m.why + ' (since ' + m.since + '); open it in a browser');
+      manual.set(m, (manual.get(m) || []).concat(u + ' answered ' + st));
       continue;
     }
     ok(st === 200, 'live source answers 200: ' + u + ' (' + st + ')');
   }
-  console.log(manual + ' source link(s) walled off from scripts — listed above for a manual check');
+  // One line per host: GitHub keeps only 10 warnings per step, so a line per link would drop some without a word.
+  manual.forEach((links, m) => console.log((process.env.GITHUB_ACTIONS ? '::warning title=OpenLaw source needs a manual check::' : 'MANUAL CHECK ') + m.host + ' — ' + m.why + ' (since ' + m.since + '); open in a browser: ' + links.join(', ')));
+  console.log([...manual.values()].flat().length + ' source link(s) walled off from scripts — listed above for a manual check');
   // Bridges to sibling Dawn products: the page answers, and the anchor we link to still exists there.
   const bridges = [...new Set(data.cards.flatMap(c => (c.related || []).map(r => r.href)).filter(h => h[0] !== '#'))];
   for (const b of bridges) {

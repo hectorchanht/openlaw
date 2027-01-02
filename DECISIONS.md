@@ -127,6 +127,15 @@ One record per product decision. Each says what was decided, why (from the base 
 - **Enforced by:** `test.js` "step 11 / D14 …".
 - **Dawn Platform Sync:** no new shared state or sibling bridge.
 
+## D15 — A government site that refuses the CI runner is not a dead link (2027-01-02)
+- **Evidence:** run 53245024405 was tried three times on one commit: one Alberta Courts page gave no answer; then all 4 `open.alberta.ca` pages answered 403; then all passed. Run 53249694698 failed on the same Alberta Courts page. From a Mac on 2027-01-02, all 8 pages answered 200 in three rounds. `open.alberta.ca` sits behind Cloudflare. Why the Alberta Courts page goes silent is not known; the gate now prints the network error code.
+- **Decision:** `open.alberta.ca` and `www.albertacourts.ca` join `MANUAL_HOSTS` in `test.js`: a 403, a 429 or no answer is a "check by hand" warning. As for every entry, it expires after 90 days and then turns the run red until someone re-probes.
+- **Not a blanket rule:** on a host that is not listed, a 403 or a network error still fails after three tries. Otherwise a site that went away for good would only ever be a warning.
+- **Still red everywhere, listed or not:** 404, 410, 5xx, and a domain that no longer exists (`ENOTFOUND`). Before this, a listed host whose domain was gone passed as a warning.
+- **One warning per host:** GitHub keeps 10 warnings per step and the walled links already filled them, so new ones would have been dropped unseen. Each warning now names the host and all its links.
+- **Enforced by:** `test.js` "live gate: …" (the run of 2027-01-02 is replayed with a stubbed network).
+- **Dawn Platform Sync:** no shared state or sibling bridge touched.
+
 ## D4 — Path to a human legal reviewer — OPEN (Hector's call)
 - **Question:** "not yet reviewed by a lawyer" — does it need a path to review by a qualified lawyer?
 - **Options:** (a) keep the honest label, no lawyer review yet — no cost; (b) pay a Hong Kong solicitor and an Alberta lawyer to review each card — real money per card per review cycle; (c) seek a pro-bono or law-school-clinic partner (e.g. Hong Kong university law clinics, Alberta's public legal education bodies) — no fee, but outreach is a message sent on Hector's behalf.
