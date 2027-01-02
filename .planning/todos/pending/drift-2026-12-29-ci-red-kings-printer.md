@@ -28,3 +28,8 @@ Open the 10 PDFs in a browser. If they load, add the host to `MANUAL_HOSTS` with
 ## Update 2027-01-01 (step 11, D14)
 - Re-probed by script: still 403 (canlii.org too). The block was not worked around, and no browser was used, so the 10 PDFs are still unopened.
 - Open them in the same sitting as the Automobile Insurance Administration Regulation (claim deadline), which step 11 also left unread.
+
+## Update 2027-01-02 (D15)
+- The CI half of "done when" is met: `test` on main passed on `aab93d2` (run 53258798793). `open.alberta.ca` and `www.albertacourts.ca` joined `MANUAL_HOSTS`; 404 / 410 / 5xx and a vanished domain still fail.
+- Each CI run now prints one warning per refusing host with all its links. Before, the 10 King's Printer and Justice Laws links used up GitHub's 10 warnings per step, so a silent `www.elegislation.gov.hk` was never shown there.
+- Still open, unchanged: nobody has opened the 10 King's Printer PDFs in a browser.
