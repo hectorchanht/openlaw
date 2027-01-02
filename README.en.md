@@ -21,7 +21,7 @@ Space started (2026-12-06): a public review log on every card and one list on th
 - `review-due.json` — written by `prerender.js`: when each card's review window closes (D8), for schedulers to read.
 - `scripts/make-icons.mjs` — `node scripts/make-icons.mjs` draws `favicon.svg`, `favicon.ico` and every app icon from the one mark in that file (no deps). `test/icons.test.mjs`, run by `test.js`, redraws them and fails on any difference, a second edge colour or a mark outside the launcher's circle crop.
 - `DECISIONS.md` — product decisions (grilling): what, why, which code enforces it.
-- `test.js` — `node test.js` (offline seams) · `node test.js --live` (also every source link answers 200). CI runs `--live` on every push and daily.
+- `test.js` — `node test.js` (offline seams) · `node test.js --live` (also every source link answers 200; a site in `MANUAL_HOSTS` that refuses scripts is listed for a check by hand instead, and a dead link always fails). CI runs `--live` on every push and daily.
 
 ## Rules the tests enforce
 - Every card names its place (`hk` / `ab`) and shows it — a card without a place is a defect and is not shown.

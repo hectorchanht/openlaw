@@ -21,7 +21,7 @@ OpenLaw 打開與日常生活相關的法律：語言淺白，適合 3 至 90 �
 - `review-due.json`：由 `prerender.js` 寫入：每張卡的覆核期限何時屆滿（D8），供排程程式讀取。
 - `scripts/make-icons.mjs`：`node scripts/make-icons.mjs` 以檔內唯一標誌繪出 `favicon.svg`、`favicon.ico` 及所有 app icon（沒有 deps）。`test.js` 會執行 `test/icons.test.mjs` 重新繪製並比對；圖檔不符、邊緣有第二種顏色，或標誌超出 launcher 圓形裁切範圍，即告失敗。
 - `DECISIONS.md`：產品決定（grilling）：內容、原因，以及由哪段程式碼執行。
-- `test.js`：`node test.js`（離線 seam）· `node test.js --live`（另加每個來源連結均回應 200）。CI 於每次 push 及每日執行 `--live`。
+- `test.js`：`node test.js`（離線 seam）· `node test.js --live`（另加每個來源連結均回應 200；`MANUAL_HOSTS` 所列網站若拒絕 script，則改為列出以供人手核對，失效連結必定告失敗）。CI 於每次 push 及每日執行 `--live`。
 
 ## 由測試執行的規則
 - 每張卡都註明其地方（`hk` / `ab`）並顯示出來；沒有地方的卡屬於缺陷，不會顯示。
